@@ -1,0 +1,22 @@
+# Environment Variables & Secrets (Wajib diabaikan oleh Git)
+.env
+.env.local
+.env.*.local
+
+# Dependencies & Build Outputs
+node_modules/
+dist/
+dist-ssr/
+coverage/
+.vite/
+
+# Logs & OS Artifacts
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# IDE & Editor Files
+.idea/
+.vscode/*
+!.vscode/extensions.json
