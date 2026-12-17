@@ -42,6 +42,45 @@ export interface HomeFeedData {
   readonly playlists: readonly PlaylistSummary[];
 }
 
+export interface SearchResults {
+  readonly query: string;
+  readonly tracks: readonly Track[];
+  readonly albums: readonly AlbumBrief[];
+  readonly artists: readonly ArtistBrief[];
+  readonly playlists: readonly PlaylistSummary[];
+}
+
+export interface AlbumDetail extends AlbumBrief {
+  readonly artist: ArtistBrief;
+  readonly releaseDate: string | null;
+  readonly tracks: readonly Track[];
+}
+
+export interface ArtistDetail extends ArtistBrief {
+  readonly bio: string | null;
+  readonly topTracks: readonly Track[];
+  readonly albums: readonly AlbumBrief[];
+}
+
+export interface PlaylistDetail extends PlaylistSummary {
+  readonly tracks: readonly Track[];
+}
+
 export interface ICatalogRepository {
   getHomeFeed(): Promise<HomeFeedData>;
 }
+
+export interface ISearchRepository {
+  searchCatalog(query: string, signal?: AbortSignal): Promise<SearchResults>;
+}
+
+export interface ICatalogDetailRepository {
+  getAlbumById(albumId: string, signal?: AbortSignal): Promise<AlbumDetail>;
+  getArtistById(artistId: string, signal?: AbortSignal): Promise<ArtistDetail>;
+  getPlaylistById(playlistId: string, signal?: AbortSignal): Promise<PlaylistDetail>;
+}
+
+export interface IFullCatalogRepository
+  extends ICatalogRepository,
+    ISearchRepository,
+    ICatalogDetailRepository {}

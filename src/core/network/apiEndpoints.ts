@@ -16,4 +16,8 @@ export const CATALOG_ENDPOINTS = {
   homeFeed: '/home',
   tracks: '/tracks',
   playlists: '/playlists',
+  search: '/search',
+  albumById: (id: string) => `/albums/${encodeURIComponent(id)}`,
+  artistById: (id: string) => `/artists/${encodeURIComponent(id)}`,
+  playlistById: (id: string) => `/playlists/${encodeURIComponent(id)}`,
 } as const;

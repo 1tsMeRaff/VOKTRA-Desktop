@@ -7,12 +7,20 @@ import {
   type RouterHistory,
 } from '@tanstack/react-router';
 import type { StoreApi, UseBoundStore } from 'zustand';
-import type { ICatalogRepository } from '../core/contracts/catalog.contracts';
+import type {
+  ICatalogDetailRepository,
+  ICatalogRepository,
+  ISearchRepository,
+} from '../core/contracts/catalog.contracts';
 import { appContainer } from '../core/di/container';
 import { LoginPage } from '../features/auth/pages/LoginPage';
 import { RegisterPage } from '../features/auth/pages/RegisterPage';
 import { useAuthStore, type AuthState } from '../features/auth/store/useAuthStore';
+import { AlbumDetailPage } from '../features/catalog/pages/AlbumDetailPage';
+import { ArtistDetailPage } from '../features/catalog/pages/ArtistDetailPage';
+import { PlaylistDetailPage } from '../features/catalog/pages/PlaylistDetailPage';
 import { HomePage } from '../features/home/pages/HomePage';
+import { ExplorePage } from '../features/search/pages/ExplorePage';
 import { AppShellLayout } from '../features/shell/components/AppShellLayout';
 import { PlaceholderRoutePage } from '../features/shell/pages/PlaceholderRoutePage';
 import { useShellStore, type ShellState } from '../features/shell/store/useShellStore';
@@ -22,6 +30,9 @@ export interface CreateAppRouterOptions {
   readonly authStore?: UseBoundStore<StoreApi<AuthState>>;
   readonly shellStore?: UseBoundStore<StoreApi<ShellState>>;
   readonly catalogRepository?: ICatalogRepository;
+  readonly searchRepository?: ISearchRepository;
+  readonly catalogDetailRepository?: ICatalogDetailRepository;
+  readonly searchDebounceMs?: number;
 }
 
 export function createAppRouter(options: CreateAppRouterOptions = {}) {
@@ -29,6 +40,10 @@ export function createAppRouter(options: CreateAppRouterOptions = {}) {
   const shellStore = options.shellStore ?? useShellStore;
   const catalogRepository =
     options.catalogRepository ?? appContainer.catalogRepository;
+  const searchRepository =
+    options.searchRepository ?? appContainer.searchRepository;
+  const catalogDetailRepository =
+    options.catalogDetailRepository ?? appContainer.catalogDetailRepository;
 
   const rootRoute = createRootRoute({
     component: () => <Outlet />,
@@ -44,7 +59,12 @@ export function createAppRouter(options: CreateAppRouterOptions = {}) {
       }
     },
     component: () => (
-      <AppShellLayout authStore={authStore} shellStore={shellStore} />
+      <AppShellLayout
+        authStore={authStore}
+        shellStore={shellStore}
+        searchRepository={searchRepository}
+        searchDebounceMs={options.searchDebounceMs}
+      />
     ),
   });
 
@@ -59,11 +79,49 @@ export function createAppRouter(options: CreateAppRouterOptions = {}) {
   const exploreRoute = createRoute({
     getParentRoute: () => authenticatedLayoutRoute,
     path: '/explore',
+    validateSearch: (search: Record<string, unknown>): { q?: string } => {
+      return typeof search.q === 'string' && search.q.length > 0
+        ? { q: search.q }
+        : {};
+    },
     component: () => (
-      <PlaceholderRoutePage
-        title="Explore & Quick Search"
-        description="Pencarian cepat (Ctrl+K), filter genre, dan detail katalog artis/album disiapkan pada Task 4."
-        taskLabel="TASK 4 PREVIEW"
+      <ExplorePage
+        shellStore={shellStore}
+        searchRepository={searchRepository}
+        debounceMs={options.searchDebounceMs}
+      />
+    ),
+  });
+
+  const albumDetailRoute = createRoute({
+    getParentRoute: () => authenticatedLayoutRoute,
+    path: '/albums/$albumId',
+    component: () => (
+      <AlbumDetailPage
+        shellStore={shellStore}
+        detailRepository={catalogDetailRepository}
+      />
+    ),
+  });
+
+  const artistDetailRoute = createRoute({
+    getParentRoute: () => authenticatedLayoutRoute,
+    path: '/artists/$artistId',
+    component: () => (
+      <ArtistDetailPage
+        shellStore={shellStore}
+        detailRepository={catalogDetailRepository}
+      />
+    ),
+  });
+
+  const playlistDetailRoute = createRoute({
+    getParentRoute: () => authenticatedLayoutRoute,
+    path: '/playlists/$playlistId',
+    component: () => (
+      <PlaylistDetailPage
+        shellStore={shellStore}
+        detailRepository={catalogDetailRepository}
       />
     ),
   });
@@ -120,6 +178,9 @@ export function createAppRouter(options: CreateAppRouterOptions = {}) {
     authenticatedLayoutRoute.addChildren([
       indexRoute,
       exploreRoute,
+      albumDetailRoute,
+      artistDetailRoute,
+      playlistDetailRoute,
       libraryRoute,
       settingsRoute,
     ]),

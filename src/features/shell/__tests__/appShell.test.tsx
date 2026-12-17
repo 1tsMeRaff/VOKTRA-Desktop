@@ -86,7 +86,7 @@ describe('3-Pane Persistent App Shell (AppShellLayout)', () => {
 
     await user.click(screen.getByRole('link', { name: /explore/i }));
     await waitFor(() => {
-      expect(screen.getByText('Explore & Quick Search')).toBeTruthy();
+      expect(screen.getByText('Explore & Search')).toBeTruthy();
     });
 
     // Bottom dock instance and selectedTrack remain intact across route transitions

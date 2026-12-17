@@ -1,11 +1,16 @@
 import type {
   AlbumBrief,
+  AlbumDetail,
+  ArtistBrief,
+  ArtistDetail,
   HomeFeedData,
-  ICatalogRepository,
+  IFullCatalogRepository,
+  PlaylistDetail,
   PlaylistSummary,
+  SearchResults,
   Track,
 } from '../contracts/catalog.contracts';
-import { NetworkError } from '../domain/errors';
+import { ApiDomainError, NetworkError } from '../domain/errors';
 import { assertValidDurationMs } from '../domain/validators';
 
 export interface MockCatalogOptions {
@@ -16,24 +21,54 @@ export interface MockCatalogOptions {
 
 const DEMO_EXPIRES_AT = '2026-12-31T23:59:59.000Z';
 
-const DEMO_ALBUMS: readonly AlbumBrief[] = [
+const DEMO_ARTISTS: readonly (ArtistBrief & { readonly bio: string })[] = [
+  {
+    id: 'art-001',
+    name: 'Shibuya Pulse',
+    imageUrl: null,
+    bio: 'Unit synthwave dan electro rock berkecepatan tinggi dari distrik Shibuya.',
+  },
+  {
+    id: 'art-002',
+    name: 'Kurogane Unit',
+    imageUrl: null,
+    bio: 'Kolektif industrial elektronik dengan ritme metalik dan bass berat.',
+  },
+  {
+    id: 'art-003',
+    name: 'Vortex Division',
+    imageUrl: null,
+    bio: 'Proyek breakbeat dan frekuensi futuristik untuk sesi malam.',
+  },
+];
+
+const DEMO_ALBUMS: readonly (AlbumBrief & {
+  readonly artistId: string;
+  readonly releaseDate: string;
+})[] = [
   {
     id: 'alb-001',
     title: 'Shibuya Frequency Vol. 4',
     coverUrl: null,
     releaseYear: 2026,
+    releaseDate: '2026-08-14',
+    artistId: 'art-001',
   },
   {
     id: 'alb-002',
     title: 'Obsidian Overdrive',
     coverUrl: null,
     releaseYear: 2026,
+    releaseDate: '2026-05-02',
+    artistId: 'art-002',
   },
   {
     id: 'alb-003',
     title: 'Crimson Voltage',
     coverUrl: null,
     releaseYear: 2025,
+    releaseDate: '2025-11-20',
+    artistId: 'art-003',
   },
 ];
 
@@ -49,7 +84,12 @@ const DEMO_TRACKS: readonly Track[] = [
     playCount: 12840,
     isLiked: true,
     artist: { id: 'art-001', name: 'Shibuya Pulse', imageUrl: null },
-    album: DEMO_ALBUMS[0]!,
+    album: {
+      id: 'alb-001',
+      title: 'Shibuya Frequency Vol. 4',
+      coverUrl: null,
+      releaseYear: 2026,
+    },
   },
   {
     id: 'trk-002',
@@ -62,7 +102,12 @@ const DEMO_TRACKS: readonly Track[] = [
     playCount: 9420,
     isLiked: false,
     artist: { id: 'art-001', name: 'Shibuya Pulse', imageUrl: null },
-    album: DEMO_ALBUMS[0]!,
+    album: {
+      id: 'alb-001',
+      title: 'Shibuya Frequency Vol. 4',
+      coverUrl: null,
+      releaseYear: 2026,
+    },
   },
   {
     id: 'trk-003',
@@ -75,7 +120,12 @@ const DEMO_TRACKS: readonly Track[] = [
     playCount: 7310,
     isLiked: true,
     artist: { id: 'art-002', name: 'Kurogane Unit', imageUrl: null },
-    album: DEMO_ALBUMS[1]!,
+    album: {
+      id: 'alb-002',
+      title: 'Obsidian Overdrive',
+      coverUrl: null,
+      releaseYear: 2026,
+    },
   },
   {
     id: 'trk-004',
@@ -88,38 +138,52 @@ const DEMO_TRACKS: readonly Track[] = [
     playCount: 5190,
     isLiked: false,
     artist: { id: 'art-003', name: 'Vortex Division', imageUrl: null },
-    album: DEMO_ALBUMS[2]!,
+    album: {
+      id: 'alb-003',
+      title: 'Crimson Voltage',
+      coverUrl: null,
+      releaseYear: 2025,
+    },
   },
 ];
 
-const DEMO_PLAYLISTS: readonly PlaylistSummary[] = [
+const DEMO_PLAYLISTS: readonly (PlaylistSummary & { readonly trackIds: readonly string[] })[] = [
   {
     id: 'pls-001',
     title: 'Midnight Metro Run',
     description: 'Sinyal elektronik berenergi tinggi untuk sesi malam.',
     coverUrl: null,
-    trackCount: 14,
+    trackCount: 3,
     createdAt: '2026-12-01T10:00:00.000Z',
+    trackIds: ['trk-001', 'trk-002', 'trk-003'],
   },
   {
     id: 'pls-002',
     title: 'Rebel Crimson Rotation',
     description: 'Kompilasi industrial dan electro rock tempo cepat.',
     coverUrl: null,
-    trackCount: 9,
+    trackCount: 2,
     createdAt: '2026-12-08T15:30:00.000Z',
+    trackIds: ['trk-003', 'trk-004'],
   },
   {
     id: 'pls-003',
     title: 'Electric Cyan Focus',
     description: 'Synthwave tajam untuk produktivitas tanpa distraksi.',
     coverUrl: null,
-    trackCount: 18,
+    trackCount: 2,
     createdAt: '2026-12-12T08:15:00.000Z',
+    trackIds: ['trk-001', 'trk-004'],
   },
 ];
 
-export class MockCatalogRepository implements ICatalogRepository {
+function checkAborted(signal?: AbortSignal): void {
+  if (signal?.aborted) {
+    throw new DOMException('Aborted', 'AbortError');
+  }
+}
+
+export class MockCatalogRepository implements IFullCatalogRepository {
   private readonly delayMs: number;
   private readonly shouldFail: boolean;
   private readonly empty: boolean;
@@ -130,17 +194,32 @@ export class MockCatalogRepository implements ICatalogRepository {
     this.empty = options.empty ?? false;
   }
 
-  async getHomeFeed(): Promise<HomeFeedData> {
+  private async simulateLatency(signal?: AbortSignal): Promise<void> {
+    checkAborted(signal);
     if (this.delayMs > 0) {
-      await new Promise((resolve) => setTimeout(resolve, this.delayMs));
+      await new Promise<void>((resolve, reject) => {
+        const timer = setTimeout(() => {
+          signal?.removeEventListener('abort', onAbort);
+          resolve();
+        }, this.delayMs);
+        const onAbort = () => {
+          clearTimeout(timer);
+          reject(new DOMException('Aborted', 'AbortError'));
+        };
+        signal?.addEventListener('abort', onAbort, { once: true });
+      });
     }
-
+    checkAborted(signal);
     if (this.shouldFail) {
       throw new NetworkError(
         'SIGNAL_LOST',
-        'Gagal memuat Home Feed dari server lokal.',
+        'Gagal memuat data katalog dari server lokal.',
       );
     }
+  }
+
+  async getHomeFeed(): Promise<HomeFeedData> {
+    await this.simulateLatency();
 
     if (this.empty) {
       return {
@@ -155,9 +234,110 @@ export class MockCatalogRepository implements ICatalogRepository {
     return {
       featured: DEMO_TRACKS[0] ?? null,
       trendingTracks: DEMO_TRACKS,
-      newReleases: DEMO_ALBUMS,
+      newReleases: DEMO_ALBUMS.map(({ id, title, coverUrl, releaseYear }) => ({
+        id,
+        title,
+        coverUrl,
+        releaseYear,
+      })),
       recentSignals: DEMO_TRACKS.slice(0, 2),
-      playlists: DEMO_PLAYLISTS,
+      playlists: DEMO_PLAYLISTS.map(({ trackIds: _ids, ...summary }) => summary),
+    };
+  }
+
+  async searchCatalog(query: string, signal?: AbortSignal): Promise<SearchResults> {
+    await this.simulateLatency(signal);
+    const normalized = query.trim().toLowerCase();
+
+    if (this.empty || normalized.length === 0) {
+      return {
+        query,
+        tracks: [],
+        albums: [],
+        artists: [],
+        playlists: [],
+      };
+    }
+
+    return {
+      query,
+      tracks: DEMO_TRACKS.filter(
+        (t) =>
+          t.title.toLowerCase().includes(normalized) ||
+          (t.genre?.toLowerCase().includes(normalized) ?? false) ||
+          t.artist.name.toLowerCase().includes(normalized) ||
+          t.album.title.toLowerCase().includes(normalized),
+      ),
+      albums: DEMO_ALBUMS.filter((a) => a.title.toLowerCase().includes(normalized)).map(
+        ({ id, title, coverUrl, releaseYear }) => ({
+          id,
+          title,
+          coverUrl,
+          releaseYear,
+        }),
+      ),
+      artists: DEMO_ARTISTS.filter((a) => a.name.toLowerCase().includes(normalized)).map(
+        ({ id, name, imageUrl }) => ({ id, name, imageUrl }),
+      ),
+      playlists: DEMO_PLAYLISTS.filter(
+        (p) =>
+          p.title.toLowerCase().includes(normalized) ||
+          (p.description?.toLowerCase().includes(normalized) ?? false),
+      ).map(({ trackIds: _ids, ...summary }) => summary),
+    };
+  }
+
+  async getAlbumById(albumId: string, signal?: AbortSignal): Promise<AlbumDetail> {
+    await this.simulateLatency(signal);
+    const album = DEMO_ALBUMS.find((item) => item.id === albumId);
+    if (!album) {
+      throw new ApiDomainError('NOT_FOUND', 'Album tidak ditemukan.', 404);
+    }
+    const artist = DEMO_ARTISTS.find((a) => a.id === album.artistId) ?? DEMO_ARTISTS[0]!;
+    return {
+      id: album.id,
+      title: album.title,
+      coverUrl: album.coverUrl,
+      releaseYear: album.releaseYear,
+      releaseDate: album.releaseDate,
+      artist: { id: artist.id, name: artist.name, imageUrl: artist.imageUrl },
+      tracks: DEMO_TRACKS.filter((t) => t.album.id === album.id),
+    };
+  }
+
+  async getArtistById(artistId: string, signal?: AbortSignal): Promise<ArtistDetail> {
+    await this.simulateLatency(signal);
+    const artist = DEMO_ARTISTS.find((item) => item.id === artistId);
+    if (!artist) {
+      throw new ApiDomainError('NOT_FOUND', 'Artis tidak ditemukan.', 404);
+    }
+    return {
+      id: artist.id,
+      name: artist.name,
+      imageUrl: artist.imageUrl,
+      bio: artist.bio,
+      topTracks: DEMO_TRACKS.filter((t) => t.artist.id === artist.id),
+      albums: DEMO_ALBUMS.filter((a) => a.artistId === artist.id).map(
+        ({ id, title, coverUrl, releaseYear }) => ({
+          id,
+          title,
+          coverUrl,
+          releaseYear,
+        }),
+      ),
+    };
+  }
+
+  async getPlaylistById(playlistId: string, signal?: AbortSignal): Promise<PlaylistDetail> {
+    await this.simulateLatency(signal);
+    const playlist = DEMO_PLAYLISTS.find((item) => item.id === playlistId);
+    if (!playlist) {
+      throw new ApiDomainError('NOT_FOUND', 'Playlist tidak ditemukan.', 404);
+    }
+    const { trackIds, ...summary } = playlist;
+    return {
+      ...summary,
+      tracks: DEMO_TRACKS.filter((t) => trackIds.includes(t.id)),
     };
   }
 }

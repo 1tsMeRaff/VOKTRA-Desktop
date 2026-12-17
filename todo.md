@@ -39,8 +39,8 @@ Setiap Task dikerjakan menggunakan siklus: **Explore → Plan → Implement → 
 ---
 
 ## Task 4 — Quick Search (`Ctrl+K`) & Detail Katalog (`feat/search-catalog`)
-- [ ] Implementasikan Search *debounced* `400 ms` + filter genre & tipe (`FR-04`, `FR-17`).
-- [ ] Implementasikan halaman Detail Artis & Detail Album + *Virtualized Track Data Table* (`FR-05`).
+- [x] Implementasikan Search *debounced* `400 ms` + filter genre & tipe (`FR-04`, `FR-17`).
+- [x] Implementasikan halaman Detail Artis & Detail Album + *Virtualized Track Data Table* (`FR-05`).
 
 ---
 

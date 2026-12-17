@@ -1,9 +1,13 @@
 import type {
   AlbumBrief,
+  AlbumDetail,
   ArtistBrief,
+  ArtistDetail,
   HomeFeedData,
-  ICatalogRepository,
+  IFullCatalogRepository,
+  PlaylistDetail,
   PlaylistSummary,
+  SearchResults,
   Track,
 } from '../contracts/catalog.contracts';
 import { CATALOG_ENDPOINTS } from '../network/apiEndpoints';
@@ -53,6 +57,30 @@ interface HomeFeedDto {
   readonly playlists: readonly PlaylistSummaryDto[];
 }
 
+interface SearchResultsDto {
+  readonly query: string;
+  readonly tracks: readonly TrackDto[];
+  readonly albums: readonly AlbumBriefDto[];
+  readonly artists: readonly ArtistBriefDto[];
+  readonly playlists: readonly PlaylistSummaryDto[];
+}
+
+interface AlbumDetailDto extends AlbumBriefDto {
+  readonly artist: ArtistBriefDto;
+  readonly release_date: string | null;
+  readonly tracks: readonly TrackDto[];
+}
+
+interface ArtistDetailDto extends ArtistBriefDto {
+  readonly bio: string | null;
+  readonly top_tracks: readonly TrackDto[];
+  readonly albums: readonly AlbumBriefDto[];
+}
+
+interface PlaylistDetailDto extends PlaylistSummaryDto {
+  readonly tracks: readonly TrackDto[];
+}
+
 function mapArtist(dto: ArtistBriefDto): ArtistBrief {
   return {
     id: dto.id,
@@ -97,7 +125,7 @@ function mapPlaylist(dto: PlaylistSummaryDto): PlaylistSummary {
   };
 }
 
-export class RemoteCatalogRepository implements ICatalogRepository {
+export class RemoteCatalogRepository implements IFullCatalogRepository {
   private readonly httpClient: HttpClient;
 
   constructor(httpClient: HttpClient) {
@@ -112,6 +140,58 @@ export class RemoteCatalogRepository implements ICatalogRepository {
       newReleases: dto.new_releases.map(mapAlbum),
       recentSignals: dto.recent_signals.map(mapTrack),
       playlists: dto.playlists.map(mapPlaylist),
+    };
+  }
+
+  async searchCatalog(query: string, signal?: AbortSignal): Promise<SearchResults> {
+    const encoded = encodeURIComponent(query.trim());
+    const dto = await this.httpClient.get<SearchResultsDto>(
+      `${CATALOG_ENDPOINTS.search}?q=${encoded}`,
+      { signal },
+    );
+    return {
+      query: dto.query,
+      tracks: dto.tracks.map(mapTrack),
+      albums: dto.albums.map(mapAlbum),
+      artists: dto.artists.map(mapArtist),
+      playlists: dto.playlists.map(mapPlaylist),
+    };
+  }
+
+  async getAlbumById(albumId: string, signal?: AbortSignal): Promise<AlbumDetail> {
+    const dto = await this.httpClient.get<AlbumDetailDto>(
+      CATALOG_ENDPOINTS.albumById(albumId),
+      { signal },
+    );
+    return {
+      ...mapAlbum(dto),
+      artist: mapArtist(dto.artist),
+      releaseDate: dto.release_date,
+      tracks: dto.tracks.map(mapTrack),
+    };
+  }
+
+  async getArtistById(artistId: string, signal?: AbortSignal): Promise<ArtistDetail> {
+    const dto = await this.httpClient.get<ArtistDetailDto>(
+      CATALOG_ENDPOINTS.artistById(artistId),
+      { signal },
+    );
+    return {
+      ...mapArtist(dto),
+      bio: dto.bio,
+      topTracks: dto.top_tracks.map(mapTrack),
+      albums: dto.albums.map(mapAlbum),
+    };
+  }
+
+  async getPlaylistById(playlistId: string, signal?: AbortSignal): Promise<PlaylistDetail> {
+    const dto = await this.httpClient.get<PlaylistDetailDto>(
+      CATALOG_ENDPOINTS.playlistById(playlistId),
+      { signal },
+    );
+    return {
+      ...mapPlaylist(dto),
+      tracks: dto.tracks.map(mapTrack),
     };
   }
 }

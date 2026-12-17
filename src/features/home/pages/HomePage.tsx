@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router';
 import type { StoreApi, UseBoundStore } from 'zustand';
 import type { ICatalogRepository } from '../../../core/contracts/catalog.contracts';
 import { appContainer } from '../../../core/di/container';
@@ -79,7 +80,22 @@ export function HomePage({
                 {featured.title}
               </h1>
               <p className="text-sm font-semibold text-[#94A3B8]">
-                {featured.artist.name} / {featured.album.title} ({formatDurationMs(featured.durationMs)})
+                <Link
+                  to="/artists/$artistId"
+                  params={{ artistId: featured.artist.id }}
+                  className="text-white underline underline-offset-4 hover:text-[#00E5FF]"
+                >
+                  {featured.artist.name}
+                </Link>
+                {' / '}
+                <Link
+                  to="/albums/$albumId"
+                  params={{ albumId: featured.album.id }}
+                  className="text-white underline underline-offset-4 hover:text-[#00E5FF]"
+                >
+                  {featured.album.title}
+                </Link>
+                {` (${formatDurationMs(featured.durationMs)})`}
               </p>
             </div>
 
@@ -167,15 +183,22 @@ export function HomePage({
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {playlists.map((playlist) => (
-              <DiagonalCard key={playlist.id} className="p-4 space-y-2">
-                <SkewBadge variant="neutral">{playlist.trackCount} TREK</SkewBadge>
-                <h3 className="text-base font-black uppercase leading-snug pt-1">
-                  {playlist.title}
-                </h3>
-                {playlist.description ? (
-                  <p className="text-xs text-[#94A3B8]">{playlist.description}</p>
-                ) : null}
-              </DiagonalCard>
+              <Link
+                key={playlist.id}
+                to="/playlists/$playlistId"
+                params={{ playlistId: playlist.id }}
+                className="block focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              >
+                <DiagonalCard className="p-4 space-y-2 h-full hover:bg-[#0A0B0F] transition-colors">
+                  <SkewBadge variant="neutral">{playlist.trackCount} TREK</SkewBadge>
+                  <h3 className="text-base font-black uppercase leading-snug pt-1">
+                    {playlist.title}
+                  </h3>
+                  {playlist.description ? (
+                    <p className="text-xs text-[#94A3B8]">{playlist.description}</p>
+                  ) : null}
+                </DiagonalCard>
+              </Link>
             ))}
           </div>
         </section>

@@ -1,0 +1,109 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { createMemoryHistory, RouterProvider } from '@tanstack/react-router';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it } from 'vitest';
+import { createAppRouter } from '../../../app/router';
+import { MockAuthRepository } from '../../../core/auth/mockAuthRepository';
+import { InMemoryTokenStore } from '../../../core/auth/tokenStore';
+import { MockCatalogRepository } from '../../../core/catalog/mockCatalogRepository';
+import { createAuthStore } from '../../auth/store/useAuthStore';
+import { createShellStore } from '../../shell/store/useShellStore';
+
+async function setupSearchApp(initialPath = '/') {
+  const tokenStore = new InMemoryTokenStore();
+  const authRepo = new MockAuthRepository(tokenStore);
+  const authStore = createAuthStore(authRepo, tokenStore);
+  await authStore.getState().login({
+    identifier: 'rafi_voktra',
+    password: 'Voktra2026',
+    deviceInfo: 'vitest',
+  });
+
+  const shellStore = createShellStore();
+  const catalogRepo = new MockCatalogRepository();
+  const history = createMemoryHistory({ initialEntries: [initialPath] });
+  const router = createAppRouter({
+    history,
+    authStore,
+    shellStore,
+    catalogRepository: catalogRepo,
+    searchRepository: catalogRepo,
+    catalogDetailRepository: catalogRepo,
+    searchDebounceMs: 30,
+  });
+
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+
+  render(
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  );
+
+  return { shellStore };
+}
+
+describe('Quick Search (Ctrl+K) & ExplorePage', () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('opens with Ctrl+K, searches after debounce, selects track via ArrowDown+Enter, and closes with Escape', async () => {
+    const { shellStore } = await setupSearchApp('/');
+    const user = userEvent.setup();
+
+    await screen.findByTestId('bottom-player-dock');
+
+    // Open with Ctrl+K
+    await user.keyboard('{Control>}k{/Control}');
+    const dialog = await screen.findByRole('dialog', {
+      name: /pencarian cepat katalog/i,
+    });
+    expect(dialog).toBeTruthy();
+
+    const input = screen.getByLabelText(/cari trek, album, artis, atau playlist/i);
+    expect(document.activeElement).toBe(input);
+
+    // Close with Escape
+    await user.keyboard('{Escape}');
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+
+    // Re-open with Ctrl+K, type query, navigate with ArrowDown + Enter
+    await user.keyboard('{Control>}k{/Control}');
+    const reopenedInput = await screen.findByLabelText(
+      /cari trek, album, artis, atau playlist/i,
+    );
+    await user.type(reopenedInput, 'shibuya');
+
+    const options = await screen.findAllByRole('option');
+    expect(options.length).toBeGreaterThanOrEqual(2);
+
+    // Move to second track ("Last Train to Shibuya") and press Enter
+    await user.keyboard('{ArrowDown}{Enter}');
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+    expect(shellStore.getState().selectedTrack?.title).toBe('Last Train to Shibuya');
+  });
+
+  it('filters results by category tabs on /explore', async () => {
+    await setupSearchApp('/explore');
+    const user = userEvent.setup();
+
+    const input = await screen.findByLabelText(/cari di katalog voktra/i);
+    await user.type(input, 'obsidian');
+
+    expect(await screen.findByText('Tracks (1)')).toBeTruthy();
+    expect(screen.getByText('Albums (1)')).toBeTruthy();
+
+    await user.click(screen.getByRole('button', { name: 'Albums' }));
+    expect(screen.queryByText('Tracks (1)')).toBeNull();
+    expect(screen.getByText('Albums (1)')).toBeTruthy();
+  });
+});

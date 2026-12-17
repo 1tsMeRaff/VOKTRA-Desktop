@@ -1,10 +1,12 @@
 import { Outlet } from '@tanstack/react-router';
-import { PanelRightOpen } from 'lucide-react';
-import type { CSSProperties } from 'react';
+import { PanelRightOpen, Search } from 'lucide-react';
+import { useEffect, type CSSProperties } from 'react';
 import type { StoreApi, UseBoundStore } from 'zustand';
+import type { ISearchRepository } from '../../../core/contracts/catalog.contracts';
 import { appContainer } from '../../../core/di/container';
 import { SkewBadge } from '../../../core/theme/personaPrimitives';
 import type { AuthState } from '../../auth/store/useAuthStore';
+import { QuickSearchModal } from '../../search/components/QuickSearchModal';
 import { useShellStore, type ShellState } from '../store/useShellStore';
 import { BottomPlayerDock } from './BottomPlayerDock';
 import { LeftSidebar } from './LeftSidebar';
@@ -13,15 +15,34 @@ import { RightContextPane } from './RightContextPane';
 interface AppShellLayoutProps {
   readonly authStore: UseBoundStore<StoreApi<AuthState>>;
   readonly shellStore?: UseBoundStore<StoreApi<ShellState>>;
+  readonly searchRepository?: ISearchRepository;
+  readonly searchDebounceMs?: number;
 }
 
 export function AppShellLayout({
   authStore,
   shellStore = useShellStore,
+  searchRepository,
+  searchDebounceMs,
 }: AppShellLayoutProps) {
   const activeThemeId = shellStore((state) => state.activeThemeId);
   const isRightPaneOpen = shellStore((state) => state.isRightPaneOpen);
   const toggleRightPane = shellStore((state) => state.toggleRightPane);
+  const isQuickSearchOpen = shellStore((state) => state.isQuickSearchOpen);
+  const setQuickSearchOpen = shellStore((state) => state.setQuickSearchOpen);
+
+  useEffect(() => {
+    const handleGlobalKeyDown = (event: KeyboardEvent): void => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setQuickSearchOpen(true);
+      }
+    };
+    window.addEventListener('keydown', handleGlobalKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleGlobalKeyDown);
+    };
+  }, [setQuickSearchOpen]);
 
   const activeTheme = appContainer.themeRegistry.resolve(activeThemeId);
   const themeVars = {
@@ -44,21 +65,32 @@ export function AppShellLayout({
               <SkewBadge variant="yellow">
                 {appContainer.env.useMockApi ? 'MOCK MODE' : 'CONNECTED API'}
               </SkewBadge>
-              <span className="text-xs font-bold uppercase tracking-wider text-[#94A3B8]">
+              <span className="hidden sm:inline text-xs font-bold uppercase tracking-wider text-[#94A3B8]">
                 Aksen: {activeTheme.displayName}
               </span>
             </div>
 
-            {!isRightPaneOpen ? (
+            <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={toggleRightPane}
+                onClick={() => setQuickSearchOpen(true)}
                 className="flex items-center gap-2 border-2 border-white bg-[#0A0B0F] text-white px-3 py-1.5 text-xs font-bold uppercase tracking-wider cursor-pointer hover:bg-white hover:text-[#0A0B0F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
-                <PanelRightOpen className="w-4 h-4" aria-hidden="true" />
-                <span>Buka Inspector</span>
+                <Search className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>SEARCH [CTRL+K]</span>
               </button>
-            ) : null}
+
+              {!isRightPaneOpen ? (
+                <button
+                  type="button"
+                  onClick={toggleRightPane}
+                  className="flex items-center gap-2 border-2 border-white bg-[#0A0B0F] text-white px-3 py-1.5 text-xs font-bold uppercase tracking-wider cursor-pointer hover:bg-white hover:text-[#0A0B0F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                >
+                  <PanelRightOpen className="w-4 h-4" aria-hidden="true" />
+                  <span>Buka Inspector</span>
+                </button>
+              ) : null}
+            </div>
           </header>
 
           <main className="flex-1 overflow-y-auto p-4 md:p-6">
@@ -70,6 +102,14 @@ export function AppShellLayout({
       </div>
 
       <BottomPlayerDock shellStore={shellStore} />
+
+      <QuickSearchModal
+        isOpen={isQuickSearchOpen}
+        onClose={() => setQuickSearchOpen(false)}
+        shellStore={shellStore}
+        searchRepository={searchRepository}
+        debounceMs={searchDebounceMs}
+      />
     </div>
   );
 }

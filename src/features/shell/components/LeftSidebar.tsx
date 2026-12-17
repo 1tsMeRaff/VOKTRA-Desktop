@@ -6,6 +6,7 @@ import {
   LogOut,
   PanelLeftClose,
   PanelLeftOpen,
+  Search,
   Settings,
 } from 'lucide-react';
 import type { StoreApi, UseBoundStore } from 'zustand';
@@ -33,6 +34,7 @@ export function LeftSidebar({ authStore, shellStore }: LeftSidebarProps) {
 
   const isCollapsed = shellStore((state) => state.isSidebarCollapsed);
   const toggleSidebar = shellStore((state) => state.toggleSidebar);
+  const setQuickSearchOpen = shellStore((state) => state.setQuickSearchOpen);
   const activeThemeId = shellStore((state) => state.activeThemeId);
   const setActiveThemeId = shellStore((state) => state.setActiveThemeId);
   const activeTheme = appContainer.themeRegistry.resolve(activeThemeId);
@@ -73,6 +75,23 @@ export function LeftSidebar({ authStore, shellStore }: LeftSidebarProps) {
         </div>
 
         <nav className="p-3 space-y-2" aria-label="Menu aplikasi">
+          <button
+            type="button"
+            onClick={() => setQuickSearchOpen(true)}
+            aria-label="Buka pencarian cepat"
+            className={`w-full flex items-center ${
+              isCollapsed ? 'justify-center px-2' : 'justify-between px-3'
+            } py-2.5 border-2 border-white bg-[#0A0B0F] text-white text-xs font-black uppercase tracking-wider cursor-pointer hover:bg-white hover:text-[#0A0B0F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white`}
+          >
+            <span className="flex items-center gap-3">
+              <Search className="w-4 h-4 shrink-0" aria-hidden="true" />
+              {!isCollapsed ? <span>SEARCH</span> : null}
+            </span>
+            {!isCollapsed ? (
+              <span className="text-[10px] text-[#94A3B8]">CTRL+K</span>
+            ) : null}
+          </button>
+
           {NAV_ITEMS.map(({ to, label, Icon }) => (
             <Link
               key={to}

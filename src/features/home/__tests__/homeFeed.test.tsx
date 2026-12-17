@@ -1,4 +1,10 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRouter,
+  RouterProvider,
+} from '@tanstack/react-router';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -19,14 +25,21 @@ function renderHomePage(
     },
   });
 
+  const rootRoute = createRootRoute({
+    component: () => (
+      <HomePage shellStore={shellStore} catalogRepository={catalogRepository} />
+    ),
+  });
+  const router = createRouter({
+    routeTree: rootRoute,
+    history: createMemoryHistory({ initialEntries: ['/'] }),
+  });
+
   return {
     shellStore,
     ...render(
       <QueryClientProvider client={queryClient}>
-        <HomePage
-          shellStore={shellStore}
-          catalogRepository={catalogRepository}
-        />
+        <RouterProvider router={router} />
       </QueryClientProvider>,
     ),
   };
@@ -41,7 +54,7 @@ describe('HomePage — TanStack Query States & Track Selection', () => {
     const repo = new MockCatalogRepository({ delayMs: 25 });
     const { shellStore } = renderHomePage(repo);
 
-    expect(screen.getByTestId('home-feed-loading')).toBeTruthy();
+    expect(await screen.findByTestId('home-feed-loading')).toBeTruthy();
 
     const trackButton = await screen.findByRole('button', {
       name: /obsidian signal/i,
