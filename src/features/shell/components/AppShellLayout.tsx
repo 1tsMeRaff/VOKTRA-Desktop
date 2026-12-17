@@ -1,4 +1,4 @@
-import { Outlet } from '@tanstack/react-router';
+import { Outlet, useNavigate } from '@tanstack/react-router';
 import { PanelRightOpen, Search } from 'lucide-react';
 import { useEffect, type CSSProperties } from 'react';
 import type { StoreApi, UseBoundStore } from 'zustand';
@@ -39,6 +39,8 @@ export function AppShellLayout({
   likedRepository,
   searchDebounceMs,
 }: AppShellLayoutProps) {
+  const navigate = useNavigate();
+  const authStatus = authStore((state) => state.status);
   const activeThemeId = shellStore((state) => state.activeThemeId);
   const isRightPaneOpen = shellStore((state) => state.isRightPaneOpen);
   const toggleRightPane = shellStore((state) => state.toggleRightPane);
@@ -47,6 +49,12 @@ export function AppShellLayout({
 
   const isTheaterOpen = playerStore((state) => state.isTheaterOpen);
   const setTheaterOpen = playerStore((state) => state.setTheaterOpen);
+
+  useEffect(() => {
+    if (authStatus === 'unauthenticated') {
+      void navigate({ to: '/login', replace: true });
+    }
+  }, [authStatus, navigate]);
 
   useMediaShortcuts(playerStore);
 

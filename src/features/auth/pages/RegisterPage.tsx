@@ -1,5 +1,5 @@
 import { Link, useNavigate } from '@tanstack/react-router';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import type { StoreApi, UseBoundStore } from 'zustand';
 import { appContainer } from '../../../core/di/container';
 import { DomainValidationError } from '../../../core/domain/errors';
@@ -44,12 +44,20 @@ function validateFieldValue(
 
 export function RegisterPage({ authStore = useAuthStore }: RegisterPageProps) {
   const navigate = useNavigate();
+  const authStatus = authStore((state) => state.status);
+  const authUser = authStore((state) => state.user);
   const register = authStore((state) => state.register);
   const isLoading = authStore((state) => state.isLoading);
   const serverError = authStore((state) => state.error);
   const clearError = authStore((state) => state.clearError);
   const accentTheme = authStore((state) => state.accentTheme);
   const setAccentTheme = authStore((state) => state.setAccentTheme);
+
+  useEffect(() => {
+    if (authStatus === 'authenticated' && authUser) {
+      void navigate({ to: '/', replace: true });
+    }
+  }, [authStatus, authUser, navigate]);
 
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');

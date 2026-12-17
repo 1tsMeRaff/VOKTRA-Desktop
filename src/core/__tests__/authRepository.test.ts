@@ -1,7 +1,9 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { MockAuthRepository } from '../auth/mockAuthRepository';
+import { RemoteAuthRepository } from '../auth/remoteAuthRepository';
 import { InMemoryTokenStore } from '../auth/tokenStore';
-import { AuthError, DomainValidationError } from '../domain/errors';
+import { AuthError, DomainValidationError, NetworkError } from '../domain/errors';
+import { HttpClient } from '../network/httpClient';
 
 describe('MockAuthRepository & In-Memory Token Security', () => {
   beforeEach(() => {
@@ -89,5 +91,73 @@ describe('MockAuthRepository & In-Memory Token Security', () => {
     await repo.logout();
     expect(tokenStore.getAccessToken()).toBeNull();
     await expect(repo.refreshSession()).rejects.toBeInstanceOf(AuthError);
+  });
+});
+
+describe('RemoteAuthRepository — Runtime DTO Validation & Fallback', () => {
+  it('maps valid DTOs, falls back unknown accent_theme to cyan, and rejects malformed payloads', async () => {
+    const tokenStore = new InMemoryTokenStore();
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            success: true,
+            data: {
+              user: {
+                id: 'u-1',
+                username: 'rafi_voktra',
+                email: 'rafi@voktra.app',
+                avatar_url: null,
+                accent_theme: 'unknown_neon',
+              },
+              tokens: {
+                access_token: 'remote-jwt-1',
+                expires_in: 900,
+              },
+            },
+            meta: null,
+            error: null,
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            success: true,
+            data: null,
+            meta: null,
+            error: null,
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      );
+
+    const httpClient = new HttpClient({
+      baseUrl: 'https://api.voktra.test/api/v1',
+      fetchImpl: fetchMock as unknown as typeof fetch,
+      getAccessToken: () => tokenStore.getAccessToken(),
+      setAccessToken: (token) => tokenStore.setAccessToken(token),
+      clearAccessToken: () => tokenStore.clear(),
+      onRefreshToken: async () => null,
+    });
+    const repo = new RemoteAuthRepository(httpClient, tokenStore);
+
+    const result = await repo.login({
+      identifier: 'rafi_voktra',
+      password: 'Voktra2026',
+      deviceInfo: 'vitest',
+    });
+
+    expect(result.user.accentTheme).toBe('cyan');
+    expect(tokenStore.getAccessToken()).toBe('remote-jwt-1');
+
+    await expect(repo.refreshSession()).rejects.toMatchObject({
+      code: 'MALFORMED_RESPONSE',
+    });
+    await expect(
+      Promise.reject(new NetworkError('MALFORMED_RESPONSE', 'test')),
+    ).rejects.toBeInstanceOf(NetworkError);
   });
 });

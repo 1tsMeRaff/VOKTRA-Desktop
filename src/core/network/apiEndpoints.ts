@@ -10,6 +10,7 @@ export const AUTH_NO_REFRESH_PATHS = new Set<string>([
   AUTH_ENDPOINTS.login,
   AUTH_ENDPOINTS.register,
   AUTH_ENDPOINTS.refresh,
+  AUTH_ENDPOINTS.logout,
 ]);
 
 export const CATALOG_ENDPOINTS = {

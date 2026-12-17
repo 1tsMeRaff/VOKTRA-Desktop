@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { InMemoryTokenStore } from '../auth/tokenStore';
-import { AuthError } from '../domain/errors';
+import { ApiDomainError, AuthError } from '../domain/errors';
 import { HttpClient } from '../network/httpClient';
 
 function jsonResponse(body: unknown, status: number): Response {
@@ -181,5 +181,126 @@ describe('HttpClient — Single-Flight 401 Refresh Lock & Anti-Loop Guard', () =
     expect(tokenStore.getAccessToken()).toBeNull();
     expect(onRefreshToken).toHaveBeenCalledTimes(1);
     expect(onUnauthorized).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects pre-aborted AbortSignal with REQUEST_ABORTED without calling fetch', async () => {
+    const tokenStore = new InMemoryTokenStore();
+    const fetchMock = vi.fn();
+    const client = new HttpClient({
+      baseUrl: 'https://api.voktra.test/api/v1',
+      fetchImpl: fetchMock as unknown as typeof fetch,
+      getAccessToken: () => tokenStore.getAccessToken(),
+      setAccessToken: (token) => tokenStore.setAccessToken(token),
+      clearAccessToken: () => tokenStore.clear(),
+      onRefreshToken: async () => null,
+    });
+
+    const controller = new AbortController();
+    controller.abort();
+
+    await expect(client.get('/home', { signal: controller.signal })).rejects.toMatchObject({
+      code: 'REQUEST_ABORTED',
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('distinguishes external AbortSignal (REQUEST_ABORTED) from timeout (REQUEST_TIMEOUT)', async () => {
+    const tokenStore = new InMemoryTokenStore();
+    const fetchMock = vi.fn(
+      (_input: RequestInfo | URL, init?: RequestInit) =>
+        new Promise<Response>((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => {
+            reject(new DOMException('Aborted', 'AbortError'));
+          });
+        }),
+    );
+
+    const client = new HttpClient({
+      baseUrl: 'https://api.voktra.test/api/v1',
+      timeoutMs: 25,
+      fetchImpl: fetchMock as unknown as typeof fetch,
+      getAccessToken: () => tokenStore.getAccessToken(),
+      setAccessToken: (token) => tokenStore.setAccessToken(token),
+      clearAccessToken: () => tokenStore.clear(),
+      onRefreshToken: async () => null,
+    });
+
+    const externalController = new AbortController();
+    setTimeout(() => externalController.abort(), 5);
+    await expect(
+      client.get('/search?q=neon', {
+        signal: externalController.signal,
+        timeoutMs: 5_000,
+      }),
+    ).rejects.toMatchObject({ code: 'REQUEST_ABORTED' });
+
+    await expect(client.get('/home')).rejects.toMatchObject({
+      code: 'REQUEST_TIMEOUT',
+    });
+  });
+
+  it('does not refresh on 401 from /auth/logout and clears session when _retried request gets 401', async () => {
+    const tokenStore = new InMemoryTokenStore();
+    tokenStore.setAccessToken('active-token');
+    const onRefreshToken = vi.fn(async () => 'new-token');
+    const onUnauthorized = vi.fn();
+    const fetchMock = vi.fn(async () =>
+      jsonResponse(
+        {
+          success: false,
+          data: null,
+          meta: null,
+          error: { code: 'UNAUTHORIZED', message: 'Unauthorized' },
+        },
+        401,
+      ),
+    );
+
+    const client = new HttpClient({
+      baseUrl: 'https://api.voktra.test/api/v1',
+      fetchImpl: fetchMock as unknown as typeof fetch,
+      getAccessToken: () => tokenStore.getAccessToken(),
+      setAccessToken: (token) => tokenStore.setAccessToken(token),
+      clearAccessToken: () => tokenStore.clear(),
+      onRefreshToken,
+      onUnauthorized,
+    });
+
+    await expect(client.post('/auth/logout')).rejects.toBeInstanceOf(AuthError);
+    expect(onRefreshToken).not.toHaveBeenCalled();
+
+    await expect(client.get('/me', { _retried: true })).rejects.toBeInstanceOf(AuthError);
+    expect(tokenStore.getAccessToken()).toBeNull();
+    expect(onUnauthorized).toHaveBeenCalledTimes(1);
+  });
+
+  it('preserves HTTP status on non-JSON 502/503 error responses and handles 204 No Content', async () => {
+    const tokenStore = new InMemoryTokenStore();
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response('<html><body>502 Bad Gateway</body></html>', {
+          status: 502,
+          statusText: 'Bad Gateway',
+          headers: { 'Content-Type': 'text/html' },
+        }),
+      )
+      .mockResolvedValueOnce(new Response(null, { status: 204 }));
+
+    const client = new HttpClient({
+      baseUrl: 'https://api.voktra.test/api/v1',
+      fetchImpl: fetchMock as unknown as typeof fetch,
+      getAccessToken: () => tokenStore.getAccessToken(),
+      setAccessToken: (token) => tokenStore.setAccessToken(token),
+      clearAccessToken: () => tokenStore.clear(),
+      onRefreshToken: async () => null,
+    });
+
+    await expect(client.get('/home')).rejects.toSatisfy(
+      (err: unknown) => err instanceof ApiDomainError && err.status === 502,
+    );
+
+    const noContent = await client.delete('/tracks/1/like');
+    expect(noContent).toBeNull();
   });
 });

@@ -12,9 +12,11 @@ function parseHexChannel(hex: string, startIndex: number): number {
     : Math.pow((channel + 0.055) / 1.055, 2.4);
 }
 
+const SIX_DIGIT_HEX_PATTERN = /^[0-9a-fA-F]{6}$/;
+
 export function relativeLuminance(hexColor: string): number {
   const normalized = hexColor.trim().replace('#', '');
-  if (normalized.length !== 6) {
+  if (!SIX_DIGIT_HEX_PATTERN.test(normalized)) {
     throw new DomainValidationError('hexColor', `Format warna HEX tidak valid: ${hexColor}`);
   }
   const r = parseHexChannel(normalized, 0);
@@ -57,7 +59,7 @@ export class ThemeRegistry {
   register(theme: IAccentThemeStrategy): void {
     // Menjamin kepatuhan WCAG 2.1 AA (NFR-03) setiap kali varian tema didaftarkan.
     const ratio = contrastRatio(theme.onAccentHex, theme.accentHex);
-    if (ratio < 4.5) {
+    if (!Number.isFinite(ratio) || ratio < 4.5) {
       throw new DomainValidationError(
         'contrastRatio',
         `Tema ${theme.displayName} gagal memenuhi rasio kontras WCAG AA (>= 4.5:1): ${ratio.toFixed(2)}:1`,

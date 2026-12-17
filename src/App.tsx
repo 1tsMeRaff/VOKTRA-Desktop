@@ -25,6 +25,19 @@ export function App() {
     }
   }, [bootstrapSession, status]);
 
+  if (status === 'idle' || status === 'bootstrapping') {
+    return (
+      <main
+        data-testid="auth-bootstrap-loading"
+        className="min-h-screen bg-[#0A0B0F] text-white flex items-center justify-center p-6"
+      >
+        <div className="border-2 border-white bg-[#161922] px-6 py-4 text-xs font-black uppercase tracking-widest">
+          MEMUAT SINYAL SESI...
+        </div>
+      </main>
+    );
+  }
+
   return (
     <AppErrorBoundary>
       <QueryClientProvider client={queryClient}>

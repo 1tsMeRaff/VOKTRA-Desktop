@@ -1,5 +1,5 @@
 import { Link, useNavigate } from '@tanstack/react-router';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { appContainer } from '../../../core/di/container';
 import { AuthLayout } from '../components/AuthLayout';
 import { useAuthStore, type AuthState } from '../store/useAuthStore';
@@ -11,12 +11,20 @@ interface LoginPageProps {
 
 export function LoginPage({ authStore = useAuthStore }: LoginPageProps) {
   const navigate = useNavigate();
+  const authStatus = authStore((state) => state.status);
+  const authUser = authStore((state) => state.user);
   const login = authStore((state) => state.login);
   const isLoading = authStore((state) => state.isLoading);
   const serverError = authStore((state) => state.error);
   const clearError = authStore((state) => state.clearError);
   const accentTheme = authStore((state) => state.accentTheme);
   const setAccentTheme = authStore((state) => state.setAccentTheme);
+
+  useEffect(() => {
+    if (authStatus === 'authenticated' && authUser) {
+      void navigate({ to: '/', replace: true });
+    }
+  }, [authStatus, authUser, navigate]);
 
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
@@ -155,7 +163,7 @@ export function LoginPage({ authStore = useAuthStore }: LoginPageProps) {
             {isLoading ? 'MEMPROSES...' : 'MASUK SEKARANG'}
           </button>
 
-          {appContainer.env.useMockApi ? (
+          {appContainer.env.useMockApi && import.meta.env.DEV ? (
             <button
               type="button"
               onClick={fillDemoCredentials}

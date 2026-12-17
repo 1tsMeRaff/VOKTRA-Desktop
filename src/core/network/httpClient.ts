@@ -43,6 +43,14 @@ function isApiEnvelope<T>(value: unknown): value is ApiResponse<T> {
   return 'success' in value && typeof (value as { success: unknown }).success === 'boolean';
 }
 
+function isJsonContentType(contentType: string | null): boolean {
+  if (!contentType) {
+    return true;
+  }
+  const normalized = contentType.toLowerCase();
+  return normalized.includes('application/json') || normalized.includes('+json');
+}
+
 export class HttpClient {
   private readonly baseUrl: string;
   private readonly timeoutMs: number;
@@ -67,6 +75,10 @@ export class HttpClient {
   }
 
   async request<T>(path: string, options: HttpRequestOptions = {}): Promise<T> {
+    if (options.signal?.aborted) {
+      throw new NetworkError('REQUEST_ABORTED', 'Permintaan dibatalkan.');
+    }
+
     const normalizedPath = normalizeRoutePath(path);
     const url = joinBaseAndPath(this.baseUrl, path);
     const headers: Record<string, string> = {
@@ -87,7 +99,9 @@ export class HttpClient {
 
     const controller = new AbortController();
     const timeoutMs = options.timeoutMs ?? this.timeoutMs;
+    let didTimeout = false;
     const timeoutId = globalThis.setTimeout(() => {
+      didTimeout = true;
       controller.abort();
     }, timeoutMs);
 
@@ -106,11 +120,14 @@ export class HttpClient {
         signal: controller.signal,
       });
     } catch (error) {
-      if (error instanceof DOMException && error.name === 'AbortError') {
-        throw new NetworkError('REQUEST_TIMEOUT', 'Permintaan melebihi batas waktu.');
-      }
-      if (error instanceof Error && error.name === 'AbortError') {
-        throw new NetworkError('REQUEST_TIMEOUT', 'Permintaan melebihi batas waktu.');
+      const isAbortError =
+        (error instanceof DOMException && error.name === 'AbortError') ||
+        (error instanceof Error && error.name === 'AbortError');
+      if (isAbortError) {
+        if (didTimeout) {
+          throw new NetworkError('REQUEST_TIMEOUT', 'Permintaan melebihi batas waktu.');
+        }
+        throw new NetworkError('REQUEST_ABORTED', 'Permintaan dibatalkan.');
       }
       throw new NetworkError(
         'NETWORK_ERROR',
@@ -123,11 +140,33 @@ export class HttpClient {
 
     let parsedBody: unknown = null;
     if (response.status !== 204) {
+      const contentType = response.headers.get('content-type');
       const rawText = await response.text();
       if (rawText.trim().length > 0) {
+        if (!isJsonContentType(contentType)) {
+          if (!response.ok) {
+            throw new ApiDomainError(
+              `HTTP_${response.status}`,
+              response.statusText || `Permintaan gagal dengan status ${response.status}.`,
+              response.status,
+            );
+          }
+          throw new NetworkError(
+            'INVALID_JSON',
+            'Respons server bukan format JSON yang valid.',
+            response.status,
+          );
+        }
         try {
           parsedBody = JSON.parse(rawText) as unknown;
         } catch {
+          if (!response.ok) {
+            throw new ApiDomainError(
+              `HTTP_${response.status}`,
+              response.statusText || `Permintaan gagal dengan status ${response.status}.`,
+              response.status,
+            );
+          }
           throw new NetworkError(
             'INVALID_JSON',
             'Respons server bukan format JSON yang valid.',
@@ -144,7 +183,12 @@ export class HttpClient {
       (response.statusText || `Permintaan gagal dengan status ${response.status}.`);
 
     if (response.status === 401) {
-      if (AUTH_NO_REFRESH_PATHS.has(normalizedPath) || options._retried === true) {
+      if (AUTH_NO_REFRESH_PATHS.has(normalizedPath)) {
+        throw new AuthError(errorMessage, errorCode, 401);
+      }
+      if (options._retried === true) {
+        this.clearAccessToken();
+        this.onUnauthorized?.();
         throw new AuthError(errorMessage, errorCode, 401);
       }
 

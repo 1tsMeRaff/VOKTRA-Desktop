@@ -12,6 +12,7 @@ import { DomainError } from '../../../core/domain/errors';
 
 export type AuthStatus =
   | 'idle'
+  | 'bootstrapping'
   | 'authenticating'
   | 'authenticated'
   | 'unauthenticated';
@@ -116,7 +117,7 @@ export function createAuthStore(
     },
 
     async bootstrapSession(): Promise<void> {
-      set({ isLoading: true, status: 'authenticating', error: null });
+      set({ isLoading: true, status: 'bootstrapping', error: null });
       try {
         await authRepository.refreshSession();
         const user = await authRepository.getCurrentUser();

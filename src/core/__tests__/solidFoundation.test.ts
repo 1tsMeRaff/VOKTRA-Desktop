@@ -96,7 +96,7 @@ describe('OCP, LSP & WCAG 2.1 AA — ThemeRegistry (FR-14, NFR-03)', () => {
     expect(contrastRatio(VOKTRA_COLORS.mutedSlate, VOKTRA_COLORS.darkSurface)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it('rejects theme registration that violates WCAG AA contrast', () => {
+  it('rejects theme registration that violates WCAG AA contrast or invalid hex (anti-NaN)', () => {
     const registry = new ThemeRegistry([new ElectricCyanTheme(), new RebelCrimsonTheme()]);
     expect(() =>
       registry.register({
@@ -106,13 +106,34 @@ describe('OCP, LSP & WCAG 2.1 AA — ThemeRegistry (FR-14, NFR-03)', () => {
         onAccentHex: VOKTRA_COLORS.pureWhite,
       }),
     ).toThrow(DomainValidationError);
+
+    expect(() =>
+      registry.register({
+        key: 'cyan',
+        displayName: 'Invalid Hex',
+        accentHex: '#ZZZZZZ',
+        onAccentHex: VOKTRA_COLORS.onAccent,
+      }),
+    ).toThrow(DomainValidationError);
   });
 });
 
 describe('DIP — CoreContainer & Environment Config', () => {
-  it('assembles abstractions cleanly and falls back to demo mode when API_BASE_URL is empty', () => {
+  it('assembles abstractions cleanly, validates URL protocol, and enforces prod API URL', () => {
     const env = loadAppEnv({ VITE_API_BASE_URL: '', VITE_APP_NAME: 'VOKTRA-Desktop' });
     expect(env.useMockApi).toBe(true);
+
+    expect(() =>
+      loadAppEnv({ VITE_API_BASE_URL: 'javascript:alert(1)' }),
+    ).toThrow(DomainValidationError);
+
+    expect(() =>
+      loadAppEnv({
+        PROD: true,
+        VITE_USE_MOCK_API: 'false',
+        VITE_API_BASE_URL: '',
+      }),
+    ).toThrow(DomainValidationError);
 
     const container = createCoreContainer(env);
     expect(container.themeRegistry.resolve('crimson').key).toBe('crimson');

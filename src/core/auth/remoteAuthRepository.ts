@@ -8,7 +8,7 @@ import type {
   UserSummary,
 } from '../contracts/auth.contracts';
 import type { AccentThemeKey } from '../contracts/theme.contracts';
-import { DomainValidationError } from '../domain/errors';
+import { DomainValidationError, NetworkError } from '../domain/errors';
 import {
   assertValidEmail,
   assertValidPassword,
@@ -17,38 +17,80 @@ import {
 import { AUTH_ENDPOINTS } from '../network/apiEndpoints';
 import type { HttpClient } from '../network/httpClient';
 
-interface UserSummaryDto {
-  readonly id: string;
-  readonly username: string;
-  readonly email: string;
-  readonly avatar_url: string | null;
-  readonly accent_theme: AccentThemeKey;
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-interface AuthTokensDto {
-  readonly access_token: string;
-  readonly expires_in: number;
+function normalizeAccentTheme(value: unknown): AccentThemeKey {
+  return value === 'crimson' ? 'crimson' : 'cyan';
 }
 
-interface AuthResultDto {
-  readonly user: UserSummaryDto;
-  readonly tokens: AuthTokensDto;
-}
+function parseUserSummaryDto(raw: unknown): UserSummary {
+  if (!isRecord(raw)) {
+    throw new NetworkError(
+      'MALFORMED_RESPONSE',
+      'Payload pengguna dari server tidak valid.',
+    );
+  }
+  const { id, username, email, avatar_url, accent_theme } = raw;
+  if (
+    typeof id !== 'string' ||
+    id.trim().length === 0 ||
+    typeof username !== 'string' ||
+    username.trim().length === 0 ||
+    typeof email !== 'string' ||
+    email.trim().length === 0
+  ) {
+    throw new NetworkError(
+      'MALFORMED_RESPONSE',
+      'Field identitas pengguna tidak lengkap.',
+    );
+  }
 
-function mapUserDto(dto: UserSummaryDto): UserSummary {
   return {
-    id: dto.id,
-    username: dto.username,
-    email: dto.email,
-    avatarUrl: dto.avatar_url,
-    accentTheme: dto.accent_theme,
+    id,
+    username,
+    email,
+    avatarUrl: typeof avatar_url === 'string' ? avatar_url : null,
+    accentTheme: normalizeAccentTheme(accent_theme),
   };
 }
 
-function mapTokensDto(dto: AuthTokensDto): AuthTokens {
+function parseAuthTokensDto(raw: unknown): AuthTokens {
+  if (!isRecord(raw)) {
+    throw new NetworkError(
+      'MALFORMED_RESPONSE',
+      'Payload token dari server tidak valid.',
+    );
+  }
+  const { access_token, expires_in } = raw;
+  if (typeof access_token !== 'string' || access_token.trim().length === 0) {
+    throw new NetworkError(
+      'MALFORMED_RESPONSE',
+      'Access token tidak ditemukan pada respons server.',
+    );
+  }
+  const expiresIn =
+    typeof expires_in === 'number' && Number.isFinite(expires_in) && expires_in > 0
+      ? expires_in
+      : 900;
+
   return {
-    accessToken: dto.access_token,
-    expiresIn: dto.expires_in,
+    accessToken: access_token,
+    expiresIn,
+  };
+}
+
+function parseAuthResultDto(raw: unknown): AuthResult {
+  if (!isRecord(raw)) {
+    throw new NetworkError(
+      'MALFORMED_RESPONSE',
+      'Payload autentikasi dari server tidak valid.',
+    );
+  }
+  return {
+    user: parseUserSummaryDto(raw.user),
+    tokens: parseAuthTokensDto(raw.tokens),
   };
 }
 
@@ -70,7 +112,7 @@ export class RemoteAuthRepository implements IAuthRepository {
       throw new DomainValidationError('password', 'Kata sandi wajib diisi.');
     }
 
-    const dto = await this.httpClient.post<AuthResultDto>(
+    const raw = await this.httpClient.post<unknown>(
       AUTH_ENDPOINTS.login,
       {
         identifier,
@@ -80,12 +122,9 @@ export class RemoteAuthRepository implements IAuthRepository {
       { skipAuth: true },
     );
 
-    const tokens = mapTokensDto(dto.tokens);
-    this.tokenStore.setAccessToken(tokens.accessToken);
-    return {
-      user: mapUserDto(dto.user),
-      tokens,
-    };
+    const parsed = parseAuthResultDto(raw);
+    this.tokenStore.setAccessToken(parsed.tokens.accessToken);
+    return parsed;
   }
 
   async register(payload: RegisterPayload): Promise<AuthResult> {
@@ -93,7 +132,7 @@ export class RemoteAuthRepository implements IAuthRepository {
     const email = assertValidEmail(payload.email);
     const password = assertValidPassword(payload.password);
 
-    const dto = await this.httpClient.post<AuthResultDto>(
+    const raw = await this.httpClient.post<unknown>(
       AUTH_ENDPOINTS.register,
       {
         username,
@@ -103,28 +142,25 @@ export class RemoteAuthRepository implements IAuthRepository {
       { skipAuth: true },
     );
 
-    const tokens = mapTokensDto(dto.tokens);
-    this.tokenStore.setAccessToken(tokens.accessToken);
-    return {
-      user: mapUserDto(dto.user),
-      tokens,
-    };
+    const parsed = parseAuthResultDto(raw);
+    this.tokenStore.setAccessToken(parsed.tokens.accessToken);
+    return parsed;
   }
 
   async refreshSession(): Promise<AuthTokens> {
-    const dto = await this.httpClient.post<AuthTokensDto>(
+    const raw = await this.httpClient.post<unknown>(
       AUTH_ENDPOINTS.refresh,
       undefined,
       { skipAuth: true },
     );
-    const tokens = mapTokensDto(dto);
+    const tokens = parseAuthTokensDto(raw);
     this.tokenStore.setAccessToken(tokens.accessToken);
     return tokens;
   }
 
   async getCurrentUser(): Promise<UserSummary> {
-    const dto = await this.httpClient.get<UserSummaryDto>(AUTH_ENDPOINTS.me);
-    return mapUserDto(dto);
+    const raw = await this.httpClient.get<unknown>(AUTH_ENDPOINTS.me);
+    return parseUserSummaryDto(raw);
   }
 
   async logout(): Promise<void> {

@@ -103,4 +103,37 @@ describe('Auth Flow UI (/login & /register) with TanStack Router Guard', () => {
     expect(screen.getByText('nadia_signal')).toBeTruthy();
     expect(window.localStorage.length).toBe(0);
   });
+
+  it('redirects private shell to /login when handleUnauthorized() fires and supports bootstrapSession()', async () => {
+    const tokenStore = new InMemoryTokenStore();
+    const authRepo = new MockAuthRepository(tokenStore);
+    const authStore = createAuthStore(authRepo, tokenStore);
+
+    await authRepo.login({
+      identifier: 'rafi_voktra',
+      password: 'Voktra2026',
+      deviceInfo: 'vitest',
+    });
+
+    await authStore.getState().bootstrapSession();
+    expect(authStore.getState().status).toBe('authenticated');
+
+    const shellStore = createShellStore();
+    const history = createMemoryHistory({ initialEntries: ['/'] });
+    const router = createAppRouter({
+      history,
+      authStore,
+      shellStore,
+      catalogRepository: new MockCatalogRepository(),
+    });
+
+    renderWithQuery(router);
+    expect(await screen.findByTestId('bottom-player-dock')).toBeTruthy();
+
+    authStore.getState().handleUnauthorized();
+
+    expect(
+      await screen.findByRole('button', { name: /masuk sekarang/i }),
+    ).toBeTruthy();
+  });
 });
