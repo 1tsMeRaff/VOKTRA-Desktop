@@ -4,38 +4,54 @@ import {
   OneRepeatStrategy,
   RepeatStrategyRegistry,
 } from '../audio/repeatStrategies';
+import { MockAuthRepository } from '../auth/mockAuthRepository';
+import { RemoteAuthRepository } from '../auth/remoteAuthRepository';
+import { InMemoryTokenStore } from '../auth/tokenStore';
 import { loadAppEnv, type AppEnv } from '../config/env';
-import type { ITokenStore } from '../contracts/auth.contracts';
+import type { IAuthRepository, ITokenStore } from '../contracts/auth.contracts';
+import { HttpClient } from '../network/httpClient';
 import {
   ElectricCyanTheme,
   RebelCrimsonTheme,
   ThemeRegistry,
 } from '../theme/themeStrategies';
 
-export class InMemoryTokenStore implements ITokenStore {
-  private accessToken: string | null = null;
-
-  getAccessToken(): string | null {
-    return this.accessToken;
-  }
-
-  setAccessToken(token: string): void {
-    this.accessToken = token;
-  }
-
-  clear(): void {
-    this.accessToken = null;
-  }
-}
+export { InMemoryTokenStore } from '../auth/tokenStore';
 
 export interface CoreContainer {
   readonly env: AppEnv;
   readonly themeRegistry: ThemeRegistry;
   readonly repeatRegistry: RepeatStrategyRegistry;
   readonly tokenStore: ITokenStore;
+  readonly httpClient: HttpClient;
+  readonly authRepository: IAuthRepository;
+  setUnauthorizedHandler(handler: () => void): void;
 }
 
 export function createCoreContainer(env: AppEnv = loadAppEnv()): CoreContainer {
+  const tokenStore = new InMemoryTokenStore();
+  let unauthorizedHandler: (() => void) | undefined;
+
+  let authRepository!: IAuthRepository;
+
+  const httpClient = new HttpClient({
+    baseUrl: env.apiBaseUrl,
+    getAccessToken: () => tokenStore.getAccessToken(),
+    setAccessToken: (token: string) => tokenStore.setAccessToken(token),
+    clearAccessToken: () => tokenStore.clear(),
+    onRefreshToken: async () => {
+      const tokens = await authRepository.refreshSession();
+      return tokens.accessToken;
+    },
+    onUnauthorized: () => {
+      unauthorizedHandler?.();
+    },
+  });
+
+  authRepository = env.useMockApi
+    ? new MockAuthRepository(tokenStore)
+    : new RemoteAuthRepository(httpClient, tokenStore);
+
   return {
     env,
     themeRegistry: new ThemeRegistry([
@@ -47,6 +63,13 @@ export function createCoreContainer(env: AppEnv = loadAppEnv()): CoreContainer {
       new OneRepeatStrategy(),
       new AllRepeatStrategy(),
     ]),
-    tokenStore: new InMemoryTokenStore(),
+    tokenStore,
+    httpClient,
+    authRepository,
+    setUnauthorizedHandler(handler: () => void): void {
+      unauthorizedHandler = handler;
+    },
   };
 }
+
+export const appContainer = createCoreContainer();

@@ -16,3 +16,34 @@ export class DomainValidationError extends DomainError {
     this.field = field;
   }
 }
+
+export class AuthError extends DomainError {
+  readonly status: number;
+
+  constructor(message: string, code = 'UNAUTHORIZED', status = 401) {
+    super(code, message);
+    this.status = status;
+  }
+}
+
+export class NetworkError extends DomainError {
+  readonly status?: number;
+  readonly details?: unknown;
+
+  constructor(code: string, message: string, status?: number, details?: unknown) {
+    super(code, message);
+    this.status = status;
+    this.details = details;
+  }
+}
+
+export class ApiDomainError extends DomainError {
+  readonly status: number;
+  readonly details?: unknown;
+
+  constructor(code: string, message: string, status: number, details?: unknown) {
+    super(code, message);
+    this.status = status;
+    this.details = details;
+  }
+}

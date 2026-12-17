@@ -40,5 +40,6 @@ export interface IAuthRepository {
   login(payload: LoginPayload): Promise<AuthResult>;
   register(payload: RegisterPayload): Promise<AuthResult>;
   refreshSession(): Promise<AuthTokens>;
+  getCurrentUser(): Promise<UserSummary>;
   logout(): Promise<void>;
 }

@@ -25,9 +25,9 @@ Setiap Task dikerjakan menggunakan siklus: **Explore → Plan → Implement → 
 ---
 
 ## Task 2 — Networking, Token Security & Modul Auth (`feat/networking-auth-core`)
-- [ ] Implementasikan `httpClient.ts` dengan *single-flight `401` refresh lock* dan amplop `ApiResponse<T>`.
-- [ ] Implementasikan `MockAuthRepository` & `RemoteAuthRepository` (*LSP & DIP*).
-- [ ] Bangun UI `/login` & `/register` bergaya Persona dengan validasi real-time (`FR-01`, `FR-02`, `FR-21`).
+- [x] Implementasikan `httpClient.ts` dengan *single-flight `401` refresh lock* dan amplop `ApiResponse<T>`.
+- [x] Implementasikan `MockAuthRepository` & `RemoteAuthRepository` (*LSP & DIP*).
+- [x] Bangun UI `/login` & `/register` bergaya Persona dengan validasi real-time (`FR-01`, `FR-02`, `FR-21`).
 
 ---
 

@@ -1,0 +1,185 @@
+import { describe, expect, it, vi } from 'vitest';
+import { InMemoryTokenStore } from '../auth/tokenStore';
+import { AuthError } from '../domain/errors';
+import { HttpClient } from '../network/httpClient';
+
+function jsonResponse(body: unknown, status: number): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
+}
+
+describe('HttpClient — Single-Flight 401 Refresh Lock & Anti-Loop Guard', () => {
+  it('executes onRefreshToken only once for 3 parallel 401 responses and replays all 3 requests', async () => {
+    const tokenStore = new InMemoryTokenStore();
+    tokenStore.setAccessToken('expired-token');
+
+    const seenAuthHeaders: string[] = [];
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+      const headers = (init?.headers ?? {}) as Record<string, string>;
+      const authHeader = headers.Authorization ?? '';
+      seenAuthHeaders.push(authHeader);
+
+      if (authHeader === 'Bearer expired-token') {
+        return jsonResponse(
+          {
+            success: false,
+            data: null,
+            meta: null,
+            error: { code: 'TOKEN_EXPIRED', message: 'Token kedaluwarsa' },
+          },
+          401,
+        );
+      }
+
+      return jsonResponse(
+        {
+          success: true,
+          data: { ok: true, token: authHeader },
+          meta: null,
+          error: null,
+        },
+        200,
+      );
+    });
+
+    const onRefreshToken = vi.fn(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 15));
+      return 'fresh-token-2';
+    });
+    const onUnauthorized = vi.fn();
+
+    const client = new HttpClient({
+      baseUrl: 'https://api.voktra.test/api/v1',
+      fetchImpl: fetchMock as unknown as typeof fetch,
+      getAccessToken: () => tokenStore.getAccessToken(),
+      setAccessToken: (token) => tokenStore.setAccessToken(token),
+      clearAccessToken: () => tokenStore.clear(),
+      onRefreshToken,
+      onUnauthorized,
+    });
+
+    const [r1, r2, r3] = await Promise.all([
+      client.get<{ ok: boolean; token: string }>('/tracks/1'),
+      client.get<{ ok: boolean; token: string }>('/tracks/2'),
+      client.get<{ ok: boolean; token: string }>('/tracks/3'),
+    ]);
+
+    expect(onRefreshToken).toHaveBeenCalledTimes(1);
+    expect(onUnauthorized).not.toHaveBeenCalled();
+    expect(tokenStore.getAccessToken()).toBe('fresh-token-2');
+    expect(r1.token).toBe('Bearer fresh-token-2');
+    expect(r2.token).toBe('Bearer fresh-token-2');
+    expect(r3.token).toBe('Bearer fresh-token-2');
+    expect(fetchMock).toHaveBeenCalledTimes(6);
+    expect(seenAuthHeaders.filter((h) => h === 'Bearer fresh-token-2')).toHaveLength(3);
+  });
+
+  it('does not trigger refresh on 401 from /auth/refresh or /auth/login', async () => {
+    const tokenStore = new InMemoryTokenStore();
+    const onRefreshToken = vi.fn(async () => 'should-not-run');
+    const fetchMock = vi.fn(async () =>
+      jsonResponse(
+        {
+          success: false,
+          data: null,
+          meta: null,
+          error: { code: 'INVALID_CREDENTIALS', message: 'Kredensial salah' },
+        },
+        401,
+      ),
+    );
+
+    const client = new HttpClient({
+      baseUrl: 'https://api.voktra.test/api/v1',
+      fetchImpl: fetchMock as unknown as typeof fetch,
+      getAccessToken: () => tokenStore.getAccessToken(),
+      setAccessToken: (token) => tokenStore.setAccessToken(token),
+      clearAccessToken: () => tokenStore.clear(),
+      onRefreshToken,
+    });
+
+    await expect(client.post('/auth/login', { identifier: 'a', password: 'b' })).rejects.toBeInstanceOf(
+      AuthError,
+    );
+    await expect(client.post('/auth/refresh')).rejects.toBeInstanceOf(AuthError);
+    expect(onRefreshToken).not.toHaveBeenCalled();
+  });
+
+  it('stops retrying and throws AuthError when a _retried request still receives 401', async () => {
+    const tokenStore = new InMemoryTokenStore();
+    tokenStore.setAccessToken('old-token');
+
+    const onRefreshToken = vi.fn(async () => 'still-rejected-token');
+    const fetchMock = vi.fn(async () =>
+      jsonResponse(
+        {
+          success: false,
+          data: null,
+          meta: null,
+          error: { code: 'UNAUTHORIZED', message: 'Tetap tidak valid' },
+        },
+        401,
+      ),
+    );
+
+    const client = new HttpClient({
+      baseUrl: 'https://api.voktra.test/api/v1',
+      fetchImpl: fetchMock as unknown as typeof fetch,
+      getAccessToken: () => tokenStore.getAccessToken(),
+      setAccessToken: (token) => tokenStore.setAccessToken(token),
+      clearAccessToken: () => tokenStore.clear(),
+      onRefreshToken,
+    });
+
+    await expect(client.get('/me')).rejects.toBeInstanceOf(AuthError);
+    expect(onRefreshToken).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('clears tokenStore, calls onUnauthorized, and rejects all parallel requests when refresh fails', async () => {
+    const tokenStore = new InMemoryTokenStore();
+    tokenStore.setAccessToken('expired-token');
+
+    const onRefreshToken = vi.fn(async () => null);
+    const onUnauthorized = vi.fn();
+    const fetchMock = vi.fn(async () =>
+      jsonResponse(
+        {
+          success: false,
+          data: null,
+          meta: null,
+          error: { code: 'TOKEN_EXPIRED', message: 'Token kedaluwarsa' },
+        },
+        401,
+      ),
+    );
+
+    const client = new HttpClient({
+      baseUrl: 'https://api.voktra.test/api/v1',
+      fetchImpl: fetchMock as unknown as typeof fetch,
+      getAccessToken: () => tokenStore.getAccessToken(),
+      setAccessToken: (token) => tokenStore.setAccessToken(token),
+      clearAccessToken: () => tokenStore.clear(),
+      onRefreshToken,
+      onUnauthorized,
+    });
+
+    const results = await Promise.allSettled([
+      client.get('/me'),
+      client.get('/playlists'),
+      client.get('/home'),
+    ]);
+
+    expect(results.every((item) => item.status === 'rejected')).toBe(true);
+    for (const item of results) {
+      if (item.status === 'rejected') {
+        expect(item.reason).toBeInstanceOf(AuthError);
+      }
+    }
+    expect(tokenStore.getAccessToken()).toBeNull();
+    expect(onRefreshToken).toHaveBeenCalledTimes(1);
+    expect(onUnauthorized).toHaveBeenCalledTimes(1);
+  });
+});
