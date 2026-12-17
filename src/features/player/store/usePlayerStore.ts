@@ -1,18 +1,23 @@
 import { create } from 'zustand';
 import type { IMediaSessionBridge } from '../../../core/audio/mediaSessionBridge';
+import type { IMultiTabSync } from '../../../core/audio/multiTabSync';
 import type { RepeatStrategyRegistry } from '../../../core/audio/repeatStrategies';
 import type {
   IAudioEngine,
   RepeatMode,
 } from '../../../core/contracts/audio.contracts';
 import type { Track } from '../../../core/contracts/catalog.contracts';
+import type { IPlayHistoryRepository } from '../../../core/contracts/library.contracts';
 import { appContainer } from '../../../core/di/container';
 import { assertValidVolume } from '../../../core/domain/validators';
+import { PlayTracker } from '../services/playTracker';
 
 export interface PlayerStoreDependencies {
   readonly audioEngine: IAudioEngine;
   readonly repeatRegistry: RepeatStrategyRegistry;
   readonly mediaSessionBridge: IMediaSessionBridge;
+  readonly playHistoryRepository?: IPlayHistoryRepository;
+  readonly multiTabSync?: IMultiTabSync;
 }
 
 export interface PlayerState {
@@ -49,10 +54,18 @@ const PREVIOUS_RESTART_THRESHOLD_MS = 3_000;
 const REPEAT_CYCLE_ORDER: readonly RepeatMode[] = ['off', 'all', 'one'];
 
 export function createPlayerStore(deps: PlayerStoreDependencies) {
-  const { audioEngine, repeatRegistry, mediaSessionBridge } = deps;
+  const {
+    audioEngine,
+    repeatRegistry,
+    mediaSessionBridge,
+    playHistoryRepository,
+    multiTabSync,
+  } = deps;
+  const playTracker = new PlayTracker();
 
   const store = create<PlayerState>((set, get) => {
     const loadAndStartTrack = async (track: Track, index: number): Promise<void> => {
+      playTracker.startTrack(track.id, track.durationMs);
       set({
         currentIndex: index,
         currentTrack: track,
@@ -75,6 +88,7 @@ export function createPlayerStore(deps: PlayerStoreDependencies) {
         await audioEngine.play();
         set({ isPlaying: true, error: null });
         mediaSessionBridge.updatePlaybackState('playing');
+        multiTabSync?.broadcastPlayStarted(track.id);
       } catch (err) {
         const message =
           err instanceof Error && err.message.trim().length > 0
@@ -127,6 +141,7 @@ export function createPlayerStore(deps: PlayerStoreDependencies) {
           await audioEngine.play();
           set({ isPlaying: true, error: null });
           mediaSessionBridge.updatePlaybackState('playing');
+          multiTabSync?.broadcastPlayStarted(state.currentTrack.id);
         } catch (err) {
           const message =
             err instanceof Error && err.message.trim().length > 0
@@ -146,6 +161,7 @@ export function createPlayerStore(deps: PlayerStoreDependencies) {
       seek(positionMs: number): void {
         const state = get();
         const clamped = Math.max(0, Math.min(positionMs, state.durationMs));
+        playTracker.onSeek(clamped);
         audioEngine.seek(clamped);
         set({ currentTimeMs: clamped });
         mediaSessionBridge.updatePositionState(state.durationMs, clamped);
@@ -297,10 +313,26 @@ export function createPlayerStore(deps: PlayerStoreDependencies) {
 
   audioEngine.subscribe({
     onTimeUpdate: (currentTimeMs, durationMs) => {
+      const isPlaying = store.getState().isPlaying;
       store.setState({ currentTimeMs, durationMs });
       mediaSessionBridge.updatePositionState(durationMs, currentTimeMs);
+
+      const report = playTracker.onProgress(currentTimeMs, isPlaying);
+      if (report.shouldReport && playHistoryRepository) {
+        void playHistoryRepository
+          .recordPlayEvent({
+            trackId: report.trackId,
+            clientPlayId: report.clientPlayId,
+            playedMs: report.playedMs,
+            playedAt: report.playedAt,
+          })
+          .catch(() => {
+            // Non-blocking: analytics failure must never interrupt playback.
+          });
+      }
     },
     onEnded: () => {
+      playTracker.onEnded();
       void store.getState().nextTrack();
     },
     onBufferingChange: (isBuffering) => {
@@ -310,6 +342,12 @@ export function createPlayerStore(deps: PlayerStoreDependencies) {
       store.setState({ isPlaying: false, error: message });
       mediaSessionBridge.updatePlaybackState('paused');
     },
+  });
+
+  multiTabSync?.onExternalPlayStarted(() => {
+    if (store.getState().isPlaying) {
+      store.getState().pause();
+    }
   });
 
   mediaSessionBridge.bindHandlers({
@@ -339,4 +377,6 @@ export const usePlayerStore = createPlayerStore({
   audioEngine: appContainer.audioEngine,
   repeatRegistry: appContainer.repeatRegistry,
   mediaSessionBridge: appContainer.mediaSessionBridge,
+  playHistoryRepository: appContainer.playHistoryRepository,
+  multiTabSync: appContainer.multiTabSync,
 });

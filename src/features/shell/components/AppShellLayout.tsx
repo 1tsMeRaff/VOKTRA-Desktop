@@ -4,6 +4,7 @@ import { useEffect, type CSSProperties } from 'react';
 import type { StoreApi, UseBoundStore } from 'zustand';
 import type { IFrequencyDataProvider } from '../../../core/contracts/audio.contracts';
 import type { ISearchRepository } from '../../../core/contracts/catalog.contracts';
+import type { ILikedTracksRepository } from '../../../core/contracts/library.contracts';
 import { appContainer } from '../../../core/di/container';
 import { SkewBadge } from '../../../core/theme/personaPrimitives';
 import type { AuthState } from '../../auth/store/useAuthStore';
@@ -25,6 +26,7 @@ interface AppShellLayoutProps {
   readonly playerStore?: UseBoundStore<StoreApi<PlayerState>>;
   readonly frequencyProvider?: IFrequencyDataProvider;
   readonly searchRepository?: ISearchRepository;
+  readonly likedRepository?: ILikedTracksRepository;
   readonly searchDebounceMs?: number;
 }
 
@@ -34,6 +36,7 @@ export function AppShellLayout({
   playerStore = usePlayerStore,
   frequencyProvider = appContainer.audioEngine,
   searchRepository,
+  likedRepository,
   searchDebounceMs,
 }: AppShellLayoutProps) {
   const activeThemeId = shellStore((state) => state.activeThemeId);
@@ -117,7 +120,11 @@ export function AppShellLayout({
         <RightContextPane shellStore={shellStore} playerStore={playerStore} />
       </div>
 
-      <BottomPlayerDock shellStore={shellStore} playerStore={playerStore} />
+      <BottomPlayerDock
+        shellStore={shellStore}
+        playerStore={playerStore}
+        likedRepository={likedRepository}
+      />
 
       <QuickSearchModal
         isOpen={isQuickSearchOpen}

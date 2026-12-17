@@ -72,7 +72,7 @@ const DEMO_ALBUMS: readonly (AlbumBrief & {
   },
 ];
 
-const DEMO_TRACKS: readonly Track[] = [
+export const MOCK_DEMO_TRACKS: readonly Track[] = [
   {
     id: 'trk-001',
     title: 'Neon Velvet Overdrive',
@@ -147,7 +147,9 @@ const DEMO_TRACKS: readonly Track[] = [
   },
 ];
 
-const DEMO_PLAYLISTS: readonly (PlaylistSummary & { readonly trackIds: readonly string[] })[] = [
+export const MOCK_DEMO_PLAYLISTS: readonly (PlaylistSummary & {
+  readonly trackIds: readonly string[];
+})[] = [
   {
     id: 'pls-001',
     title: 'Midnight Metro Run',
@@ -176,6 +178,9 @@ const DEMO_PLAYLISTS: readonly (PlaylistSummary & { readonly trackIds: readonly 
     trackIds: ['trk-001', 'trk-004'],
   },
 ];
+
+const DEMO_TRACKS = MOCK_DEMO_TRACKS;
+const DEMO_PLAYLISTS = MOCK_DEMO_PLAYLISTS;
 
 function checkAborted(signal?: AbortSignal): void {
   if (signal?.aborted) {

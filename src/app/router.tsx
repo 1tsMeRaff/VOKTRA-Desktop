@@ -13,6 +13,7 @@ import type {
   ICatalogRepository,
   ISearchRepository,
 } from '../core/contracts/catalog.contracts';
+import type { ILibraryRepository } from '../core/contracts/library.contracts';
 import { appContainer } from '../core/di/container';
 import { LoginPage } from '../features/auth/pages/LoginPage';
 import { RegisterPage } from '../features/auth/pages/RegisterPage';
@@ -21,6 +22,7 @@ import { AlbumDetailPage } from '../features/catalog/pages/AlbumDetailPage';
 import { ArtistDetailPage } from '../features/catalog/pages/ArtistDetailPage';
 import { PlaylistDetailPage } from '../features/catalog/pages/PlaylistDetailPage';
 import { HomePage } from '../features/home/pages/HomePage';
+import { LibraryPage } from '../features/library/pages/LibraryPage';
 import {
   usePlayerStore,
   type PlayerState,
@@ -39,6 +41,7 @@ export interface CreateAppRouterOptions {
   readonly catalogRepository?: ICatalogRepository;
   readonly searchRepository?: ISearchRepository;
   readonly catalogDetailRepository?: ICatalogDetailRepository;
+  readonly libraryRepository?: ILibraryRepository;
   readonly searchDebounceMs?: number;
 }
 
@@ -53,6 +56,8 @@ export function createAppRouter(options: CreateAppRouterOptions = {}) {
     options.searchRepository ?? appContainer.searchRepository;
   const catalogDetailRepository =
     options.catalogDetailRepository ?? appContainer.catalogDetailRepository;
+  const libraryRepository =
+    options.libraryRepository ?? appContainer.libraryRepository;
 
   const rootRoute = createRootRoute({
     component: () => <Outlet />,
@@ -74,6 +79,7 @@ export function createAppRouter(options: CreateAppRouterOptions = {}) {
         playerStore={playerStore}
         frequencyProvider={frequencyProvider}
         searchRepository={searchRepository}
+        likedRepository={libraryRepository}
         searchDebounceMs={options.searchDebounceMs}
       />
     ),
@@ -140,7 +146,7 @@ export function createAppRouter(options: CreateAppRouterOptions = {}) {
       <PlaylistDetailPage
         shellStore={shellStore}
         playerStore={playerStore}
-        detailRepository={catalogDetailRepository}
+        libraryRepository={libraryRepository}
       />
     ),
   });
@@ -149,10 +155,10 @@ export function createAppRouter(options: CreateAppRouterOptions = {}) {
     getParentRoute: () => authenticatedLayoutRoute,
     path: '/library',
     component: () => (
-      <PlaceholderRoutePage
-        title="Library & Playlists"
-        description="Koleksi Liked Tracks dan manajemen playlist drag-and-drop disiapkan pada Task 6."
-        taskLabel="TASK 6 PREVIEW"
+      <LibraryPage
+        shellStore={shellStore}
+        playerStore={playerStore}
+        libraryRepository={libraryRepository}
       />
     ),
   });

@@ -13,7 +13,9 @@ import {
   VolumeX,
 } from 'lucide-react';
 import type { StoreApi, UseBoundStore } from 'zustand';
+import type { ILikedTracksRepository } from '../../../core/contracts/library.contracts';
 import { formatDurationMs } from '../../../core/theme/personaPrimitives';
+import { LikeButton } from '../../library/components/LikeButton';
 import {
   usePlayerStore,
   type PlayerState,
@@ -23,11 +25,13 @@ import type { ShellState } from '../store/useShellStore';
 interface BottomPlayerDockProps {
   readonly shellStore: UseBoundStore<StoreApi<ShellState>>;
   readonly playerStore?: UseBoundStore<StoreApi<PlayerState>>;
+  readonly likedRepository?: ILikedTracksRepository;
 }
 
 export function BottomPlayerDock({
   shellStore,
   playerStore = usePlayerStore,
+  likedRepository,
 }: BottomPlayerDockProps) {
   const selectedTrack = shellStore((state) => state.selectedTrack);
   const isRightPaneOpen = shellStore((state) => state.isRightPaneOpen);
@@ -188,6 +192,10 @@ export function BottomPlayerDock({
       </div>
 
       <div className="flex items-center gap-2 shrink-0">
+        {activeTrack ? (
+          <LikeButton track={activeTrack} likedRepository={likedRepository} />
+        ) : null}
+
         <button
           type="button"
           onClick={toggleMute}

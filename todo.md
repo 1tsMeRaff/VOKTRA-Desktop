@@ -52,8 +52,8 @@ Setiap Task dikerjakan menggunakan siklus: **Explore → Plan → Implement → 
 ---
 
 ## Task 6 — Pustaka Favorit, Playlist Drag-and-Drop & Play Tracker 30s (`feat/library-playlists-dnd`)
-- [ ] Implementasikan Liked Tracks, Playlist CRUD, `@dnd-kit` reorder & drag-to-sidebar, serta *Context Menu* klik-kanan (`FR-11`, `FR-12`, `FR-18`).
-- [ ] Implementasikan akumulator putar aktual `>= 30s` + `PendingPlayQueue` idempoten (`FR-13`) dan pengalih tema tersinkron server (`FR-14`, `FR-15`).
+- [x] Implementasikan Liked Tracks, Playlist CRUD, `@dnd-kit` reorder & drag-to-sidebar, serta *Context Menu* klik-kanan (`FR-11`, `FR-12`, `FR-18`).
+- [x] Implementasikan akumulator putar aktual `>= 30s` + `PendingPlayQueue` idempoten (`FR-13`) dan pengalih tema tersinkron server (`FR-14`, `FR-15`).
 
 ---
 

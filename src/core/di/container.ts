@@ -4,6 +4,10 @@ import {
 } from '../audio/mediaSessionBridge';
 import { MockAudioEngine } from '../audio/mockAudioEngine';
 import {
+  BroadcastChannelMultiTabSync,
+  type IMultiTabSync,
+} from '../audio/multiTabSync';
+import {
   AllRepeatStrategy,
   OffRepeatStrategy,
   OneRepeatStrategy,
@@ -24,6 +28,14 @@ import type {
   IFullCatalogRepository,
   ISearchRepository,
 } from '../contracts/catalog.contracts';
+import type {
+  ILibraryRepository,
+  ILikedTracksRepository,
+  IPlayHistoryRepository,
+  IPlaylistMutationRepository,
+} from '../contracts/library.contracts';
+import { MockLibraryRepository } from '../library/mockLibraryRepository';
+import { RemoteLibraryRepository } from '../library/remoteLibraryRepository';
 import { HttpClient } from '../network/httpClient';
 import {
   ElectricCyanTheme,
@@ -43,8 +55,13 @@ export interface CoreContainer {
   readonly catalogRepository: ICatalogRepository;
   readonly searchRepository: ISearchRepository;
   readonly catalogDetailRepository: ICatalogDetailRepository;
+  readonly libraryRepository: ILibraryRepository;
+  readonly likedTracksRepository: ILikedTracksRepository;
+  readonly playlistMutationRepository: IPlaylistMutationRepository;
+  readonly playHistoryRepository: IPlayHistoryRepository;
   readonly audioEngine: IAudioEngine;
   readonly mediaSessionBridge: IMediaSessionBridge;
+  readonly multiTabSync: IMultiTabSync;
   setUnauthorizedHandler(handler: () => void): void;
 }
 
@@ -76,11 +93,16 @@ export function createCoreContainer(env: AppEnv = loadAppEnv()): CoreContainer {
     ? new MockCatalogRepository()
     : new RemoteCatalogRepository(httpClient);
 
+  const libraryRepository: ILibraryRepository = env.useMockApi
+    ? new MockLibraryRepository()
+    : new RemoteLibraryRepository(httpClient);
+
   const audioEngine: IAudioEngine = env.useMockApi
     ? new MockAudioEngine()
     : new WebAudioEngine();
 
   const mediaSessionBridge: IMediaSessionBridge = new BrowserMediaSessionBridge();
+  const multiTabSync: IMultiTabSync = new BroadcastChannelMultiTabSync();
 
   return {
     env,
@@ -99,8 +121,13 @@ export function createCoreContainer(env: AppEnv = loadAppEnv()): CoreContainer {
     catalogRepository: fullCatalogRepository,
     searchRepository: fullCatalogRepository,
     catalogDetailRepository: fullCatalogRepository,
+    libraryRepository,
+    likedTracksRepository: libraryRepository,
+    playlistMutationRepository: libraryRepository,
+    playHistoryRepository: libraryRepository,
     audioEngine,
     mediaSessionBridge,
+    multiTabSync,
     setUnauthorizedHandler(handler: () => void): void {
       unauthorizedHandler = handler;
     },
