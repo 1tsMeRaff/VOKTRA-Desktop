@@ -113,10 +113,11 @@ describe('LibraryPage, Optimistic Like & Playlist DnD Reorder', () => {
 
     expect(await screen.findByText('Night Signal Mix')).toBeTruthy();
 
-    // Delete the created playlist
+    // Delete the created playlist (requires explicit inline confirmation)
     await user.click(
       screen.getByRole('button', { name: /hapus playlist night signal mix/i }),
     );
+    await user.click(screen.getByRole('button', { name: /konfirmasi hapus/i }));
     await waitFor(() => {
       expect(screen.queryByText('Night Signal Mix')).toBeNull();
     });

@@ -47,6 +47,8 @@ export function LibraryPage({
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const selectedTrack = shellStore((state) => state.selectedTrack);
   const selectTrack = shellStore((state) => state.selectTrack);
@@ -61,6 +63,20 @@ export function LibraryPage({
   const handlePlay = (track: Track, queue: readonly Track[]): void => {
     selectTrack(track);
     void playTrack(track, queue);
+  };
+
+  const handleConfirmDelete = async (playlistId: string): Promise<void> => {
+    setDeleteError(null);
+    try {
+      await deletePlaylist.mutateAsync(playlistId);
+      setConfirmDeleteId(null);
+    } catch (err) {
+      setDeleteError(
+        err instanceof Error && err.message.trim().length > 0
+          ? err.message
+          : 'Gagal menghapus playlist.',
+      );
+    }
   };
 
   const handleCreateSubmit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
@@ -285,6 +301,14 @@ export function LibraryPage({
             />
           ) : null}
 
+          {deleteError ? (
+            <StatusBanner
+              title="GAGAL MENGHAPUS PLAYLIST"
+              message={deleteError}
+              tone="error"
+            />
+          ) : null}
+
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {playlists.map((playlist) => (
               <DiagonalCard key={playlist.id} className="p-4 flex flex-col justify-between gap-4">
@@ -302,15 +326,38 @@ export function LibraryPage({
                   ) : null}
                 </Link>
 
-                <button
-                  type="button"
-                  onClick={() => deletePlaylist.mutate(playlist.id)}
-                  aria-label={`Hapus playlist ${playlist.title}`}
-                  className="self-end border-2 border-white bg-[#0A0B0F] text-white px-2.5 py-1.5 text-xs font-bold uppercase flex items-center gap-1.5 cursor-pointer hover:bg-[#FF1E38] hover:text-[#0A0B0F]"
-                >
-                  <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Hapus</span>
-                </button>
+                {confirmDeleteId === playlist.id ? (
+                  <div className="self-end flex items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={deletePlaylist.isPending}
+                      onClick={() => void handleConfirmDelete(playlist.id)}
+                      className="border-2 border-white bg-[#FF1E38] text-[#0A0B0F] px-2.5 py-1.5 text-xs font-black uppercase cursor-pointer disabled:cursor-not-allowed"
+                    >
+                      {deletePlaylist.isPending ? 'MENGHAPUS...' : 'Konfirmasi Hapus'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDeleteId(null)}
+                      className="border-2 border-white bg-[#0A0B0F] text-white px-2.5 py-1.5 text-xs font-bold uppercase cursor-pointer"
+                    >
+                      Batal
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDeleteError(null);
+                      setConfirmDeleteId(playlist.id);
+                    }}
+                    aria-label={`Hapus playlist ${playlist.title}`}
+                    className="self-end border-2 border-white bg-[#0A0B0F] text-white px-2.5 py-1.5 text-xs font-bold uppercase flex items-center gap-1.5 cursor-pointer hover:bg-[#FF1E38] hover:text-[#0A0B0F]"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Hapus</span>
+                  </button>
+                )}
               </DiagonalCard>
             ))}
           </div>

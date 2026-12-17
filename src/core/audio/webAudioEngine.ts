@@ -82,6 +82,15 @@ export class WebAudioEngine implements IAudioEngine {
     try {
       await audio.play();
     } catch (error) {
+      const isAbortError =
+        typeof error === 'object' &&
+        error !== null &&
+        'name' in error &&
+        (error as { readonly name?: unknown }).name === 'AbortError';
+      if (isAbortError) {
+        throw error;
+      }
+
       const message =
         error instanceof Error && error.message.trim().length > 0
           ? error.message
@@ -111,6 +120,11 @@ export class WebAudioEngine implements IAudioEngine {
     this.volume = valid;
     if (this.gainNode) {
       this.gainNode.gain.value = this.isMuted ? 0 : valid;
+      if (this.audio) {
+        this.audio.volume = 1;
+        this.audio.muted = false;
+      }
+      return;
     }
     if (this.audio) {
       this.audio.volume = valid;
@@ -121,6 +135,11 @@ export class WebAudioEngine implements IAudioEngine {
     this.isMuted = muted;
     if (this.gainNode) {
       this.gainNode.gain.value = muted ? 0 : this.volume;
+      if (this.audio) {
+        this.audio.volume = 1;
+        this.audio.muted = false;
+      }
+      return;
     }
     if (this.audio) {
       this.audio.muted = muted;
@@ -204,6 +223,9 @@ export class WebAudioEngine implements IAudioEngine {
     analyser.fftSize = FFT_SIZE;
     const gainNode = ctx.createGain();
     gainNode.gain.value = this.isMuted ? 0 : this.volume;
+    // Keep HTMLAudioElement at unity gain so AnalyserNode receives full signal without volume^2 attenuation.
+    audio.volume = 1;
+    audio.muted = false;
 
     const sourceNode = ctx.createMediaElementSource(audio);
     sourceNode.connect(analyser);

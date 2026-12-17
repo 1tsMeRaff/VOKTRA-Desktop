@@ -30,6 +30,11 @@ export interface AuthState {
   handleUnauthorized(): void;
   setAccentTheme(theme: AccentThemeKey): void;
   clearError(): void;
+  registerSessionClearedHandler(handler: () => void): () => void;
+}
+
+export interface CreateAuthStoreOptions {
+  readonly onSessionCleared?: () => void;
 }
 
 function toUserMessage(error: unknown): string {
@@ -45,7 +50,19 @@ function toUserMessage(error: unknown): string {
 export function createAuthStore(
   authRepository: IAuthRepository,
   tokenStore: ITokenStore,
+  options?: CreateAuthStoreOptions,
 ) {
+  const sessionClearedHandlers = new Set<() => void>();
+  if (options?.onSessionCleared) {
+    sessionClearedHandlers.add(options.onSessionCleared);
+  }
+
+  const notifySessionCleared = (): void => {
+    for (const handler of sessionClearedHandlers) {
+      handler();
+    }
+  };
+
   return create<AuthState>((set) => ({
     user: null,
     status: 'idle',
@@ -113,6 +130,7 @@ export function createAuthStore(
           isLoading: false,
           error: null,
         });
+        notifySessionCleared();
       }
     },
 
@@ -147,6 +165,7 @@ export function createAuthStore(
         isLoading: false,
         error: 'Sesi Anda telah berakhir. Silakan masuk kembali.',
       });
+      notifySessionCleared();
     },
 
     setAccentTheme(theme: AccentThemeKey): void {
@@ -158,6 +177,13 @@ export function createAuthStore(
 
     clearError(): void {
       set({ error: null });
+    },
+
+    registerSessionClearedHandler(handler: () => void): () => void {
+      sessionClearedHandlers.add(handler);
+      return () => {
+        sessionClearedHandlers.delete(handler);
+      };
     },
   }));
 }

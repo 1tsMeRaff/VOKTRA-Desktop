@@ -15,90 +15,13 @@ import {
   assertValidPlaylistTitle,
 } from '../domain/validators';
 import { LIBRARY_ENDPOINTS } from '../network/apiEndpoints';
+import {
+  parsePlaylistDetailDto,
+  parsePlaylistSummaryDto,
+  parsePlaylistSummaryListDto,
+  parseTrackListDto,
+} from '../network/catalogDtoParsers';
 import type { HttpClient } from '../network/httpClient';
-
-interface ArtistBriefDto {
-  readonly id: string;
-  readonly name: string;
-  readonly image_url: string | null;
-}
-
-interface AlbumBriefDto {
-  readonly id: string;
-  readonly title: string;
-  readonly cover_url: string | null;
-  readonly release_year: number | null;
-}
-
-interface TrackDto {
-  readonly id: string;
-  readonly title: string;
-  readonly genre: string | null;
-  readonly duration_ms: number;
-  readonly audio_url: string;
-  readonly audio_url_expires_at: string;
-  readonly cover_url: string | null;
-  readonly play_count: number;
-  readonly is_liked: boolean;
-  readonly artist: ArtistBriefDto;
-  readonly album: AlbumBriefDto;
-}
-
-interface PlaylistSummaryDto {
-  readonly id: string;
-  readonly title: string;
-  readonly description: string | null;
-  readonly cover_url: string | null;
-  readonly track_count: number;
-  readonly created_at: string;
-}
-
-interface PlaylistDetailDto extends PlaylistSummaryDto {
-  readonly tracks: readonly TrackDto[];
-}
-
-function mapTrack(dto: TrackDto): Track {
-  return {
-    id: dto.id,
-    title: dto.title,
-    genre: dto.genre,
-    durationMs: dto.duration_ms,
-    audioUrl: dto.audio_url,
-    audioUrlExpiresAt: dto.audio_url_expires_at,
-    coverUrl: dto.cover_url,
-    playCount: dto.play_count,
-    isLiked: dto.is_liked,
-    artist: {
-      id: dto.artist.id,
-      name: dto.artist.name,
-      imageUrl: dto.artist.image_url,
-    },
-    album: {
-      id: dto.album.id,
-      title: dto.album.title,
-      coverUrl: dto.album.cover_url,
-      releaseYear: dto.album.release_year,
-    },
-  };
-}
-
-function mapPlaylistSummary(dto: PlaylistSummaryDto): PlaylistSummary {
-  return {
-    id: dto.id,
-    title: dto.title,
-    description: dto.description,
-    coverUrl: dto.cover_url,
-    trackCount: dto.track_count,
-    createdAt: dto.created_at,
-  };
-}
-
-function mapPlaylistDetail(dto: PlaylistDetailDto): PlaylistDetail {
-  return {
-    ...mapPlaylistSummary(dto),
-    tracks: dto.tracks.map(mapTrack),
-  };
-}
 
 export class RemoteLibraryRepository implements ILibraryRepository {
   private readonly httpClient: HttpClient;
@@ -108,11 +31,11 @@ export class RemoteLibraryRepository implements ILibraryRepository {
   }
 
   async getLikedTracks(signal?: AbortSignal): Promise<readonly Track[]> {
-    const dtos = await this.httpClient.get<readonly TrackDto[]>(
+    const raw = await this.httpClient.get<unknown>(
       LIBRARY_ENDPOINTS.likedTracks,
       { signal },
     );
-    return dtos.map(mapTrack);
+    return parseTrackListDto(raw);
   }
 
   async toggleLikeTrack(
@@ -128,32 +51,32 @@ export class RemoteLibraryRepository implements ILibraryRepository {
   }
 
   async getUserPlaylists(signal?: AbortSignal): Promise<readonly PlaylistSummary[]> {
-    const dtos = await this.httpClient.get<readonly PlaylistSummaryDto[]>(
+    const raw = await this.httpClient.get<unknown>(
       LIBRARY_ENDPOINTS.playlists,
       { signal },
     );
-    return dtos.map(mapPlaylistSummary);
+    return parsePlaylistSummaryListDto(raw);
   }
 
   async getPlaylistDetail(
     playlistId: string,
     signal?: AbortSignal,
   ): Promise<PlaylistDetail> {
-    const dto = await this.httpClient.get<PlaylistDetailDto>(
+    const raw = await this.httpClient.get<unknown>(
       LIBRARY_ENDPOINTS.playlistById(playlistId),
       { signal },
     );
-    return mapPlaylistDetail(dto);
+    return parsePlaylistDetailDto(raw);
   }
 
   async createPlaylist(payload: CreatePlaylistPayload): Promise<PlaylistSummary> {
     const title = assertValidPlaylistTitle(payload.title);
     const description = assertValidPlaylistDescription(payload.description);
-    const dto = await this.httpClient.post<PlaylistSummaryDto>(
+    const raw = await this.httpClient.post<unknown>(
       LIBRARY_ENDPOINTS.playlists,
       { title, description },
     );
-    return mapPlaylistSummary(dto);
+    return parsePlaylistSummaryDto(raw);
   }
 
   async updatePlaylist(
@@ -162,11 +85,11 @@ export class RemoteLibraryRepository implements ILibraryRepository {
   ): Promise<PlaylistSummary> {
     const title = assertValidPlaylistTitle(payload.title);
     const description = assertValidPlaylistDescription(payload.description);
-    const dto = await this.httpClient.patch<PlaylistSummaryDto>(
+    const raw = await this.httpClient.patch<unknown>(
       LIBRARY_ENDPOINTS.playlistById(playlistId),
       { title, description },
     );
-    return mapPlaylistSummary(dto);
+    return parsePlaylistSummaryDto(raw);
   }
 
   async deletePlaylist(playlistId: string): Promise<void> {
@@ -177,32 +100,32 @@ export class RemoteLibraryRepository implements ILibraryRepository {
     playlistId: string,
     trackId: string,
   ): Promise<PlaylistDetail> {
-    const dto = await this.httpClient.post<PlaylistDetailDto>(
+    const raw = await this.httpClient.post<unknown>(
       LIBRARY_ENDPOINTS.playlistTracks(playlistId),
       { track_id: trackId },
     );
-    return mapPlaylistDetail(dto);
+    return parsePlaylistDetailDto(raw);
   }
 
   async removeTrackFromPlaylist(
     playlistId: string,
     trackId: string,
   ): Promise<PlaylistDetail> {
-    const dto = await this.httpClient.delete<PlaylistDetailDto>(
+    const raw = await this.httpClient.delete<unknown>(
       LIBRARY_ENDPOINTS.playlistTrackItem(playlistId, trackId),
     );
-    return mapPlaylistDetail(dto);
+    return parsePlaylistDetailDto(raw);
   }
 
   async reorderPlaylistTracks(
     playlistId: string,
     trackIds: readonly string[],
   ): Promise<PlaylistDetail> {
-    const dto = await this.httpClient.patch<PlaylistDetailDto>(
+    const raw = await this.httpClient.patch<unknown>(
       LIBRARY_ENDPOINTS.playlistReorder(playlistId),
       { track_ids: trackIds },
     );
-    return mapPlaylistDetail(dto);
+    return parsePlaylistDetailDto(raw);
   }
 
   async recordPlayEvent(payload: PlayEventPayload): Promise<void> {

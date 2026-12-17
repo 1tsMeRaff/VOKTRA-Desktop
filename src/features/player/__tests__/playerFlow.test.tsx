@@ -150,4 +150,75 @@ describe('Web Audio Player Flow, Queue, Theater Visualizer & Shortcuts', () => {
 
     audioEngine.dispose();
   });
+
+  it('auto-unmutes when setVolume(> 0) is called after mute, guards rapid track switches, and resets/disposes cleanly', async () => {
+    const mockTracks = new MockCatalogRepository();
+    const feed = await mockTracks.getHomeFeed();
+    const trackA = feed.trendingTracks[0]!;
+    const trackB = feed.trendingTracks[1]!;
+
+    let resolveLoadA!: () => void;
+    let rejectPlayA!: (err: Error) => void;
+    const loadCallCount = { count: 0 };
+
+    const audioEngine = new MockAudioEngine();
+    vi.spyOn(audioEngine, 'load').mockImplementation(async (source) => {
+      loadCallCount.count += 1;
+      if (source.id === trackA.id) {
+        await new Promise<void>((resolve) => {
+          resolveLoadA = resolve;
+        });
+      }
+    });
+    vi.spyOn(audioEngine, 'play').mockImplementation(async () => {
+      if (loadCallCount.count === 1) {
+        await new Promise<void>((_resolve, reject) => {
+          rejectPlayA = reject;
+        });
+      }
+    });
+
+    const playerStore = createPlayerStore({
+      audioEngine,
+      repeatRegistry: new RepeatStrategyRegistry([
+        new OffRepeatStrategy(),
+        new OneRepeatStrategy(),
+        new AllRepeatStrategy(),
+      ]),
+      mediaSessionBridge: new BrowserMediaSessionBridge(),
+    });
+
+    // 1. Volume slider unmute
+    playerStore.getState().toggleMute();
+    expect(playerStore.getState().isMuted).toBe(true);
+    playerStore.getState().setVolume(0.6);
+    expect(playerStore.getState().volume).toBe(0.6);
+    expect(playerStore.getState().isMuted).toBe(false);
+    playerStore.getState().setVolume(0);
+    expect(playerStore.getState().isMuted).toBe(true);
+
+    // 2. Rapid playTrack(A) then playTrack(B)
+    const promiseA = playerStore.getState().playTrack(trackA);
+    const promiseB = playerStore.getState().playTrack(trackB);
+    await promiseB;
+    resolveLoadA?.();
+    rejectPlayA?.(new Error('Stale A failure'));
+    await promiseA;
+
+    expect(playerStore.getState().currentTrack?.id).toBe(trackB.id);
+    expect(playerStore.getState().isPlaying).toBe(true);
+    expect(playerStore.getState().error).toBeNull();
+
+    // 3. reset() clears playback & queue, dispose() unsubscribes
+    playerStore.getState().setTheaterOpen(true);
+    playerStore.getState().reset();
+    expect(playerStore.getState().currentTrack).toBeNull();
+    expect(playerStore.getState().queue).toEqual([]);
+    expect(playerStore.getState().isPlaying).toBe(false);
+    expect(playerStore.getState().isTheaterOpen).toBe(false);
+    expect(playerStore.getState().error).toBeNull();
+
+    playerStore.getState().dispose();
+    audioEngine.dispose();
+  });
 });

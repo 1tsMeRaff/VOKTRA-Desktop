@@ -4,6 +4,8 @@ import { useEffect, useMemo } from 'react';
 import { AppErrorBoundary } from './app/components/AppErrorBoundary';
 import { createAppRouter } from './app/router';
 import { useAuthStore } from './features/auth/store/useAuthStore';
+import { usePlayerStore } from './features/player/store/usePlayerStore';
+import { useShellStore } from './features/shell/store/useShellStore';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -18,6 +20,15 @@ export function App() {
   const router = useMemo(() => createAppRouter(), []);
   const status = useAuthStore((state) => state.status);
   const bootstrapSession = useAuthStore((state) => state.bootstrapSession);
+
+  useEffect(() => {
+    return useAuthStore.getState().registerSessionClearedHandler(() => {
+      queryClient.clear();
+      usePlayerStore.getState().reset();
+      useShellStore.getState().selectTrack(null);
+      useShellStore.getState().setQuickSearchOpen(false);
+    });
+  }, []);
 
   useEffect(() => {
     if (status === 'idle') {

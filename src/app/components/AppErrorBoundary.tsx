@@ -20,12 +20,18 @@ export class AppErrorBoundary extends Component<
   };
 
   static getDerivedStateFromError(error: Error): AppErrorBoundaryState {
+    const fallbackMessage =
+      'Terjadi kesalahan rendering yang tidak terduga. Silakan muat ulang aplikasi.';
+    if (import.meta.env.PROD) {
+      return {
+        hasError: true,
+        errorMessage: fallbackMessage,
+      };
+    }
     return {
       hasError: true,
       errorMessage:
-        error.message.trim().length > 0
-          ? error.message
-          : 'Terjadi kesalahan rendering yang tidak terduga.',
+        error.message.trim().length > 0 ? error.message : fallbackMessage,
     };
   }
 

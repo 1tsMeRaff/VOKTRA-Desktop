@@ -2,7 +2,7 @@ import { Heart } from 'lucide-react';
 import type { Track } from '../../../core/contracts/catalog.contracts';
 import type { ILikedTracksRepository } from '../../../core/contracts/library.contracts';
 import { appContainer } from '../../../core/di/container';
-import { useLikedTracks, useToggleLikeTrack } from '../hooks/useLibrary';
+import { useIsTrackLiked, useToggleLikeTrack } from '../hooks/useLibrary';
 
 interface LikeButtonProps {
   readonly track: Track;
@@ -15,12 +15,8 @@ export function LikeButton({
   likedRepository = appContainer.likedTracksRepository,
   stopPropagation = true,
 }: LikeButtonProps) {
-  const { data: likedTracks } = useLikedTracks(likedRepository);
+  const isLiked = useIsTrackLiked(track.id, track.isLiked, likedRepository);
   const toggleLike = useToggleLikeTrack(likedRepository);
-
-  const isLiked = likedTracks
-    ? likedTracks.some((item) => item.id === track.id)
-    : track.isLiked;
 
   return (
     <button

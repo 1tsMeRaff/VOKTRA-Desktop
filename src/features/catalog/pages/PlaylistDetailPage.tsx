@@ -69,6 +69,8 @@ export function PlaylistDetailPage({
   const [editTitle, setEditTitle] = useState('');
   const [editDesc, setEditDesc] = useState('');
   const [editError, setEditError] = useState<string | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [dropTargetIndex, setDropTargetIndex] = useState<number | null>(null);
 
@@ -138,8 +140,17 @@ export function PlaylistDetailPage({
   };
 
   const handleDeletePlaylist = async (): Promise<void> => {
-    await deletePlaylist.mutateAsync(data.id);
-    await navigate({ to: '/library' });
+    setDeleteError(null);
+    try {
+      await deletePlaylist.mutateAsync(data.id);
+      await navigate({ to: '/library' });
+    } catch (err) {
+      setDeleteError(
+        err instanceof Error && err.message.trim().length > 0
+          ? err.message
+          : 'Gagal menghapus playlist.',
+      );
+    }
   };
 
   return (
@@ -185,16 +196,47 @@ export function PlaylistDetailPage({
             <Pencil className="w-4 h-4" aria-hidden="true" />
           </button>
 
-          <button
-            type="button"
-            onClick={() => void handleDeletePlaylist()}
-            aria-label="Hapus playlist"
-            className="border-2 border-white bg-[#0A0B0F] text-white p-3 cursor-pointer hover:bg-[#FF1E38] hover:text-[#0A0B0F]"
-          >
-            <Trash2 className="w-4 h-4" aria-hidden="true" />
-          </button>
+          {confirmDelete ? (
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={deletePlaylist.isPending}
+                onClick={() => void handleDeletePlaylist()}
+                className="border-2 border-white bg-[#FF1E38] text-[#0A0B0F] px-3 py-2 text-xs font-black uppercase cursor-pointer disabled:cursor-not-allowed"
+              >
+                {deletePlaylist.isPending ? 'MENGHAPUS...' : 'Konfirmasi Hapus'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmDelete(false)}
+                className="border-2 border-white bg-[#0A0B0F] text-white px-3 py-2 text-xs font-bold uppercase cursor-pointer"
+              >
+                Batal
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setDeleteError(null);
+                setConfirmDelete(true);
+              }}
+              aria-label="Hapus playlist"
+              className="border-2 border-white bg-[#0A0B0F] text-white p-3 cursor-pointer hover:bg-[#FF1E38] hover:text-[#0A0B0F]"
+            >
+              <Trash2 className="w-4 h-4" aria-hidden="true" />
+            </button>
+          )}
         </div>
       </DiagonalCard>
+
+      {deleteError ? (
+        <StatusBanner
+          title="GAGAL MENGHAPUS PLAYLIST"
+          message={deleteError}
+          tone="error"
+        />
+      ) : null}
 
       {isEditing ? (
         <DiagonalCard className="p-6">

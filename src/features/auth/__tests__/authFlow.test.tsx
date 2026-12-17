@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createAppRouter } from '../../../app/router';
 import { MockAuthRepository } from '../../../core/auth/mockAuthRepository';
 import { InMemoryTokenStore } from '../../../core/auth/tokenStore';
@@ -135,5 +135,34 @@ describe('Auth Flow UI (/login & /register) with TanStack Router Guard', () => {
     expect(
       await screen.findByRole('button', { name: /masuk sekarang/i }),
     ).toBeTruthy();
+  });
+
+  it('triggers centralized session teardown on both logout() and handleUnauthorized()', async () => {
+    const tokenStore = new InMemoryTokenStore();
+    const authRepo = new MockAuthRepository(tokenStore);
+    const onSessionCleared = vi.fn();
+    const authStore = createAuthStore(authRepo, tokenStore, {
+      onSessionCleared,
+    });
+
+    await authStore.getState().login({
+      identifier: 'rafi_voktra',
+      password: 'Voktra2026',
+      deviceInfo: 'vitest',
+    });
+
+    await authStore.getState().logout();
+    expect(onSessionCleared).toHaveBeenCalledTimes(1);
+    expect(authStore.getState().status).toBe('unauthenticated');
+
+    await authStore.getState().login({
+      identifier: 'rafi_voktra',
+      password: 'Voktra2026',
+      deviceInfo: 'vitest',
+    });
+
+    authStore.getState().handleUnauthorized();
+    expect(onSessionCleared).toHaveBeenCalledTimes(2);
+    expect(authStore.getState().status).toBe('unauthenticated');
   });
 });

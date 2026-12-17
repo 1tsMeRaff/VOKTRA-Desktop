@@ -27,6 +27,19 @@ export function useLikedTracks(
   });
 }
 
+export function useIsTrackLiked(
+  trackId: string,
+  fallbackLiked: boolean,
+  repository: ILikedTracksRepository = appContainer.likedTracksRepository,
+): boolean {
+  const { data } = useQuery<readonly Track[], Error, boolean>({
+    queryKey: LIKED_TRACKS_QUERY_KEY,
+    queryFn: ({ signal }) => repository.getLikedTracks(signal),
+    select: (tracks) => tracks.some((item) => item.id === trackId),
+  });
+  return data ?? fallbackLiked;
+}
+
 export function useToggleLikeTrack(
   repository: ILikedTracksRepository = appContainer.likedTracksRepository,
 ) {

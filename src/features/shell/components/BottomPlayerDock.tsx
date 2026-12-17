@@ -46,6 +46,7 @@ export function BottomPlayerDock({
   const repeatMode = playerStore((state) => state.repeatMode);
   const isShuffled = playerStore((state) => state.isShuffled);
   const togglePlayPause = playerStore((state) => state.togglePlayPause);
+  const playTrack = playerStore((state) => state.playTrack);
   const previousTrack = playerStore((state) => state.previousTrack);
   const nextTrack = playerStore((state) => state.nextTrack);
   const seek = playerStore((state) => state.seek);
@@ -124,7 +125,13 @@ export function BottomPlayerDock({
           <button
             type="button"
             disabled={!activeTrack}
-            onClick={() => void togglePlayPause()}
+            onClick={() => {
+              if (!currentTrack && selectedTrack) {
+                void playTrack(selectedTrack);
+                return;
+              }
+              void togglePlayPause();
+            }}
             aria-label={isPlaying ? 'Jeda pemutaran' : 'Putar trek'}
             className="border-2 border-white px-4 py-1.5 font-black uppercase cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             style={{

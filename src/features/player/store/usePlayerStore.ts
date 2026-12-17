@@ -48,6 +48,8 @@ export interface PlayerState {
   removeFromQueue(index: number): void;
   setTheaterOpen(open: boolean): void;
   clearError(): void;
+  reset(): void;
+  dispose(): void;
 }
 
 const PREVIOUS_RESTART_THRESHOLD_MS = 3_000;
@@ -62,9 +64,13 @@ export function createPlayerStore(deps: PlayerStoreDependencies) {
     multiTabSync,
   } = deps;
   const playTracker = new PlayTracker();
+  let loadRequestSeq = 0;
+  let unsubscribeAudio: (() => void) | undefined;
+  let unsubscribeMultiTab: (() => void) | undefined;
 
   const store = create<PlayerState>((set, get) => {
     const loadAndStartTrack = async (track: Track, index: number): Promise<void> => {
+      const requestSeq = ++loadRequestSeq;
       playTracker.startTrack(track.id, track.durationMs);
       set({
         currentIndex: index,
@@ -83,13 +89,22 @@ export function createPlayerStore(deps: PlayerStoreDependencies) {
           url: track.audioUrl,
           durationMs: track.durationMs,
         });
+        if (requestSeq !== loadRequestSeq) {
+          return;
+        }
         audioEngine.setVolume(get().volume);
         audioEngine.setMuted(get().isMuted);
         await audioEngine.play();
+        if (requestSeq !== loadRequestSeq) {
+          return;
+        }
         set({ isPlaying: true, error: null });
         mediaSessionBridge.updatePlaybackState('playing');
         multiTabSync?.broadcastPlayStarted(track.id);
       } catch (err) {
+        if (requestSeq !== loadRequestSeq) {
+          return;
+        }
         const message =
           err instanceof Error && err.message.trim().length > 0
             ? err.message
@@ -234,8 +249,12 @@ export function createPlayerStore(deps: PlayerStoreDependencies) {
 
       setVolume(level: number): void {
         const valid = assertValidVolume(level);
+        const nextMuted = valid === 0;
         audioEngine.setVolume(valid);
-        set({ volume: valid, isMuted: valid === 0 ? true : get().isMuted });
+        if (get().isMuted !== nextMuted) {
+          audioEngine.setMuted(nextMuted);
+        }
+        set({ volume: valid, isMuted: nextMuted });
       },
 
       toggleMute(): void {
@@ -308,10 +327,36 @@ export function createPlayerStore(deps: PlayerStoreDependencies) {
       clearError(): void {
         set({ error: null });
       },
+
+      reset(): void {
+        loadRequestSeq += 1;
+        audioEngine.pause();
+        playTracker.onEnded();
+        mediaSessionBridge.updateMetadata(null);
+        mediaSessionBridge.updatePlaybackState('none');
+        set({
+          queue: [],
+          currentIndex: -1,
+          currentTrack: null,
+          isPlaying: false,
+          isBuffering: false,
+          currentTimeMs: 0,
+          durationMs: 0,
+          isTheaterOpen: false,
+          error: null,
+        });
+      },
+
+      dispose(): void {
+        unsubscribeAudio?.();
+        unsubscribeMultiTab?.();
+        unsubscribeAudio = undefined;
+        unsubscribeMultiTab = undefined;
+      },
     };
   });
 
-  audioEngine.subscribe({
+  unsubscribeAudio = audioEngine.subscribe({
     onTimeUpdate: (currentTimeMs, durationMs) => {
       const isPlaying = store.getState().isPlaying;
       store.setState({ currentTimeMs, durationMs });
@@ -344,7 +389,7 @@ export function createPlayerStore(deps: PlayerStoreDependencies) {
     },
   });
 
-  multiTabSync?.onExternalPlayStarted(() => {
+  unsubscribeMultiTab = multiTabSync?.onExternalPlayStarted(() => {
     if (store.getState().isPlaying) {
       store.getState().pause();
     }
