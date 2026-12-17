@@ -9,6 +9,10 @@ import {
   SkewBadge,
   StatusBanner,
 } from '../../../core/theme/personaPrimitives';
+import {
+  usePlayerStore,
+  type PlayerState,
+} from '../../player/store/usePlayerStore';
 import type { ShellState } from '../../shell/store/useShellStore';
 import { useCatalogSearch } from '../hooks/useCatalogSearch';
 
@@ -24,12 +28,14 @@ const FILTER_TABS: readonly { readonly id: ExploreFilter; readonly label: string
 
 interface ExplorePageProps {
   readonly shellStore: UseBoundStore<StoreApi<ShellState>>;
+  readonly playerStore?: UseBoundStore<StoreApi<PlayerState>>;
   readonly searchRepository?: ISearchRepository;
   readonly debounceMs?: number;
 }
 
 export function ExplorePage({
   shellStore,
+  playerStore = usePlayerStore,
   searchRepository,
   debounceMs = 250,
 }: ExplorePageProps) {
@@ -42,6 +48,8 @@ export function ExplorePage({
 
   const selectedTrack = shellStore((state) => state.selectedTrack);
   const selectTrack = shellStore((state) => state.selectTrack);
+  const currentTrack = playerStore((state) => state.currentTrack);
+  const playTrack = playerStore((state) => state.playTrack);
 
   useEffect(() => {
     if (typeof searchParams?.q === 'string' && searchParams.q !== query) {
@@ -160,13 +168,16 @@ export function ExplorePage({
             Tracks ({tracks.length})
           </h2>
           {tracks.map((track) => {
-            const isSelected = selectedTrack?.id === track.id;
+            const isSelected = (currentTrack?.id ?? selectedTrack?.id) === track.id;
             return (
               <button
                 key={track.id}
                 type="button"
                 aria-pressed={isSelected}
-                onClick={() => selectTrack(track)}
+                onClick={() => {
+                  selectTrack(track);
+                  void playTrack(track, tracks);
+                }}
                 className="w-full text-left border-2 border-white px-4 py-3 flex items-center justify-between gap-4 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 style={{
                   backgroundColor: isSelected ? 'var(--voktra-accent)' : '#161922',

@@ -10,11 +10,16 @@ import {
   SkewBadge,
   StatusBanner,
 } from '../../../core/theme/personaPrimitives';
+import {
+  usePlayerStore,
+  type PlayerState,
+} from '../../player/store/usePlayerStore';
 import type { ShellState } from '../../shell/store/useShellStore';
 import { useAlbumDetail } from '../hooks/useCatalogDetail';
 
 interface DetailProps {
   readonly shellStore: UseBoundStore<StoreApi<ShellState>>;
+  readonly playerStore?: UseBoundStore<StoreApi<PlayerState>>;
   readonly detailRepository?: ICatalogDetailRepository;
 }
 
@@ -85,7 +90,11 @@ export function DetailTrackList({
   );
 }
 
-export function AlbumDetailPage({ shellStore, detailRepository }: DetailProps) {
+export function AlbumDetailPage({
+  shellStore,
+  playerStore = usePlayerStore,
+  detailRepository,
+}: DetailProps) {
   const params = useParams({ strict: false }) as { albumId?: string };
   const albumId = params.albumId ?? '';
   const { data, isLoading, isError, error, refetch } = useAlbumDetail(
@@ -94,6 +103,8 @@ export function AlbumDetailPage({ shellStore, detailRepository }: DetailProps) {
   );
   const selectedTrack = shellStore((state) => state.selectedTrack);
   const selectTrack = shellStore((state) => state.selectTrack);
+  const currentTrack = playerStore((state) => state.currentTrack);
+  const playTrack = playerStore((state) => state.playTrack);
 
   if (isLoading) {
     return <DetailLoadingSkeleton />;
@@ -143,7 +154,10 @@ export function AlbumDetailPage({ shellStore, detailRepository }: DetailProps) {
         {firstTrack ? (
           <button
             type="button"
-            onClick={() => selectTrack(firstTrack)}
+            onClick={() => {
+              selectTrack(firstTrack);
+              void playTrack(firstTrack, data.tracks);
+            }}
             className="border-2 border-white px-5 py-3 text-xs font-black uppercase tracking-wider cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             style={{
               backgroundColor: 'var(--voktra-accent)',
@@ -161,8 +175,11 @@ export function AlbumDetailPage({ shellStore, detailRepository }: DetailProps) {
         </h2>
         <DetailTrackList
           tracks={data.tracks}
-          selectedTrackId={selectedTrack?.id}
-          onSelectTrack={selectTrack}
+          selectedTrackId={currentTrack?.id ?? selectedTrack?.id}
+          onSelectTrack={(track) => {
+            selectTrack(track);
+            void playTrack(track, data.tracks);
+          }}
         />
       </section>
     </div>

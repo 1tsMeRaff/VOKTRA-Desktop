@@ -6,17 +6,23 @@ import {
   SkewBadge,
   StatusBanner,
 } from '../../../core/theme/personaPrimitives';
+import {
+  usePlayerStore,
+  type PlayerState,
+} from '../../player/store/usePlayerStore';
 import type { ShellState } from '../../shell/store/useShellStore';
 import { useArtistDetail } from '../hooks/useCatalogDetail';
 import { DetailLoadingSkeleton, DetailTrackList } from './AlbumDetailPage';
 
 interface ArtistDetailPageProps {
   readonly shellStore: UseBoundStore<StoreApi<ShellState>>;
+  readonly playerStore?: UseBoundStore<StoreApi<PlayerState>>;
   readonly detailRepository?: ICatalogDetailRepository;
 }
 
 export function ArtistDetailPage({
   shellStore,
+  playerStore = usePlayerStore,
   detailRepository,
 }: ArtistDetailPageProps) {
   const params = useParams({ strict: false }) as { artistId?: string };
@@ -27,6 +33,8 @@ export function ArtistDetailPage({
   );
   const selectedTrack = shellStore((state) => state.selectedTrack);
   const selectTrack = shellStore((state) => state.selectTrack);
+  const currentTrack = playerStore((state) => state.currentTrack);
+  const playTrack = playerStore((state) => state.playTrack);
 
   if (isLoading) {
     return <DetailLoadingSkeleton />;
@@ -66,8 +74,11 @@ export function ArtistDetailPage({
         </h2>
         <DetailTrackList
           tracks={data.topTracks}
-          selectedTrackId={selectedTrack?.id}
-          onSelectTrack={selectTrack}
+          selectedTrackId={currentTrack?.id ?? selectedTrack?.id}
+          onSelectTrack={(track) => {
+            selectTrack(track);
+            void playTrack(track, data.topTracks);
+          }}
         />
       </section>
 

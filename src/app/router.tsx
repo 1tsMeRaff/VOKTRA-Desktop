@@ -7,6 +7,7 @@ import {
   type RouterHistory,
 } from '@tanstack/react-router';
 import type { StoreApi, UseBoundStore } from 'zustand';
+import type { IFrequencyDataProvider } from '../core/contracts/audio.contracts';
 import type {
   ICatalogDetailRepository,
   ICatalogRepository,
@@ -20,6 +21,10 @@ import { AlbumDetailPage } from '../features/catalog/pages/AlbumDetailPage';
 import { ArtistDetailPage } from '../features/catalog/pages/ArtistDetailPage';
 import { PlaylistDetailPage } from '../features/catalog/pages/PlaylistDetailPage';
 import { HomePage } from '../features/home/pages/HomePage';
+import {
+  usePlayerStore,
+  type PlayerState,
+} from '../features/player/store/usePlayerStore';
 import { ExplorePage } from '../features/search/pages/ExplorePage';
 import { AppShellLayout } from '../features/shell/components/AppShellLayout';
 import { PlaceholderRoutePage } from '../features/shell/pages/PlaceholderRoutePage';
@@ -29,6 +34,8 @@ export interface CreateAppRouterOptions {
   readonly history?: RouterHistory;
   readonly authStore?: UseBoundStore<StoreApi<AuthState>>;
   readonly shellStore?: UseBoundStore<StoreApi<ShellState>>;
+  readonly playerStore?: UseBoundStore<StoreApi<PlayerState>>;
+  readonly frequencyProvider?: IFrequencyDataProvider;
   readonly catalogRepository?: ICatalogRepository;
   readonly searchRepository?: ISearchRepository;
   readonly catalogDetailRepository?: ICatalogDetailRepository;
@@ -38,6 +45,8 @@ export interface CreateAppRouterOptions {
 export function createAppRouter(options: CreateAppRouterOptions = {}) {
   const authStore = options.authStore ?? useAuthStore;
   const shellStore = options.shellStore ?? useShellStore;
+  const playerStore = options.playerStore ?? usePlayerStore;
+  const frequencyProvider = options.frequencyProvider ?? appContainer.audioEngine;
   const catalogRepository =
     options.catalogRepository ?? appContainer.catalogRepository;
   const searchRepository =
@@ -62,6 +71,8 @@ export function createAppRouter(options: CreateAppRouterOptions = {}) {
       <AppShellLayout
         authStore={authStore}
         shellStore={shellStore}
+        playerStore={playerStore}
+        frequencyProvider={frequencyProvider}
         searchRepository={searchRepository}
         searchDebounceMs={options.searchDebounceMs}
       />
@@ -72,7 +83,11 @@ export function createAppRouter(options: CreateAppRouterOptions = {}) {
     getParentRoute: () => authenticatedLayoutRoute,
     path: '/',
     component: () => (
-      <HomePage shellStore={shellStore} catalogRepository={catalogRepository} />
+      <HomePage
+        shellStore={shellStore}
+        playerStore={playerStore}
+        catalogRepository={catalogRepository}
+      />
     ),
   });
 
@@ -87,6 +102,7 @@ export function createAppRouter(options: CreateAppRouterOptions = {}) {
     component: () => (
       <ExplorePage
         shellStore={shellStore}
+        playerStore={playerStore}
         searchRepository={searchRepository}
         debounceMs={options.searchDebounceMs}
       />
@@ -99,6 +115,7 @@ export function createAppRouter(options: CreateAppRouterOptions = {}) {
     component: () => (
       <AlbumDetailPage
         shellStore={shellStore}
+        playerStore={playerStore}
         detailRepository={catalogDetailRepository}
       />
     ),
@@ -110,6 +127,7 @@ export function createAppRouter(options: CreateAppRouterOptions = {}) {
     component: () => (
       <ArtistDetailPage
         shellStore={shellStore}
+        playerStore={playerStore}
         detailRepository={catalogDetailRepository}
       />
     ),
@@ -121,6 +139,7 @@ export function createAppRouter(options: CreateAppRouterOptions = {}) {
     component: () => (
       <PlaylistDetailPage
         shellStore={shellStore}
+        playerStore={playerStore}
         detailRepository={catalogDetailRepository}
       />
     ),

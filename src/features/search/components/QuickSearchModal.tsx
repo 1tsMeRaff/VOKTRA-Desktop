@@ -20,6 +20,10 @@ import {
   SkewBadge,
   StatusBanner,
 } from '../../../core/theme/personaPrimitives';
+import {
+  usePlayerStore,
+  type PlayerState,
+} from '../../player/store/usePlayerStore';
 import type { ShellState } from '../../shell/store/useShellStore';
 import { useCatalogSearch } from '../hooks/useCatalogSearch';
 
@@ -33,6 +37,7 @@ interface QuickSearchModalProps {
   readonly isOpen: boolean;
   readonly onClose: () => void;
   readonly shellStore: UseBoundStore<StoreApi<ShellState>>;
+  readonly playerStore?: UseBoundStore<StoreApi<PlayerState>>;
   readonly searchRepository?: ISearchRepository;
   readonly debounceMs?: number;
 }
@@ -41,11 +46,13 @@ export function QuickSearchModal({
   isOpen,
   onClose,
   shellStore,
+  playerStore = usePlayerStore,
   searchRepository,
   debounceMs = 250,
 }: QuickSearchModalProps) {
   const navigate = useNavigate();
   const selectTrack = shellStore((state) => state.selectTrack);
+  const playTrack = playerStore((state) => state.playTrack);
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -112,6 +119,7 @@ export function QuickSearchModal({
   const executeItem = async (item: NavigableSearchItem): Promise<void> => {
     if (item.kind === 'track') {
       selectTrack(item.data);
+      void playTrack(item.data, data?.tracks ?? [item.data]);
       onClose();
       return;
     }

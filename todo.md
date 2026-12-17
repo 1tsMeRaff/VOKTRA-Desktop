@@ -45,9 +45,9 @@ Setiap Task dikerjakan menggunakan siklus: **Explore → Plan → Implement → 
 ---
 
 ## Task 5 — Web Audio Engine, Theater Visualizer & OS Media Session (`feat/web-audio-engine`)
-- [ ] Implementasikan `VoktraWebAudioEngine` (`HTMLAudioElement` + `AnalyserNode`, 3s Prev rule, `403` URL recovery, Volume/Mute).
-- [ ] Integrasikan `navigator.mediaSession` (`FR-19`) dan `BroadcastChannel` multi-tab sync (`FR-20`).
-- [ ] Bangun *Persistent Player Bar*, *Theater Visualizer Mode*, dan *Right Queue Panel* (`FR-06`–`FR-09`, `FR-16`).
+- [x] Implementasikan `VoktraWebAudioEngine` (`HTMLAudioElement` + `AnalyserNode`, 3s Prev rule, `403` URL recovery, Volume/Mute).
+- [x] Integrasikan `navigator.mediaSession` (`FR-19`) dan `BroadcastChannel` multi-tab sync (`FR-20`).
+- [x] Bangun *Persistent Player Bar*, *Theater Visualizer Mode*, dan *Right Queue Panel* (`FR-06`–`FR-09`, `FR-16`).
 
 ---
 

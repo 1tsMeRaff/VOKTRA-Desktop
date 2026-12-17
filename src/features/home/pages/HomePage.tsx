@@ -1,6 +1,9 @@
 import { Link } from '@tanstack/react-router';
 import type { StoreApi, UseBoundStore } from 'zustand';
-import type { ICatalogRepository } from '../../../core/contracts/catalog.contracts';
+import type {
+  ICatalogRepository,
+  Track,
+} from '../../../core/contracts/catalog.contracts';
 import { appContainer } from '../../../core/di/container';
 import {
   DiagonalCard,
@@ -8,21 +11,34 @@ import {
   SkewBadge,
   StatusBanner,
 } from '../../../core/theme/personaPrimitives';
+import {
+  usePlayerStore,
+  type PlayerState,
+} from '../../player/store/usePlayerStore';
 import { useShellStore, type ShellState } from '../../shell/store/useShellStore';
 import { useHomeFeed } from '../hooks/useHomeFeed';
 
 interface HomePageProps {
   readonly shellStore?: UseBoundStore<StoreApi<ShellState>>;
+  readonly playerStore?: UseBoundStore<StoreApi<PlayerState>>;
   readonly catalogRepository?: ICatalogRepository;
 }
 
 export function HomePage({
   shellStore = useShellStore,
+  playerStore = usePlayerStore,
   catalogRepository = appContainer.catalogRepository,
 }: HomePageProps) {
   const { data, isLoading, isError, error, refetch } = useHomeFeed(catalogRepository);
   const selectedTrack = shellStore((state) => state.selectedTrack);
   const selectTrack = shellStore((state) => state.selectTrack);
+  const currentTrack = playerStore((state) => state.currentTrack);
+  const playTrack = playerStore((state) => state.playTrack);
+
+  const handlePlay = (track: Track, queue: readonly Track[]): void => {
+    selectTrack(track);
+    void playTrack(track, queue);
+  };
 
   if (isLoading) {
     return (
@@ -101,7 +117,7 @@ export function HomePage({
 
             <button
               type="button"
-              onClick={() => selectTrack(featured)}
+              onClick={() => handlePlay(featured, tracks)}
               className="border-2 border-white px-6 py-3 text-sm font-black uppercase tracking-wider cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               style={{
                 backgroundColor: 'var(--voktra-accent)',
@@ -126,12 +142,13 @@ export function HomePage({
 
         <div className="space-y-2">
           {tracks.map((track, index) => {
-            const isSelected = selectedTrack?.id === track.id;
+            const activeId = currentTrack?.id ?? selectedTrack?.id;
+            const isSelected = activeId === track.id;
             return (
               <button
                 key={track.id}
                 type="button"
-                onClick={() => selectTrack(track)}
+                onClick={() => handlePlay(track, tracks)}
                 aria-pressed={isSelected}
                 className="w-full text-left border-2 border-white px-4 py-3 flex items-center justify-between gap-4 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 style={{

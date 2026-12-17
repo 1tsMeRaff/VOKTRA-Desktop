@@ -1,15 +1,22 @@
 import {
+  BrowserMediaSessionBridge,
+  type IMediaSessionBridge,
+} from '../audio/mediaSessionBridge';
+import { MockAudioEngine } from '../audio/mockAudioEngine';
+import {
   AllRepeatStrategy,
   OffRepeatStrategy,
   OneRepeatStrategy,
   RepeatStrategyRegistry,
 } from '../audio/repeatStrategies';
+import { WebAudioEngine } from '../audio/webAudioEngine';
 import { MockAuthRepository } from '../auth/mockAuthRepository';
 import { RemoteAuthRepository } from '../auth/remoteAuthRepository';
 import { InMemoryTokenStore } from '../auth/tokenStore';
 import { MockCatalogRepository } from '../catalog/mockCatalogRepository';
 import { RemoteCatalogRepository } from '../catalog/remoteCatalogRepository';
 import { loadAppEnv, type AppEnv } from '../config/env';
+import type { IAudioEngine } from '../contracts/audio.contracts';
 import type { IAuthRepository, ITokenStore } from '../contracts/auth.contracts';
 import type {
   ICatalogDetailRepository,
@@ -36,6 +43,8 @@ export interface CoreContainer {
   readonly catalogRepository: ICatalogRepository;
   readonly searchRepository: ISearchRepository;
   readonly catalogDetailRepository: ICatalogDetailRepository;
+  readonly audioEngine: IAudioEngine;
+  readonly mediaSessionBridge: IMediaSessionBridge;
   setUnauthorizedHandler(handler: () => void): void;
 }
 
@@ -67,6 +76,12 @@ export function createCoreContainer(env: AppEnv = loadAppEnv()): CoreContainer {
     ? new MockCatalogRepository()
     : new RemoteCatalogRepository(httpClient);
 
+  const audioEngine: IAudioEngine = env.useMockApi
+    ? new MockAudioEngine()
+    : new WebAudioEngine();
+
+  const mediaSessionBridge: IMediaSessionBridge = new BrowserMediaSessionBridge();
+
   return {
     env,
     themeRegistry: new ThemeRegistry([
@@ -84,6 +99,8 @@ export function createCoreContainer(env: AppEnv = loadAppEnv()): CoreContainer {
     catalogRepository: fullCatalogRepository,
     searchRepository: fullCatalogRepository,
     catalogDetailRepository: fullCatalogRepository,
+    audioEngine,
+    mediaSessionBridge,
     setUnauthorizedHandler(handler: () => void): void {
       unauthorizedHandler = handler;
     },

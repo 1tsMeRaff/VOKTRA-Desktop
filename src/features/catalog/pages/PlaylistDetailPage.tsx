@@ -6,17 +6,23 @@ import {
   SkewBadge,
   StatusBanner,
 } from '../../../core/theme/personaPrimitives';
+import {
+  usePlayerStore,
+  type PlayerState,
+} from '../../player/store/usePlayerStore';
 import type { ShellState } from '../../shell/store/useShellStore';
 import { usePlaylistDetail } from '../hooks/useCatalogDetail';
 import { DetailLoadingSkeleton, DetailTrackList } from './AlbumDetailPage';
 
 interface PlaylistDetailPageProps {
   readonly shellStore: UseBoundStore<StoreApi<ShellState>>;
+  readonly playerStore?: UseBoundStore<StoreApi<PlayerState>>;
   readonly detailRepository?: ICatalogDetailRepository;
 }
 
 export function PlaylistDetailPage({
   shellStore,
+  playerStore = usePlayerStore,
   detailRepository,
 }: PlaylistDetailPageProps) {
   const params = useParams({ strict: false }) as { playlistId?: string };
@@ -27,6 +33,8 @@ export function PlaylistDetailPage({
   );
   const selectedTrack = shellStore((state) => state.selectedTrack);
   const selectTrack = shellStore((state) => state.selectTrack);
+  const currentTrack = playerStore((state) => state.currentTrack);
+  const playTrack = playerStore((state) => state.playTrack);
 
   if (isLoading) {
     return <DetailLoadingSkeleton />;
@@ -68,7 +76,10 @@ export function PlaylistDetailPage({
         {firstTrack ? (
           <button
             type="button"
-            onClick={() => selectTrack(firstTrack)}
+            onClick={() => {
+              selectTrack(firstTrack);
+              void playTrack(firstTrack, data.tracks);
+            }}
             className="border-2 border-white px-5 py-3 text-xs font-black uppercase tracking-wider cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             style={{
               backgroundColor: 'var(--voktra-accent)',
@@ -86,8 +97,11 @@ export function PlaylistDetailPage({
         </h2>
         <DetailTrackList
           tracks={data.tracks}
-          selectedTrackId={selectedTrack?.id}
-          onSelectTrack={selectTrack}
+          selectedTrackId={currentTrack?.id ?? selectedTrack?.id}
+          onSelectTrack={(track) => {
+            selectTrack(track);
+            void playTrack(track, data.tracks);
+          }}
         />
       </section>
     </div>

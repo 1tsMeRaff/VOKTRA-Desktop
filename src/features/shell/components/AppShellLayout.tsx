@@ -2,10 +2,17 @@ import { Outlet } from '@tanstack/react-router';
 import { PanelRightOpen, Search } from 'lucide-react';
 import { useEffect, type CSSProperties } from 'react';
 import type { StoreApi, UseBoundStore } from 'zustand';
+import type { IFrequencyDataProvider } from '../../../core/contracts/audio.contracts';
 import type { ISearchRepository } from '../../../core/contracts/catalog.contracts';
 import { appContainer } from '../../../core/di/container';
 import { SkewBadge } from '../../../core/theme/personaPrimitives';
 import type { AuthState } from '../../auth/store/useAuthStore';
+import { TheaterVisualizerOverlay } from '../../player/components/TheaterVisualizerOverlay';
+import { useMediaShortcuts } from '../../player/hooks/useMediaShortcuts';
+import {
+  usePlayerStore,
+  type PlayerState,
+} from '../../player/store/usePlayerStore';
 import { QuickSearchModal } from '../../search/components/QuickSearchModal';
 import { useShellStore, type ShellState } from '../store/useShellStore';
 import { BottomPlayerDock } from './BottomPlayerDock';
@@ -15,6 +22,8 @@ import { RightContextPane } from './RightContextPane';
 interface AppShellLayoutProps {
   readonly authStore: UseBoundStore<StoreApi<AuthState>>;
   readonly shellStore?: UseBoundStore<StoreApi<ShellState>>;
+  readonly playerStore?: UseBoundStore<StoreApi<PlayerState>>;
+  readonly frequencyProvider?: IFrequencyDataProvider;
   readonly searchRepository?: ISearchRepository;
   readonly searchDebounceMs?: number;
 }
@@ -22,6 +31,8 @@ interface AppShellLayoutProps {
 export function AppShellLayout({
   authStore,
   shellStore = useShellStore,
+  playerStore = usePlayerStore,
+  frequencyProvider = appContainer.audioEngine,
   searchRepository,
   searchDebounceMs,
 }: AppShellLayoutProps) {
@@ -30,6 +41,11 @@ export function AppShellLayout({
   const toggleRightPane = shellStore((state) => state.toggleRightPane);
   const isQuickSearchOpen = shellStore((state) => state.isQuickSearchOpen);
   const setQuickSearchOpen = shellStore((state) => state.setQuickSearchOpen);
+
+  const isTheaterOpen = playerStore((state) => state.isTheaterOpen);
+  const setTheaterOpen = playerStore((state) => state.setTheaterOpen);
+
+  useMediaShortcuts(playerStore);
 
   useEffect(() => {
     const handleGlobalKeyDown = (event: KeyboardEvent): void => {
@@ -98,17 +114,26 @@ export function AppShellLayout({
           </main>
         </div>
 
-        <RightContextPane shellStore={shellStore} />
+        <RightContextPane shellStore={shellStore} playerStore={playerStore} />
       </div>
 
-      <BottomPlayerDock shellStore={shellStore} />
+      <BottomPlayerDock shellStore={shellStore} playerStore={playerStore} />
 
       <QuickSearchModal
         isOpen={isQuickSearchOpen}
         onClose={() => setQuickSearchOpen(false)}
         shellStore={shellStore}
+        playerStore={playerStore}
         searchRepository={searchRepository}
         debounceMs={searchDebounceMs}
+      />
+
+      <TheaterVisualizerOverlay
+        isOpen={isTheaterOpen}
+        onClose={() => setTheaterOpen(false)}
+        playerStore={playerStore}
+        frequencyProvider={frequencyProvider}
+        accentHex={activeTheme.accentHex}
       />
     </div>
   );
