@@ -15,12 +15,12 @@ Setiap Task dikerjakan menggunakan siklus: **Explore → Plan → Implement → 
 ---
 
 ## Task 1 — Scaffolding Opsi 1 & Fondasi S.O.L.I.D. + Defensive Programming (`feat/core-foundation-solid`)
-- [ ] Inisialisasi proyek React 19 + TypeScript Strict + Vite 6 + Tailwind CSS v4 + Vitest (`package.json`, `tsconfig.json`, `vite.config.ts`).
-- [ ] Implementasikan `src/core/domain/errors.ts` & `validators.ts` dengan *guard clauses* (*SRP & Defensive Programming*).
-- [ ] Implementasikan kontrak antarmuka tersegregasi di `src/core/contracts/` (*ISP & DIP*): `audio.contracts.ts`, `theme.contracts.ts`, `auth.contracts.ts`.
-- [ ] Implementasikan strategi polimorfik di `src/core/audio/repeatStrategies.ts` & `src/core/theme/themeStrategies.ts` beserta verifikasi kontras WCAG 2.1 AA (*OCP & LSP*).
-- [ ] Implementasikan `src/core/config/env.ts`, `src/core/di/container.ts`, `tokens.css`, dan *View* awal `App.tsx`.
-- [ ] Tulis & jalankan unit test Vitest (`src/core/__tests__/solidFoundation.test.ts`), verifikasi `tsc --noEmit` & `npm run build`, lalu commit.
+- [x] Inisialisasi proyek React 19 + TypeScript Strict + Vite 6 + Tailwind CSS v4 + Vitest (`package.json`, `tsconfig.json`, `vite.config.ts`).
+- [x] Implementasikan `src/core/domain/errors.ts` & `validators.ts` dengan *guard clauses* (*SRP & Defensive Programming*).
+- [x] Implementasikan kontrak antarmuka tersegregasi di `src/core/contracts/` (*ISP & DIP*): `audio.contracts.ts`, `theme.contracts.ts`, `auth.contracts.ts`.
+- [x] Implementasikan strategi polimorfik di `src/core/audio/repeatStrategies.ts` & `src/core/theme/themeStrategies.ts` beserta verifikasi kontras WCAG 2.1 AA (*OCP & LSP*).
+- [x] Implementasikan `src/core/config/env.ts`, `src/core/di/container.ts`, `tokens.css`, dan *View* awal `App.tsx`.
+- [x] Tulis & jalankan unit test Vitest (`src/core/__tests__/solidFoundation.test.ts`), verifikasi `tsc --noEmit` & `npm run build`, lalu commit.
 
 ---
 
