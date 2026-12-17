@@ -1,0 +1,85 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { MockCatalogRepository } from '../../../core/catalog/mockCatalogRepository';
+import type { ICatalogRepository } from '../../../core/contracts/catalog.contracts';
+import { createShellStore } from '../../shell/store/useShellStore';
+import { HomePage } from '../pages/HomePage';
+
+function renderHomePage(
+  catalogRepository: ICatalogRepository,
+  shellStore = createShellStore(),
+) {
+  const queryClient = new QueryClient({
+    defaultOptions: {
+      queries: {
+        retry: false,
+      },
+    },
+  });
+
+  return {
+    shellStore,
+    ...render(
+      <QueryClientProvider client={queryClient}>
+        <HomePage
+          shellStore={shellStore}
+          catalogRepository={catalogRepository}
+        />
+      </QueryClientProvider>,
+    ),
+  };
+}
+
+describe('HomePage — TanStack Query States & Track Selection', () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('shows loading skeleton then renders tracks and playlists from MockCatalogRepository', async () => {
+    const repo = new MockCatalogRepository({ delayMs: 25 });
+    const { shellStore } = renderHomePage(repo);
+
+    expect(screen.getByTestId('home-feed-loading')).toBeTruthy();
+
+    const trackButton = await screen.findByRole('button', {
+      name: /obsidian signal/i,
+    });
+    expect(screen.getByText('Midnight Metro Run')).toBeTruthy();
+
+    const user = userEvent.setup();
+    await user.click(trackButton);
+    expect(shellStore.getState().selectedTrack?.id).toBe('trk-003');
+  });
+
+  it('shows error banner and recovers when Retry button is clicked', async () => {
+    const fallbackRepo = new MockCatalogRepository();
+    const getHomeFeedMock = vi
+      .fn<ICatalogRepository['getHomeFeed']>()
+      .mockRejectedValueOnce(new Error('Koneksi backend terputus.'))
+      .mockImplementation(() => fallbackRepo.getHomeFeed());
+
+    renderHomePage({ getHomeFeed: getHomeFeedMock });
+
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain('SIGNAL LOST');
+    expect(alert.textContent).toContain('Koneksi backend terputus.');
+
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: /coba lagi/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText('Trending Tracks')).toBeTruthy();
+    });
+    expect(getHomeFeedMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('renders empty state cleanly when catalog has no tracks or playlists', async () => {
+    const emptyRepo = new MockCatalogRepository({ empty: true });
+    renderHomePage(emptyRepo);
+
+    expect(await screen.findByTestId('home-feed-empty')).toBeTruthy();
+    expect(screen.getByText('Belum Ada Konten Katalog')).toBeTruthy();
+  });
+});

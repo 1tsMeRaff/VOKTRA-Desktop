@@ -4,140 +4,92 @@ import {
   createRoute,
   createRouter,
   redirect,
-  useNavigate,
   type RouterHistory,
 } from '@tanstack/react-router';
-import type { CSSProperties } from 'react';
 import type { StoreApi, UseBoundStore } from 'zustand';
+import type { ICatalogRepository } from '../core/contracts/catalog.contracts';
 import { appContainer } from '../core/di/container';
 import { LoginPage } from '../features/auth/pages/LoginPage';
 import { RegisterPage } from '../features/auth/pages/RegisterPage';
 import { useAuthStore, type AuthState } from '../features/auth/store/useAuthStore';
-
-interface AuthenticatedShellProps {
-  readonly authStore: UseBoundStore<StoreApi<AuthState>>;
-}
-
-function AuthenticatedShell({ authStore }: AuthenticatedShellProps) {
-  const navigate = useNavigate();
-  const user = authStore((state) => state.user);
-  const logout = authStore((state) => state.logout);
-  const isLoading = authStore((state) => state.isLoading);
-  const accentTheme = authStore((state) => state.accentTheme);
-  const setAccentTheme = authStore((state) => state.setAccentTheme);
-
-  const activeTheme = appContainer.themeRegistry.resolve(accentTheme);
-  const themeVars = {
-    '--voktra-accent': activeTheme.accentHex,
-    '--voktra-on-accent': activeTheme.onAccentHex,
-  } as CSSProperties;
-
-  const handleLogout = async (): Promise<void> => {
-    await logout();
-    await navigate({ to: '/login' });
-  };
-
-  return (
-    <main
-      style={themeVars}
-      className="min-h-screen bg-[#0A0B0F] text-white flex items-center justify-center p-6 md:p-8"
-    >
-      <section className="w-full max-w-4xl bg-[#161922] border-2 border-white p-8 voktra-diagonal-cut">
-        <header className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-white pb-6">
-          <div>
-            <span
-              className="inline-block px-3 py-1 text-xs font-bold uppercase tracking-widest voktra-skew border-2 border-white"
-              style={{
-                backgroundColor: activeTheme.accentHex,
-                color: activeTheme.onAccentHex,
-              }}
-            >
-              <span className="inline-block voktra-counter-skew">
-                {appContainer.env.useMockApi ? 'MOCK MODE' : 'CONNECTED API'}
-              </span>
-            </span>
-            <h1 className="mt-3 text-3xl font-black italic tracking-wide uppercase">
-              {appContainer.env.appName}
-            </h1>
-            <p className="text-sm text-[#94A3B8] mt-1">
-              Sesi terautentikasi aktif (Token di memori RAM).
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            {appContainer.themeRegistry.listAll().map((option) => {
-              const isSelected = option.key === activeTheme.key;
-              return (
-                <button
-                  key={option.key}
-                  type="button"
-                  onClick={() => setAccentTheme(option.key)}
-                  className="px-3 py-2 text-xs font-bold uppercase tracking-wider border-2 border-white cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                  style={{
-                    backgroundColor: isSelected ? option.accentHex : '#0A0B0F',
-                    color: isSelected ? option.onAccentHex : '#FFFFFF',
-                  }}
-                >
-                  {option.displayName}
-                </button>
-              );
-            })}
-
-            <button
-              type="button"
-              disabled={isLoading}
-              onClick={() => void handleLogout()}
-              className="px-4 py-2 text-xs font-black uppercase tracking-wider border-2 border-white bg-[#FF1E38] text-[#0A0B0F] cursor-pointer disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-            >
-              LOGOUT
-            </button>
-          </div>
-        </header>
-
-        <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-          <div className="border-2 border-white bg-[#0A0B0F] p-4">
-            <p className="text-xs uppercase text-[#94A3B8]">Pengguna Aktif</p>
-            <p className="mt-1 font-bold">{user?.username ?? '-'}</p>
-            <p className="text-xs text-[#94A3B8]">{user?.email ?? '-'}</p>
-          </div>
-          <div className="border-2 border-white bg-[#0A0B0F] p-4">
-            <p className="text-xs uppercase text-[#94A3B8]">Status Sesi</p>
-            <p className="mt-1 font-bold" style={{ color: activeTheme.accentHex }}>
-              AUTHENTICATED
-            </p>
-          </div>
-          <div className="border-2 border-white bg-[#0A0B0F] p-4">
-            <p className="text-xs uppercase text-[#94A3B8]">Tahap Berikutnya</p>
-            <p className="mt-1 font-bold">Task 3: 3-Pane App Shell</p>
-          </div>
-        </div>
-      </section>
-    </main>
-  );
-}
+import { HomePage } from '../features/home/pages/HomePage';
+import { AppShellLayout } from '../features/shell/components/AppShellLayout';
+import { PlaceholderRoutePage } from '../features/shell/pages/PlaceholderRoutePage';
+import { useShellStore, type ShellState } from '../features/shell/store/useShellStore';
 
 export interface CreateAppRouterOptions {
   readonly history?: RouterHistory;
   readonly authStore?: UseBoundStore<StoreApi<AuthState>>;
+  readonly shellStore?: UseBoundStore<StoreApi<ShellState>>;
+  readonly catalogRepository?: ICatalogRepository;
 }
 
 export function createAppRouter(options: CreateAppRouterOptions = {}) {
   const authStore = options.authStore ?? useAuthStore;
+  const shellStore = options.shellStore ?? useShellStore;
+  const catalogRepository =
+    options.catalogRepository ?? appContainer.catalogRepository;
 
   const rootRoute = createRootRoute({
     component: () => <Outlet />,
   });
 
-  const indexRoute = createRoute({
+  const authenticatedLayoutRoute = createRoute({
     getParentRoute: () => rootRoute,
-    path: '/',
+    id: 'app-shell',
     beforeLoad: () => {
       const state = authStore.getState();
       if (state.status !== 'authenticated' || !state.user) {
         throw redirect({ to: '/login' });
       }
     },
-    component: () => <AuthenticatedShell authStore={authStore} />,
+    component: () => (
+      <AppShellLayout authStore={authStore} shellStore={shellStore} />
+    ),
+  });
+
+  const indexRoute = createRoute({
+    getParentRoute: () => authenticatedLayoutRoute,
+    path: '/',
+    component: () => (
+      <HomePage shellStore={shellStore} catalogRepository={catalogRepository} />
+    ),
+  });
+
+  const exploreRoute = createRoute({
+    getParentRoute: () => authenticatedLayoutRoute,
+    path: '/explore',
+    component: () => (
+      <PlaceholderRoutePage
+        title="Explore & Quick Search"
+        description="Pencarian cepat (Ctrl+K), filter genre, dan detail katalog artis/album disiapkan pada Task 4."
+        taskLabel="TASK 4 PREVIEW"
+      />
+    ),
+  });
+
+  const libraryRoute = createRoute({
+    getParentRoute: () => authenticatedLayoutRoute,
+    path: '/library',
+    component: () => (
+      <PlaceholderRoutePage
+        title="Library & Playlists"
+        description="Koleksi Liked Tracks dan manajemen playlist drag-and-drop disiapkan pada Task 6."
+        taskLabel="TASK 6 PREVIEW"
+      />
+    ),
+  });
+
+  const settingsRoute = createRoute({
+    getParentRoute: () => authenticatedLayoutRoute,
+    path: '/settings',
+    component: () => (
+      <PlaceholderRoutePage
+        title="Desktop Settings"
+        description="Sinkronisasi tema server dan preferensi audio desktop disiapkan pada Task 6."
+        taskLabel="TASK 6 PREVIEW"
+      />
+    ),
   });
 
   const loginRoute = createRoute({
@@ -164,7 +116,16 @@ export function createAppRouter(options: CreateAppRouterOptions = {}) {
     component: () => <RegisterPage authStore={authStore} />,
   });
 
-  const routeTree = rootRoute.addChildren([indexRoute, loginRoute, registerRoute]);
+  const routeTree = rootRoute.addChildren([
+    authenticatedLayoutRoute.addChildren([
+      indexRoute,
+      exploreRoute,
+      libraryRoute,
+      settingsRoute,
+    ]),
+    loginRoute,
+    registerRoute,
+  ]);
 
   return createRouter({
     routeTree,

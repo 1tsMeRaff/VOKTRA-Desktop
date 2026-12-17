@@ -7,8 +7,11 @@ import {
 import { MockAuthRepository } from '../auth/mockAuthRepository';
 import { RemoteAuthRepository } from '../auth/remoteAuthRepository';
 import { InMemoryTokenStore } from '../auth/tokenStore';
+import { MockCatalogRepository } from '../catalog/mockCatalogRepository';
+import { RemoteCatalogRepository } from '../catalog/remoteCatalogRepository';
 import { loadAppEnv, type AppEnv } from '../config/env';
 import type { IAuthRepository, ITokenStore } from '../contracts/auth.contracts';
+import type { ICatalogRepository } from '../contracts/catalog.contracts';
 import { HttpClient } from '../network/httpClient';
 import {
   ElectricCyanTheme,
@@ -25,6 +28,7 @@ export interface CoreContainer {
   readonly tokenStore: ITokenStore;
   readonly httpClient: HttpClient;
   readonly authRepository: IAuthRepository;
+  readonly catalogRepository: ICatalogRepository;
   setUnauthorizedHandler(handler: () => void): void;
 }
 
@@ -52,6 +56,10 @@ export function createCoreContainer(env: AppEnv = loadAppEnv()): CoreContainer {
     ? new MockAuthRepository(tokenStore)
     : new RemoteAuthRepository(httpClient, tokenStore);
 
+  const catalogRepository: ICatalogRepository = env.useMockApi
+    ? new MockCatalogRepository()
+    : new RemoteCatalogRepository(httpClient);
+
   return {
     env,
     themeRegistry: new ThemeRegistry([
@@ -66,6 +74,7 @@ export function createCoreContainer(env: AppEnv = loadAppEnv()): CoreContainer {
     tokenStore,
     httpClient,
     authRepository,
+    catalogRepository,
     setUnauthorizedHandler(handler: () => void): void {
       unauthorizedHandler = handler;
     },

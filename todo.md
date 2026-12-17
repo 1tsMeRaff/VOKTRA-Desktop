@@ -32,9 +32,9 @@ Setiap Task dikerjakan menggunakan siklus: **Explore → Plan → Implement → 
 ---
 
 ## Task 3 — 3-Pane Persistent App Shell & Home Feed (`feat/app-shell-home`)
-- [ ] Bangun 3-Pane Desktop App Shell (Left Sidebar, Center Viewport, Right Drawer slot, Bottom Player Bar slot).
-- [ ] Implementasikan komponen primitif Persona (`SkewBadge`, `DiagonalCard`, `StatusBanner`).
-- [ ] Implementasikan `MockHomeRepository` & `RemoteHomeRepository` serta halaman Home Feed (`FR-03`).
+- [x] Bangun 3-Pane Desktop App Shell (Left Sidebar, Center Viewport, Right Drawer slot, Bottom Player Bar slot).
+- [x] Implementasikan komponen primitif Persona (`SkewBadge`, `DiagonalCard`, `StatusBanner`).
+- [x] Implementasikan `MockHomeRepository` & `RemoteHomeRepository` serta halaman Home Feed (`FR-03`).
 
 ---
 

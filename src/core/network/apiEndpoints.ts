@@ -11,3 +11,9 @@ export const AUTH_NO_REFRESH_PATHS = new Set<string>([
   AUTH_ENDPOINTS.register,
   AUTH_ENDPOINTS.refresh,
 ]);
+
+export const CATALOG_ENDPOINTS = {
+  homeFeed: '/home',
+  tracks: '/tracks',
+  playlists: '/playlists',
+} as const;

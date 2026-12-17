@@ -1,12 +1,25 @@
-import { createMemoryHistory } from '@tanstack/react-router';
-import { RouterProvider } from '@tanstack/react-router';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { createMemoryHistory, RouterProvider } from '@tanstack/react-router';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createAppRouter } from '../../../app/router';
 import { MockAuthRepository } from '../../../core/auth/mockAuthRepository';
 import { InMemoryTokenStore } from '../../../core/auth/tokenStore';
+import { MockCatalogRepository } from '../../../core/catalog/mockCatalogRepository';
+import { createShellStore } from '../../shell/store/useShellStore';
 import { createAuthStore } from '../store/useAuthStore';
+
+function renderWithQuery(router: ReturnType<typeof createAppRouter>) {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  );
+}
 
 describe('Auth Flow UI (/login & /register) with TanStack Router Guard', () => {
   beforeEach(() => {
@@ -22,11 +35,17 @@ describe('Auth Flow UI (/login & /register) with TanStack Router Guard', () => {
     const tokenStore = new InMemoryTokenStore();
     const authRepo = new MockAuthRepository(tokenStore);
     const authStore = createAuthStore(authRepo, tokenStore);
+    const shellStore = createShellStore();
     const history = createMemoryHistory({ initialEntries: ['/'] });
-    const router = createAppRouter({ history, authStore });
+    const router = createAppRouter({
+      history,
+      authStore,
+      shellStore,
+      catalogRepository: new MockCatalogRepository(),
+    });
 
     const user = userEvent.setup();
-    render(<RouterProvider router={router} />);
+    renderWithQuery(router);
 
     const submitButton = await screen.findByRole('button', { name: /masuk sekarang/i });
     await user.click(submitButton);
@@ -38,7 +57,7 @@ describe('Auth Flow UI (/login & /register) with TanStack Router Guard', () => {
     await user.click(submitButton);
 
     await waitFor(() => {
-      expect(screen.getByText('AUTHENTICATED')).toBeTruthy();
+      expect(screen.getByTestId('bottom-player-dock')).toBeTruthy();
     });
 
     expect(screen.getByText('rafi_voktra')).toBeTruthy();
@@ -51,11 +70,17 @@ describe('Auth Flow UI (/login & /register) with TanStack Router Guard', () => {
     const tokenStore = new InMemoryTokenStore();
     const authRepo = new MockAuthRepository(tokenStore);
     const authStore = createAuthStore(authRepo, tokenStore);
+    const shellStore = createShellStore();
     const history = createMemoryHistory({ initialEntries: ['/register'] });
-    const router = createAppRouter({ history, authStore });
+    const router = createAppRouter({
+      history,
+      authStore,
+      shellStore,
+      catalogRepository: new MockCatalogRepository(),
+    });
 
     const user = userEvent.setup();
-    render(<RouterProvider router={router} />);
+    renderWithQuery(router);
 
     const usernameInput = await screen.findByLabelText(/username/i);
     const emailInput = screen.getByLabelText(/email/i);
@@ -72,7 +97,7 @@ describe('Auth Flow UI (/login & /register) with TanStack Router Guard', () => {
     await user.click(screen.getByRole('button', { name: /buat akun/i }));
 
     await waitFor(() => {
-      expect(screen.getByText('AUTHENTICATED')).toBeTruthy();
+      expect(screen.getByTestId('bottom-player-dock')).toBeTruthy();
     });
 
     expect(screen.getByText('nadia_signal')).toBeTruthy();

@@ -1,3 +1,5 @@
+import { afterEach } from 'vitest';
+
 function createMemoryStorage(): Storage {
   const store = new Map<string, string>();
   return {
@@ -46,4 +48,15 @@ if (typeof window !== 'undefined') {
       configurable: true,
     });
   }
+
+  if (typeof window.scrollTo !== 'function') {
+    window.scrollTo = () => {};
+  }
 }
+
+afterEach(() => {
+  if (typeof window !== 'undefined') {
+    window.localStorage.clear();
+    window.sessionStorage.clear();
+  }
+});
