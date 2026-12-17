@@ -1,6 +1,7 @@
 import { Link, useParams } from '@tanstack/react-router';
 import type { StoreApi, UseBoundStore } from 'zustand';
 import type { ICatalogDetailRepository } from '../../../core/contracts/catalog.contracts';
+import type { ILikedTracksRepository } from '../../../core/contracts/library.contracts';
 import {
   DiagonalCard,
   SkewBadge,
@@ -18,12 +19,14 @@ interface ArtistDetailPageProps {
   readonly shellStore: UseBoundStore<StoreApi<ShellState>>;
   readonly playerStore?: UseBoundStore<StoreApi<PlayerState>>;
   readonly detailRepository?: ICatalogDetailRepository;
+  readonly likedRepository?: ILikedTracksRepository;
 }
 
 export function ArtistDetailPage({
   shellStore,
   playerStore = usePlayerStore,
   detailRepository,
+  likedRepository,
 }: ArtistDetailPageProps) {
   const params = useParams({ strict: false }) as { artistId?: string };
   const artistId = params.artistId ?? '';
@@ -75,6 +78,7 @@ export function ArtistDetailPage({
         <DetailTrackList
           tracks={data.topTracks}
           selectedTrackId={currentTrack?.id ?? selectedTrack?.id}
+          likedRepository={likedRepository}
           onSelectTrack={(track) => {
             selectTrack(track);
             void playTrack(track, data.topTracks);

@@ -73,10 +73,10 @@ describe('3-Pane Persistent App Shell (AppShellLayout)', () => {
     expect(screen.getByTestId('right-context-pane')).toBeTruthy();
 
     // Select a track in HomePage, then navigate to /library and /explore
-    const trackButton = await screen.findByRole('button', {
+    const trackButtons = await screen.findAllByRole('button', {
       name: /last train to shibuya/i,
     });
-    await user.click(trackButton);
+    await user.click(trackButtons[0]!);
     expect(shellStore.getState().selectedTrack?.title).toBe('Last Train to Shibuya');
 
     await user.click(screen.getByRole('link', { name: /library/i }));

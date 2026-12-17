@@ -86,12 +86,12 @@ describe('Web Audio Player Flow, Queue, Theater Visualizer & Shortcuts', () => {
     const user = userEvent.setup();
 
     // Click track on HomePage
-    const trackBtn = await screen.findByRole(
+    const trackButtons = await screen.findAllByRole(
       'button',
       { name: /neon velvet overdrive/i },
       { timeout: 4000 },
     );
-    await user.click(trackBtn);
+    await user.click(trackButtons[0]!);
 
     await waitFor(() => {
       expect(playerStore.getState().isPlaying).toBe(true);

@@ -56,13 +56,13 @@ describe('HomePage — TanStack Query States & Track Selection', () => {
 
     expect(await screen.findByTestId('home-feed-loading')).toBeTruthy();
 
-    const trackButton = await screen.findByRole('button', {
+    const trackButtons = await screen.findAllByRole('button', {
       name: /obsidian signal/i,
     });
     expect(screen.getByText('Midnight Metro Run')).toBeTruthy();
 
     const user = userEvent.setup();
-    await user.click(trackButton);
+    await user.click(trackButtons[0]!);
     expect(shellStore.getState().selectedTrack?.id).toBe('trk-003');
   });
 

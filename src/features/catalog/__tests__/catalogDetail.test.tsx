@@ -58,10 +58,10 @@ describe('Catalog Detail Pages & Persistent Shell Navigation', () => {
     const dockElement = screen.getByTestId('bottom-player-dock');
 
     // Select a track from AlbumDetailPage
-    const trackBtn = await screen.findByRole('button', {
+    const trackButtons = await screen.findAllByRole('button', {
       name: /last train to shibuya/i,
     });
-    await user.click(trackBtn);
+    await user.click(trackButtons[0]!);
     expect(shellStore.getState().selectedTrack?.title).toBe('Last Train to Shibuya');
 
     // Navigate to ArtistDetailPage via artist link

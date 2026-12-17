@@ -4,12 +4,14 @@ import type {
   ICatalogDetailRepository,
   Track,
 } from '../../../core/contracts/catalog.contracts';
+import type { ILikedTracksRepository } from '../../../core/contracts/library.contracts';
 import {
   DiagonalCard,
   formatDurationMs,
   SkewBadge,
   StatusBanner,
 } from '../../../core/theme/personaPrimitives';
+import { LikeButton } from '../../library/components/LikeButton';
 import {
   usePlayerStore,
   type PlayerState,
@@ -21,6 +23,7 @@ interface DetailProps {
   readonly shellStore: UseBoundStore<StoreApi<ShellState>>;
   readonly playerStore?: UseBoundStore<StoreApi<PlayerState>>;
   readonly detailRepository?: ICatalogDetailRepository;
+  readonly likedRepository?: ILikedTracksRepository;
 }
 
 export function DetailLoadingSkeleton() {
@@ -37,10 +40,12 @@ export function DetailTrackList({
   tracks,
   selectedTrackId,
   onSelectTrack,
+  likedRepository,
 }: {
   readonly tracks: readonly Track[];
   readonly selectedTrackId: string | undefined;
   readonly onSelectTrack: (track: Track) => void;
+  readonly likedRepository?: ILikedTracksRepository;
 }) {
   if (tracks.length === 0) {
     return (
@@ -55,35 +60,40 @@ export function DetailTrackList({
       {tracks.map((track, index) => {
         const isSelected = selectedTrackId === track.id;
         return (
-          <button
+          <div
             key={track.id}
-            type="button"
-            aria-pressed={isSelected}
-            onClick={() => onSelectTrack(track)}
-            className="w-full text-left border-2 border-white px-4 py-3 flex items-center justify-between gap-4 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className="border-2 border-white px-4 py-3 flex items-center justify-between gap-4"
             style={{
               backgroundColor: isSelected ? 'var(--voktra-accent)' : '#161922',
               color: isSelected ? 'var(--voktra-on-accent)' : '#FFFFFF',
             }}
           >
-            <div className="flex items-center gap-4 min-w-0">
-              <span className="text-xs font-black w-6 shrink-0">
-                {String(index + 1).padStart(2, '0')}
-              </span>
-              <div className="min-w-0">
-                <p className="text-sm font-black uppercase truncate">{track.title}</p>
-                <p
-                  className="text-xs truncate"
-                  style={{ color: isSelected ? 'var(--voktra-on-accent)' : '#94A3B8' }}
-                >
-                  {track.artist.name}
-                </p>
+            <button
+              type="button"
+              aria-pressed={isSelected}
+              onClick={() => onSelectTrack(track)}
+              className="flex-1 min-w-0 text-left flex items-center justify-between gap-4 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              <div className="flex items-center gap-4 min-w-0">
+                <span className="text-xs font-black w-6 shrink-0">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <div className="min-w-0">
+                  <p className="text-sm font-black uppercase truncate">{track.title}</p>
+                  <p
+                    className="text-xs truncate"
+                    style={{ color: isSelected ? 'var(--voktra-on-accent)' : '#94A3B8' }}
+                  >
+                    {track.artist.name}
+                  </p>
+                </div>
               </div>
-            </div>
-            <span className="text-xs font-bold shrink-0">
-              {formatDurationMs(track.durationMs)}
-            </span>
-          </button>
+              <span className="text-xs font-bold shrink-0">
+                {formatDurationMs(track.durationMs)}
+              </span>
+            </button>
+            <LikeButton track={track} likedRepository={likedRepository} />
+          </div>
         );
       })}
     </div>
@@ -94,6 +104,7 @@ export function AlbumDetailPage({
   shellStore,
   playerStore = usePlayerStore,
   detailRepository,
+  likedRepository,
 }: DetailProps) {
   const params = useParams({ strict: false }) as { albumId?: string };
   const albumId = params.albumId ?? '';
@@ -176,6 +187,7 @@ export function AlbumDetailPage({
         <DetailTrackList
           tracks={data.tracks}
           selectedTrackId={currentTrack?.id ?? selectedTrack?.id}
+          likedRepository={likedRepository}
           onSelectTrack={(track) => {
             selectTrack(track);
             void playTrack(track, data.tracks);

@@ -3,12 +3,14 @@ import { Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { StoreApi, UseBoundStore } from 'zustand';
 import type { ISearchRepository } from '../../../core/contracts/catalog.contracts';
+import type { ILikedTracksRepository } from '../../../core/contracts/library.contracts';
 import {
   DiagonalCard,
   formatDurationMs,
   SkewBadge,
   StatusBanner,
 } from '../../../core/theme/personaPrimitives';
+import { LikeButton } from '../../library/components/LikeButton';
 import {
   usePlayerStore,
   type PlayerState,
@@ -30,6 +32,7 @@ interface ExplorePageProps {
   readonly shellStore: UseBoundStore<StoreApi<ShellState>>;
   readonly playerStore?: UseBoundStore<StoreApi<PlayerState>>;
   readonly searchRepository?: ISearchRepository;
+  readonly likedRepository?: ILikedTracksRepository;
   readonly debounceMs?: number;
 }
 
@@ -37,6 +40,7 @@ export function ExplorePage({
   shellStore,
   playerStore = usePlayerStore,
   searchRepository,
+  likedRepository,
   debounceMs = 250,
 }: ExplorePageProps) {
   const navigate = useNavigate();
@@ -170,33 +174,38 @@ export function ExplorePage({
           {tracks.map((track) => {
             const isSelected = (currentTrack?.id ?? selectedTrack?.id) === track.id;
             return (
-              <button
+              <div
                 key={track.id}
-                type="button"
-                aria-pressed={isSelected}
-                onClick={() => {
-                  selectTrack(track);
-                  void playTrack(track, tracks);
-                }}
-                className="w-full text-left border-2 border-white px-4 py-3 flex items-center justify-between gap-4 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="border-2 border-white px-4 py-3 flex items-center justify-between gap-4"
                 style={{
                   backgroundColor: isSelected ? 'var(--voktra-accent)' : '#161922',
                   color: isSelected ? 'var(--voktra-on-accent)' : '#FFFFFF',
                 }}
               >
-                <div className="min-w-0">
-                  <p className="text-sm font-black uppercase truncate">{track.title}</p>
-                  <p
-                    className="text-xs truncate"
-                    style={{ color: isSelected ? 'var(--voktra-on-accent)' : '#94A3B8' }}
-                  >
-                    {track.artist.name} / {track.album.title}
-                  </p>
-                </div>
-                <span className="text-xs font-bold shrink-0">
-                  {formatDurationMs(track.durationMs)}
-                </span>
-              </button>
+                <button
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => {
+                    selectTrack(track);
+                    void playTrack(track, tracks);
+                  }}
+                  className="flex-1 min-w-0 text-left flex items-center justify-between gap-4 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                >
+                  <div className="min-w-0">
+                    <p className="text-sm font-black uppercase truncate">{track.title}</p>
+                    <p
+                      className="text-xs truncate"
+                      style={{ color: isSelected ? 'var(--voktra-on-accent)' : '#94A3B8' }}
+                    >
+                      {track.artist.name} / {track.album.title}
+                    </p>
+                  </div>
+                  <span className="text-xs font-bold shrink-0">
+                    {formatDurationMs(track.durationMs)}
+                  </span>
+                </button>
+                <LikeButton track={track} likedRepository={likedRepository} />
+              </div>
             );
           })}
         </section>

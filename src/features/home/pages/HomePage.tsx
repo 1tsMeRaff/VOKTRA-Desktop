@@ -4,6 +4,7 @@ import type {
   ICatalogRepository,
   Track,
 } from '../../../core/contracts/catalog.contracts';
+import type { ILikedTracksRepository } from '../../../core/contracts/library.contracts';
 import { appContainer } from '../../../core/di/container';
 import {
   DiagonalCard,
@@ -11,6 +12,7 @@ import {
   SkewBadge,
   StatusBanner,
 } from '../../../core/theme/personaPrimitives';
+import { LikeButton } from '../../library/components/LikeButton';
 import {
   usePlayerStore,
   type PlayerState,
@@ -22,12 +24,14 @@ interface HomePageProps {
   readonly shellStore?: UseBoundStore<StoreApi<ShellState>>;
   readonly playerStore?: UseBoundStore<StoreApi<PlayerState>>;
   readonly catalogRepository?: ICatalogRepository;
+  readonly likedRepository?: ILikedTracksRepository;
 }
 
 export function HomePage({
   shellStore = useShellStore,
   playerStore = usePlayerStore,
   catalogRepository = appContainer.catalogRepository,
+  likedRepository,
 }: HomePageProps) {
   const { data, isLoading, isError, error, refetch } = useHomeFeed(catalogRepository);
   const selectedTrack = shellStore((state) => state.selectedTrack);
@@ -145,43 +149,48 @@ export function HomePage({
             const activeId = currentTrack?.id ?? selectedTrack?.id;
             const isSelected = activeId === track.id;
             return (
-              <button
+              <div
                 key={track.id}
-                type="button"
-                onClick={() => handlePlay(track, tracks)}
-                aria-pressed={isSelected}
-                className="w-full text-left border-2 border-white px-4 py-3 flex items-center justify-between gap-4 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="border-2 border-white px-4 py-3 flex items-center justify-between gap-4 transition-colors"
                 style={{
                   backgroundColor: isSelected ? 'var(--voktra-accent)' : '#161922',
                   color: isSelected ? 'var(--voktra-on-accent)' : '#FFFFFF',
                 }}
               >
-                <div className="flex items-center gap-4 min-w-0">
-                  <span className="text-xs font-black w-6 shrink-0">
-                    {String(index + 1).padStart(2, '0')}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="text-sm font-black uppercase truncate">
-                      {track.title}
-                    </p>
-                    <p
-                      className="text-xs truncate"
-                      style={{
-                        color: isSelected ? 'var(--voktra-on-accent)' : '#94A3B8',
-                      }}
-                    >
-                      {track.artist.name} / {track.album.title}
-                    </p>
+                <button
+                  type="button"
+                  onClick={() => handlePlay(track, tracks)}
+                  aria-pressed={isSelected}
+                  className="flex-1 min-w-0 text-left flex items-center justify-between gap-4 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                >
+                  <div className="flex items-center gap-4 min-w-0">
+                    <span className="text-xs font-black w-6 shrink-0">
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-sm font-black uppercase truncate">
+                        {track.title}
+                      </p>
+                      <p
+                        className="text-xs truncate"
+                        style={{
+                          color: isSelected ? 'var(--voktra-on-accent)' : '#94A3B8',
+                        }}
+                      >
+                        {track.artist.name} / {track.album.title}
+                      </p>
+                    </div>
                   </div>
-                </div>
 
-                <div className="flex items-center gap-4 shrink-0 text-xs font-bold">
-                  <span className="hidden sm:inline uppercase">
-                    {track.genre ?? 'Electronic'}
-                  </span>
-                  <span>{formatDurationMs(track.durationMs)}</span>
-                </div>
-              </button>
+                  <div className="flex items-center gap-4 shrink-0 text-xs font-bold">
+                    <span className="hidden sm:inline uppercase">
+                      {track.genre ?? 'Electronic'}
+                    </span>
+                    <span>{formatDurationMs(track.durationMs)}</span>
+                  </div>
+                </button>
+                <LikeButton track={track} likedRepository={likedRepository} />
+              </div>
             );
           })}
         </div>

@@ -58,5 +58,5 @@ Setiap Task dikerjakan menggunakan siklus: **Explore → Plan → Implement → 
 ---
 
 ## Task 7 — Audit Keamanan, Aksesibilitas & QA Akhir (`feat/qa-security-audit`)
-- [ ] Lakukan audit CSP, XSS, WCAG 2.1 AA (`axe-core`), dan performa `60 FPS`.
-- [ ] Jalankan seluruh pengujian `TC-W01` s.d. `TC-W16` (unit + Playwright E2E) sebelum rilis.
+- [x] Lakukan audit CSP, XSS, WCAG 2.1 AA (`axe-core`), dan performa `60 FPS`.
+- [x] Jalankan seluruh pengujian `TC-W01` s.d. `TC-W16` (unit + Playwright E2E) sebelum rilis.

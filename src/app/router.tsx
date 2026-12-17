@@ -28,8 +28,8 @@ import {
   type PlayerState,
 } from '../features/player/store/usePlayerStore';
 import { ExplorePage } from '../features/search/pages/ExplorePage';
+import { SettingsPage } from '../features/settings/pages/SettingsPage';
 import { AppShellLayout } from '../features/shell/components/AppShellLayout';
-import { PlaceholderRoutePage } from '../features/shell/pages/PlaceholderRoutePage';
 import { useShellStore, type ShellState } from '../features/shell/store/useShellStore';
 
 export interface CreateAppRouterOptions {
@@ -93,6 +93,7 @@ export function createAppRouter(options: CreateAppRouterOptions = {}) {
         shellStore={shellStore}
         playerStore={playerStore}
         catalogRepository={catalogRepository}
+        likedRepository={libraryRepository}
       />
     ),
   });
@@ -110,6 +111,7 @@ export function createAppRouter(options: CreateAppRouterOptions = {}) {
         shellStore={shellStore}
         playerStore={playerStore}
         searchRepository={searchRepository}
+        likedRepository={libraryRepository}
         debounceMs={options.searchDebounceMs}
       />
     ),
@@ -123,6 +125,7 @@ export function createAppRouter(options: CreateAppRouterOptions = {}) {
         shellStore={shellStore}
         playerStore={playerStore}
         detailRepository={catalogDetailRepository}
+        likedRepository={libraryRepository}
       />
     ),
   });
@@ -135,6 +138,7 @@ export function createAppRouter(options: CreateAppRouterOptions = {}) {
         shellStore={shellStore}
         playerStore={playerStore}
         detailRepository={catalogDetailRepository}
+        likedRepository={libraryRepository}
       />
     ),
   });
@@ -167,11 +171,7 @@ export function createAppRouter(options: CreateAppRouterOptions = {}) {
     getParentRoute: () => authenticatedLayoutRoute,
     path: '/settings',
     component: () => (
-      <PlaceholderRoutePage
-        title="Desktop Settings"
-        description="Sinkronisasi tema server dan preferensi audio desktop disiapkan pada Task 6."
-        taskLabel="TASK 6 PREVIEW"
-      />
+      <SettingsPage authStore={authStore} shellStore={shellStore} />
     ),
   });
 

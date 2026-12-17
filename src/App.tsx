@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider } from '@tanstack/react-router';
 import { useEffect, useMemo } from 'react';
+import { AppErrorBoundary } from './app/components/AppErrorBoundary';
 import { createAppRouter } from './app/router';
 import { useAuthStore } from './features/auth/store/useAuthStore';
 
@@ -25,8 +26,10 @@ export function App() {
   }, [bootstrapSession, status]);
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>
+    <AppErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>
+    </AppErrorBoundary>
   );
 }

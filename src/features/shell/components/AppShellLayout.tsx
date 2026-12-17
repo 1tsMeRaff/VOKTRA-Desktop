@@ -75,6 +75,12 @@ export function AppShellLayout({
       data-theme={activeTheme.key}
       className="h-screen w-full overflow-hidden bg-[#0A0B0F] text-white flex flex-col"
     >
+      <a
+        href="#voktra-main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 border-2 border-white bg-[#FFE600] text-[#0A0B0F] px-3 py-2 text-xs font-black uppercase tracking-wider"
+      >
+        Langsung ke konten utama
+      </a>
       <div className="flex-1 min-h-0 flex">
         <LeftSidebar authStore={authStore} shellStore={shellStore} />
 
@@ -112,7 +118,11 @@ export function AppShellLayout({
             </div>
           </header>
 
-          <main className="flex-1 overflow-y-auto p-4 md:p-6">
+          <main
+            id="voktra-main-content"
+            tabIndex={-1}
+            className="flex-1 overflow-y-auto p-4 md:p-6 focus:outline-none"
+          >
             <Outlet />
           </main>
         </div>
