@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { appContainer } from '../../../core/di/container';
 import type { AccentThemeKey } from '../../../core/contracts/theme.contracts';
+import { appContainer } from '../../../core/di/container';
+import { StatusPill } from '../../../core/theme/uiPrimitives';
 
 interface AuthLayoutProps {
   readonly title: string;
@@ -26,36 +27,34 @@ export function AuthLayout({
   return (
     <main
       style={themeVars}
-      className="min-h-screen bg-[#0A0B0F] text-white flex items-center justify-center p-4 md:p-8"
+      className="relative min-h-screen overflow-hidden bg-[#09090B] text-[#F4F4F5] flex items-center justify-center p-4 md:p-8"
     >
-      <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 border-2 border-white bg-[#161922] voktra-diagonal-cut">
-        <aside
-          className="lg:col-span-5 p-6 md:p-8 border-b-2 lg:border-b-0 lg:border-r-2 border-white flex flex-col justify-between gap-6"
-          style={{
-            backgroundColor: activeTheme.accentHex,
-            color: activeTheme.onAccentHex,
-          }}
-        >
+      <div
+        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[420px] w-[420px] rounded-full opacity-15 blur-3xl"
+        style={{ backgroundColor: activeTheme.accentHex }}
+        aria-hidden="true"
+      />
+
+      <div className="relative w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 rounded-[16px] border border-white/[0.1] bg-[#121216] shadow-2xl overflow-hidden">
+        <aside className="lg:col-span-5 p-6 md:p-8 border-b lg:border-b-0 lg:border-r border-white/[0.08] bg-[#18181D] flex flex-col justify-between gap-6">
           <div>
-            <div className="inline-block border-2 border-[#0A0B0F] bg-[#FFE600] text-[#0A0B0F] px-3 py-1 text-xs font-bold uppercase tracking-widest voktra-skew">
-              <span className="inline-block voktra-counter-skew">
-                {appContainer.env.useMockApi ? 'MOCK MODE' : 'CONNECTED API'}
-              </span>
-            </div>
-            <h1 className="mt-5 text-4xl font-black italic uppercase tracking-tight">
+            <StatusPill variant={appContainer.env.useMockApi ? 'amber' : 'accent'}>
+              {appContainer.env.useMockApi ? 'Mock Mode' : 'Connected API'}
+            </StatusPill>
+            <h1 className="mt-5 text-3xl font-semibold tracking-[-0.03em] text-[#F4F4F5]">
               {appContainer.env.appName}
             </h1>
-            <p className="mt-2 text-sm font-bold uppercase tracking-wide">
+            <p className="mt-1.5 text-sm text-[#A1A1AA]">
               Stream Beyond the Signal.
             </p>
           </div>
 
           <div className="space-y-4">
-            <div className="border-2 border-[#0A0B0F] bg-[#0A0B0F] text-white p-4">
-              <p className="text-xs uppercase tracking-wider text-[#94A3B8]">
+            <div className="rounded-[10px] border border-white/[0.08] bg-[#121216] p-4">
+              <p className="text-xs font-medium text-[#A1A1AA]">
                 Akses Sesi Desktop
               </p>
-              <p className="mt-1 text-sm font-semibold">
+              <p className="mt-1 text-sm text-[#F4F4F5]">
                 Token akses disimpan hanya di memori RAM tanpa localStorage.
               </p>
             </div>
@@ -68,13 +67,19 @@ export function AuthLayout({
                     key={option.key}
                     type="button"
                     onClick={() => onThemeChange(option.key)}
-                    className="px-3 py-2 text-xs font-bold uppercase tracking-wider border-2 border-[#0A0B0F] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0B0F]"
-                    style={{
-                      backgroundColor: isSelected ? '#0A0B0F' : '#FFFFFF',
-                      color: isSelected ? '#FFFFFF' : '#0A0B0F',
-                    }}
+                    aria-pressed={isSelected}
+                    className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5] ${
+                      isSelected
+                        ? 'border-white/[0.25] bg-white/[0.1] text-[#F4F4F5]'
+                        : 'border-white/[0.08] bg-transparent text-[#A1A1AA] hover:text-[#F4F4F5]'
+                    }`}
                   >
-                    {option.displayName}
+                    <span
+                      className="w-2.5 h-2.5 rounded-full shrink-0"
+                      style={{ backgroundColor: option.accentHex }}
+                      aria-hidden="true"
+                    />
+                    <span>{option.displayName}</span>
                   </button>
                 );
               })}
@@ -83,9 +88,11 @@ export function AuthLayout({
         </aside>
 
         <section className="lg:col-span-7 p-6 md:p-8 flex flex-col justify-center">
-          <header className="border-b-2 border-white pb-4">
-            <h2 className="text-2xl font-black uppercase tracking-wide">{title}</h2>
-            <p className="mt-1 text-sm text-[#94A3B8]">{subtitle}</p>
+          <header className="border-b border-white/[0.08] pb-4">
+            <h2 className="text-2xl font-semibold tracking-[-0.025em] text-[#F4F4F5]">
+              {title}
+            </h2>
+            <p className="mt-1 text-sm text-[#A1A1AA]">{subtitle}</p>
           </header>
           <div className="mt-6">{children}</div>
         </section>

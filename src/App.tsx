@@ -40,10 +40,10 @@ export function App() {
     return (
       <main
         data-testid="auth-bootstrap-loading"
-        className="min-h-screen bg-[#0A0B0F] text-white flex items-center justify-center p-6"
+        className="min-h-screen bg-[#09090B] text-[#F4F4F5] flex items-center justify-center p-6"
       >
-        <div className="border-2 border-white bg-[#161922] px-6 py-4 text-xs font-black uppercase tracking-widest">
-          MEMUAT SINYAL SESI...
+        <div className="rounded-[12px] border border-white/[0.1] bg-[#121216] px-6 py-4 text-xs font-medium text-[#A1A1AA]">
+          Memuat sesi...
         </div>
       </main>
     );

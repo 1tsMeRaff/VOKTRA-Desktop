@@ -39,7 +39,9 @@ import { RemoteLibraryRepository } from '../library/remoteLibraryRepository';
 import { HttpClient } from '../network/httpClient';
 import {
   ElectricCyanTheme,
+  MonochromeSilverTheme,
   RebelCrimsonTheme,
+  StudioAmberTheme,
   ThemeRegistry,
 } from '../theme/themeStrategies';
 
@@ -109,6 +111,8 @@ export function createCoreContainer(env: AppEnv = loadAppEnv()): CoreContainer {
     themeRegistry: new ThemeRegistry([
       new ElectricCyanTheme(),
       new RebelCrimsonTheme(),
+      new StudioAmberTheme(),
+      new MonochromeSilverTheme(),
     ]),
     repeatRegistry: new RepeatStrategyRegistry([
       new OffRepeatStrategy(),

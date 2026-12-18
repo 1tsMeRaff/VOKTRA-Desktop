@@ -17,9 +17,9 @@ import type {
 } from '../../../core/contracts/catalog.contracts';
 import {
   formatDurationMs,
-  SkewBadge,
   StatusBanner,
-} from '../../../core/theme/personaPrimitives';
+  StatusPill,
+} from '../../../core/theme/uiPrimitives';
 import {
   usePlayerStore,
   type PlayerState,
@@ -167,7 +167,7 @@ export function QuickSearchModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#0A0B0F]/85 flex items-start justify-center p-4 md:pt-20"
+      className="fixed inset-0 z-50 bg-[#09090B]/80 backdrop-blur-md flex items-start justify-center p-4 md:pt-20"
       data-testid="quick-search-backdrop"
       onClick={(event) => {
         if (event.target === event.currentTarget) {
@@ -180,10 +180,10 @@ export function QuickSearchModal({
         aria-modal="true"
         aria-label="Pencarian cepat katalog"
         onKeyDown={handleKeyDown}
-        className="w-full max-w-2xl border-2 border-white bg-[#161922] voktra-diagonal-cut"
+        className="w-full max-w-2xl rounded-[16px] border border-white/[0.12] voktra-glass shadow-2xl overflow-hidden"
       >
-        <div className="p-4 border-b-2 border-white flex items-center gap-3 bg-[#0A0B0F]">
-          <Search className="w-5 h-5 shrink-0 text-white" aria-hidden="true" />
+        <div className="px-4 py-3.5 border-b border-white/[0.08] flex items-center gap-3">
+          <Search className="w-4 h-4 shrink-0 text-[#A1A1AA]" aria-hidden="true" />
           <label htmlFor="quick-search-input" className="sr-only">
             Cari trek, album, artis, atau playlist
           </label>
@@ -194,52 +194,52 @@ export function QuickSearchModal({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Ketik minimal 2 karakter (lagu, artis, album, playlist)..."
-            className="flex-1 bg-transparent text-white text-sm font-bold placeholder:text-[#94A3B8] focus:outline-none"
+            className="flex-1 bg-transparent text-[#F4F4F5] text-sm placeholder:text-[#A1A1AA] focus:outline-none"
           />
           <button
             type="button"
             onClick={onClose}
             aria-label="Tutup pencarian cepat"
-            className="border-2 border-white bg-[#161922] text-white p-1.5 cursor-pointer hover:bg-white hover:text-[#0A0B0F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className="rounded-full border border-white/[0.1] bg-[#18181D] text-[#A1A1AA] p-1.5 cursor-pointer transition-colors hover:text-[#F4F4F5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
-        <div className="max-h-[380px] overflow-y-auto p-4 space-y-3">
+        <div className="max-h-[380px] overflow-y-auto p-3.5 space-y-2.5">
           {query.trim().length < 2 ? (
-            <p className="text-xs font-bold uppercase tracking-wider text-[#94A3B8]">
+            <p className="px-1 text-xs text-[#A1A1AA]">
               Tekan panah atas/bawah untuk memilih, Enter untuk membuka, Esc untuk menutup.
             </p>
           ) : null}
 
           {isFetching ? (
             <div data-testid="quick-search-loading" className="space-y-2">
-              <div className="h-10 border-2 border-white bg-[#0A0B0F] animate-pulse" />
-              <div className="h-10 border-2 border-white bg-[#0A0B0F] animate-pulse" />
+              <div className="h-11 rounded-[8px] border border-white/[0.06] bg-[#18181D] animate-pulse" />
+              <div className="h-11 rounded-[8px] border border-white/[0.06] bg-[#18181D] animate-pulse" />
             </div>
           ) : null}
 
           {isError ? (
             <StatusBanner
-              title="PENCARIAN GAGAL"
+              title="Pencarian Gagal"
               message={error?.message ?? 'Gagal mencari katalog.'}
               tone="error"
-              actionLabel="COBA LAGI"
+              actionLabel="Coba Lagi"
               onAction={() => void refetch()}
             />
           ) : null}
 
           {!isFetching && !isError && debouncedQuery.length >= 2 && flatItems.length === 0 ? (
-            <div className="border-2 border-white bg-[#0A0B0F] p-4 text-center">
-              <p className="text-xs font-black uppercase">
+            <div className="rounded-[8px] border border-white/[0.08] bg-[#18181D] p-5 text-center">
+              <p className="text-xs font-medium text-[#A1A1AA]">
                 Tidak ada hasil untuk &quot;{debouncedQuery}&quot;
               </p>
             </div>
           ) : null}
 
           {flatItems.length > 0 ? (
-            <ul role="listbox" aria-label="Hasil pencarian cepat" className="space-y-1.5">
+            <ul role="listbox" aria-label="Hasil pencarian cepat" className="space-y-1">
               {flatItems.map((item, index) => {
                 const isActive = index === activeIndex;
                 return (
@@ -250,28 +250,23 @@ export function QuickSearchModal({
                       aria-selected={isActive}
                       onMouseEnter={() => setActiveIndex(index)}
                       onClick={() => void executeItem(item)}
-                      className="w-full text-left border-2 border-white px-3 py-2.5 flex items-center justify-between gap-3 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                      style={{
-                        backgroundColor: isActive ? 'var(--voktra-accent)' : '#0A0B0F',
-                        color: isActive ? 'var(--voktra-on-accent)' : '#FFFFFF',
-                      }}
+                      className={`w-full text-left rounded-[8px] border px-3.5 py-2.5 flex items-center justify-between gap-3 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5] ${
+                        isActive
+                          ? 'border-white/[0.16] bg-white/[0.08]'
+                          : 'border-transparent hover:bg-white/[0.04]'
+                      }`}
                     >
                       <div className="min-w-0">
-                        <p className="text-sm font-black uppercase truncate">
+                        <p className="text-sm font-medium text-[#F4F4F5] truncate">
                           {item.label}
                         </p>
-                        <p
-                          className="text-xs truncate"
-                          style={{
-                            color: isActive ? 'var(--voktra-on-accent)' : '#94A3B8',
-                          }}
-                        >
+                        <p className="text-xs text-[#A1A1AA] truncate">
                           {item.sublabel}
                         </p>
                       </div>
-                      <SkewBadge variant={isActive ? 'neutral' : 'yellow'}>
-                        {item.kind.toUpperCase()}
-                      </SkewBadge>
+                      <StatusPill variant={isActive ? 'accent' : 'neutral'}>
+                        {item.kind}
+                      </StatusPill>
                     </button>
                   </li>
                 );
@@ -280,8 +275,8 @@ export function QuickSearchModal({
           ) : null}
         </div>
 
-        <div className="p-3 border-t-2 border-white bg-[#0A0B0F] flex items-center justify-between gap-3">
-          <span className="text-[11px] font-bold uppercase text-[#94A3B8]">
+        <div className="px-4 py-3 border-t border-white/[0.08] bg-[#121216]/80 flex items-center justify-between gap-3">
+          <span className="text-[11px] text-[#A1A1AA]">
             Shortcut: Ctrl+K / Esc
           </span>
           <button
@@ -294,7 +289,7 @@ export function QuickSearchModal({
                 search: targetQuery ? { q: targetQuery } : {},
               });
             }}
-            className="border-2 border-white bg-[#161922] text-white px-3 py-1.5 text-xs font-black uppercase tracking-wider cursor-pointer hover:bg-white hover:text-[#0A0B0F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className="rounded-full border border-white/[0.1] bg-[#18181D] text-[#F4F4F5] px-3.5 py-1.5 text-xs font-medium cursor-pointer transition-colors hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
           >
             Buka Halaman Explore
           </button>

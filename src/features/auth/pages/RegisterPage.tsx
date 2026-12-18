@@ -104,7 +104,7 @@ export function RegisterPage({ authStore = useAuthStore }: RegisterPageProps) {
       {serverError ? (
         <div
           role="alert"
-          className="mb-4 border-2 border-white bg-[#FF1E38] text-[#0A0B0F] px-4 py-3 text-sm font-bold"
+          className="mb-4 rounded-[8px] border border-[#FB7185]/40 bg-[#FB7185]/15 text-[#F4F4F5] px-4 py-3 text-sm font-medium"
         >
           {serverError}
         </div>
@@ -114,7 +114,7 @@ export function RegisterPage({ authStore = useAuthStore }: RegisterPageProps) {
         <div>
           <label
             htmlFor="register-username"
-            className="block text-xs font-bold uppercase tracking-wider text-white mb-2"
+            className="block text-xs font-medium text-[#A1A1AA] mb-1.5"
           >
             Username
           </label>
@@ -133,11 +133,11 @@ export function RegisterPage({ authStore = useAuthStore }: RegisterPageProps) {
               }));
             }}
             placeholder="contoh: rafi_voktra (3-30 karakter)"
-            className="w-full border-2 border-white bg-[#0A0B0F] text-white px-3 py-2.5 text-sm placeholder:text-[#94A3B8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className="w-full rounded-[8px] border border-white/[0.1] bg-[#18181D] text-[#F4F4F5] px-3.5 py-2.5 text-sm placeholder:text-[#A1A1AA]/60 focus:border-white/[0.25] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
             aria-invalid={Boolean(fieldErrors.username)}
           />
           {fieldErrors.username ? (
-            <p className="mt-1 text-xs font-semibold text-[#FFE600]">
+            <p className="mt-1.5 text-xs font-medium text-[#FBBF24]">
               {fieldErrors.username}
             </p>
           ) : null}
@@ -146,7 +146,7 @@ export function RegisterPage({ authStore = useAuthStore }: RegisterPageProps) {
         <div>
           <label
             htmlFor="register-email"
-            className="block text-xs font-bold uppercase tracking-wider text-white mb-2"
+            className="block text-xs font-medium text-[#A1A1AA] mb-1.5"
           >
             Email
           </label>
@@ -165,11 +165,11 @@ export function RegisterPage({ authStore = useAuthStore }: RegisterPageProps) {
               }));
             }}
             placeholder="nama@domain.app"
-            className="w-full border-2 border-white bg-[#0A0B0F] text-white px-3 py-2.5 text-sm placeholder:text-[#94A3B8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className="w-full rounded-[8px] border border-white/[0.1] bg-[#18181D] text-[#F4F4F5] px-3.5 py-2.5 text-sm placeholder:text-[#A1A1AA]/60 focus:border-white/[0.25] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
             aria-invalid={Boolean(fieldErrors.email)}
           />
           {fieldErrors.email ? (
-            <p className="mt-1 text-xs font-semibold text-[#FFE600]">
+            <p className="mt-1.5 text-xs font-medium text-[#FBBF24]">
               {fieldErrors.email}
             </p>
           ) : null}
@@ -178,7 +178,7 @@ export function RegisterPage({ authStore = useAuthStore }: RegisterPageProps) {
         <div>
           <label
             htmlFor="register-password"
-            className="block text-xs font-bold uppercase tracking-wider text-white mb-2"
+            className="block text-xs font-medium text-[#A1A1AA] mb-1.5"
           >
             Kata Sandi
           </label>
@@ -197,11 +197,11 @@ export function RegisterPage({ authStore = useAuthStore }: RegisterPageProps) {
               }));
             }}
             placeholder="Minimal 8 karakter dengan huruf dan angka"
-            className="w-full border-2 border-white bg-[#0A0B0F] text-white px-3 py-2.5 text-sm placeholder:text-[#94A3B8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className="w-full rounded-[8px] border border-white/[0.1] bg-[#18181D] text-[#F4F4F5] px-3.5 py-2.5 text-sm placeholder:text-[#A1A1AA]/60 focus:border-white/[0.25] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
             aria-invalid={Boolean(fieldErrors.password)}
           />
           {fieldErrors.password ? (
-            <p className="mt-1 text-xs font-semibold text-[#FFE600]">
+            <p className="mt-1.5 text-xs font-medium text-[#FBBF24]">
               {fieldErrors.password}
             </p>
           ) : null}
@@ -210,21 +210,21 @@ export function RegisterPage({ authStore = useAuthStore }: RegisterPageProps) {
         <button
           type="submit"
           disabled={isLoading}
-          className="px-6 py-3 text-sm font-black uppercase tracking-wider border-2 border-white cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          className="rounded-full px-6 py-2.5 text-sm font-semibold cursor-pointer transition-transform hover:scale-[1.02] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
           style={{
             backgroundColor: activeTheme.accentHex,
             color: activeTheme.onAccentHex,
           }}
         >
-          {isLoading ? 'MENDAFTARKAN...' : 'BUAT AKUN'}
+          {isLoading ? 'Mendaftarkan...' : 'Buat Akun'}
         </button>
       </form>
 
-      <div className="mt-6 border-t-2 border-white pt-4 flex items-center justify-between text-sm">
-        <span className="text-[#94A3B8]">Sudah memiliki akun?</span>
+      <div className="mt-6 border-t border-white/[0.08] pt-4 flex items-center justify-between text-sm">
+        <span className="text-[#A1A1AA]">Sudah memiliki akun?</span>
         <Link
           to="/login"
-          className="font-bold uppercase tracking-wider border-2 border-white px-3 py-1.5 bg-[#0A0B0F] text-white hover:bg-white hover:text-[#0A0B0F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          className="rounded-full border border-white/[0.1] bg-[#18181D] text-[#F4F4F5] px-4 py-1.5 text-xs font-medium hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
         >
           Kembali ke Login
         </Link>

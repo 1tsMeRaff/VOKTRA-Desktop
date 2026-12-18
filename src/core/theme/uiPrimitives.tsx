@@ -1,0 +1,210 @@
+import type { CSSProperties, ReactNode } from 'react';
+import { Disc3 } from 'lucide-react';
+
+export type StatusPillVariant = 'accent' | 'amber' | 'yellow' | 'crimson' | 'neutral';
+
+interface StatusPillProps {
+  readonly children: ReactNode;
+  readonly variant?: StatusPillVariant;
+  readonly className?: string;
+}
+
+const PILL_STYLES: Record<StatusPillVariant, CSSProperties> = {
+  accent: {
+    backgroundColor: 'var(--voktra-accent)',
+    color: 'var(--voktra-on-accent)',
+  },
+  amber: {
+    backgroundColor: 'rgba(251, 191, 36, 0.14)',
+    color: '#FBBF24',
+    borderColor: 'rgba(251, 191, 36, 0.28)',
+  },
+  yellow: {
+    backgroundColor: 'rgba(251, 191, 36, 0.14)',
+    color: '#FBBF24',
+    borderColor: 'rgba(251, 191, 36, 0.28)',
+  },
+  crimson: {
+    backgroundColor: 'rgba(251, 113, 133, 0.14)',
+    color: '#FB7185',
+    borderColor: 'rgba(251, 113, 133, 0.28)',
+  },
+  neutral: {
+    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+    color: '#A1A1AA',
+    borderColor: 'rgba(255, 255, 255, 0.1)',
+  },
+};
+
+export function StatusPill({
+  children,
+  variant = 'neutral',
+  className = '',
+}: StatusPillProps) {
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-full border border-transparent px-2.5 py-0.5 text-[11px] font-medium tracking-wide ${className}`.trim()}
+      style={PILL_STYLES[variant]}
+    >
+      {children}
+    </span>
+  );
+}
+
+interface SurfaceCardProps {
+  readonly children: ReactNode;
+  readonly className?: string;
+  readonly interactive?: boolean;
+}
+
+export function SurfaceCard({
+  children,
+  className = '',
+  interactive = false,
+}: SurfaceCardProps) {
+  const interactiveClasses = interactive
+    ? 'transition-colors duration-200 hover:bg-[#18181D] hover:border-white/[0.16]'
+    : '';
+  return (
+    <div
+      className={`rounded-[10px] border border-white/[0.08] bg-[#121216] ${interactiveClasses} ${className}`.trim()}
+    >
+      {children}
+    </div>
+  );
+}
+
+interface ArtworkFrameProps {
+  readonly src?: string | null;
+  readonly alt: string;
+  readonly sizeClass?: string;
+  readonly roundedClass?: string;
+  readonly className?: string;
+}
+
+export function ArtworkFrame({
+  src,
+  alt,
+  sizeClass = 'w-12 h-12',
+  roundedClass = 'rounded-[10px]',
+  className = '',
+}: ArtworkFrameProps) {
+  return (
+    <div
+      className={`relative shrink-0 overflow-hidden border border-white/[0.08] bg-[#18181D] flex items-center justify-center ${sizeClass} ${roundedClass} ${className}`.trim()}
+    >
+      {src ? (
+        <img
+          src={src}
+          alt={alt}
+          className="h-full w-full object-cover"
+          loading="lazy"
+        />
+      ) : (
+        <Disc3 className="h-1/2 w-1/2 text-[#A1A1AA]" aria-hidden="true" />
+      )}
+    </div>
+  );
+}
+
+interface SectionHeaderProps {
+  readonly title: string;
+  readonly subtitle?: string;
+  readonly action?: ReactNode;
+  readonly className?: string;
+}
+
+export function SectionHeader({
+  title,
+  subtitle,
+  action,
+  className = '',
+}: SectionHeaderProps) {
+  return (
+    <div className={`flex flex-wrap items-end justify-between gap-3 ${className}`.trim()}>
+      <div>
+        <h2 className="text-lg font-semibold tracking-[-0.025em] text-[#F4F4F5]">
+          {title}
+        </h2>
+        {subtitle ? (
+          <p className="mt-0.5 text-xs text-[#A1A1AA]">{subtitle}</p>
+        ) : null}
+      </div>
+      {action ? <div>{action}</div> : null}
+    </div>
+  );
+}
+
+interface StatusBannerProps {
+  readonly title: string;
+  readonly message: string;
+  readonly tone?: 'error' | 'warning' | 'info';
+  readonly actionLabel?: string;
+  readonly onAction?: () => void;
+}
+
+const BANNER_TONE_STYLES: Record<'error' | 'warning' | 'info', CSSProperties> = {
+  error: {
+    backgroundColor: 'rgba(251, 113, 133, 0.12)',
+    borderColor: 'rgba(251, 113, 133, 0.32)',
+    color: '#F4F4F5',
+  },
+  warning: {
+    backgroundColor: 'rgba(251, 191, 36, 0.12)',
+    borderColor: 'rgba(251, 191, 36, 0.32)',
+    color: '#F4F4F5',
+  },
+  info: {
+    backgroundColor: 'rgba(34, 211, 238, 0.12)',
+    borderColor: 'rgba(34, 211, 238, 0.32)',
+    color: '#F4F4F5',
+  },
+};
+
+const BANNER_TITLE_COLORS: Record<'error' | 'warning' | 'info', string> = {
+  error: '#FB7185',
+  warning: '#FBBF24',
+  info: '#22D3EE',
+};
+
+export function StatusBanner({
+  title,
+  message,
+  tone = 'error',
+  actionLabel,
+  onAction,
+}: StatusBannerProps) {
+  return (
+    <div
+      role={tone === 'error' ? 'alert' : 'status'}
+      className="rounded-[10px] border px-4 py-3.5 flex flex-wrap items-center justify-between gap-4"
+      style={BANNER_TONE_STYLES[tone]}
+    >
+      <div>
+        <p
+          className="text-xs font-semibold tracking-wide"
+          style={{ color: BANNER_TITLE_COLORS[tone] }}
+        >
+          {title}
+        </p>
+        <p className="mt-1 text-sm text-[#F4F4F5]">{message}</p>
+      </div>
+      {actionLabel && onAction ? (
+        <button
+          type="button"
+          onClick={onAction}
+          className="rounded-md border border-white/[0.14] bg-[#18181D] text-[#F4F4F5] px-3.5 py-1.5 text-xs font-medium cursor-pointer transition-colors hover:bg-white/[0.1] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+        >
+          {actionLabel}
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+export function formatDurationMs(durationMs: number): string {
+  const totalSeconds = Math.max(0, Math.floor(durationMs / 1000));
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+}

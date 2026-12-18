@@ -1,48 +1,66 @@
 @import "tailwindcss";
 
 :root {
-  --voktra-obsidian: #0A0B0F;
-  --voktra-surface: #161922;
-  --voktra-white: #FFFFFF;
-  --voktra-slate: #94A3B8;
-  --voktra-cyan: #00E5FF;
-  --voktra-crimson: #FF1E38;
-  --voktra-yellow: #FFE600;
-  --voktra-accent: #00E5FF;
-  --voktra-on-accent: #0A0B0F;
-}
+  --bg-base: #09090B;
+  --bg-elevated: #121216;
+  --bg-surface: #18181D;
+  --bg-glass: rgba(18, 18, 22, 0.78);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-hover: rgba(255, 255, 255, 0.16);
+  --text-primary: #F4F4F5;
+  --text-secondary: #A1A1AA;
 
-button,
-input,
-textarea,
-select,
-aside,
-main,
-header,
-footer,
-section,
-article,
-dialog,
-.voktra-diagonal-cut {
-  border-radius: 0px;
+  --voktra-accent: #22D3EE;
+  --voktra-on-accent: #09090B;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --radius-xl: 16px;
+  --radius-pill: 9999px;
+
+  --shadow-card: 0 8px 24px -8px rgba(0, 0, 0, 0.55);
+  --shadow-modal: 0 24px 64px -12px rgba(0, 0, 0, 0.78);
+  --ease-out-smooth: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 body {
-  background-color: var(--voktra-obsidian);
-  color: var(--voktra-white);
-  font-family: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
-.voktra-skew {
-  transform: skewX(-7deg);
+.voktra-glass {
+  background-color: var(--bg-glass);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
 }
 
-.voktra-counter-skew {
-  transform: skewX(7deg);
+.voktra-heading {
+  letter-spacing: -0.025em;
 }
 
-.voktra-diagonal-cut {
-  clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.24);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -33,15 +33,14 @@ export function LikeButton({
         }
         toggleLike.mutate({ track, shouldLike: !isLiked });
       }}
-      className="border-2 border-white p-1.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+      className="rounded-full p-1.5 cursor-pointer transition-colors hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
       style={{
-        backgroundColor: isLiked ? '#FF1E38' : '#0A0B0F',
-        color: isLiked ? '#0A0B0F' : '#FFFFFF',
+        color: isLiked ? '#FB7185' : '#A1A1AA',
       }}
     >
       <Heart
         className="w-4 h-4"
-        fill={isLiked ? '#0A0B0F' : 'none'}
+        fill={isLiked ? '#FB7185' : 'none'}
         aria-hidden="true"
       />
     </button>

@@ -67,7 +67,7 @@ describe('SettingsPage & AppErrorBoundary', () => {
       name: /pilih tema aksen desktop/i,
     });
     const crimsonBtn = within(themeGroup).getByRole('button', {
-      name: /rebel crimson/i,
+      name: /rose crimson/i,
     });
     await user.click(crimsonBtn);
     expect(shellStore.getState().activeThemeId).toBe('crimson');
@@ -84,7 +84,7 @@ describe('SettingsPage & AppErrorBoundary', () => {
     );
 
     const alert = screen.getByRole('alert');
-    expect(alert.textContent).toContain('SIGNAL INTERRUPTED');
+    expect(alert.textContent).toContain('Error Aplikasi');
     expect(alert.textContent).toContain('Simulated render crash');
 
     rerender(

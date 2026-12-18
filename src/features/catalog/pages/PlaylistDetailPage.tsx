@@ -4,6 +4,7 @@ import {
   ArrowUp,
   GripVertical,
   Pencil,
+  Play,
   Trash2,
 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
@@ -16,11 +17,13 @@ import {
   assertValidPlaylistTitle,
 } from '../../../core/domain/validators';
 import {
-  DiagonalCard,
+  ArtworkFrame,
   formatDurationMs,
-  SkewBadge,
+  SectionHeader,
   StatusBanner,
-} from '../../../core/theme/personaPrimitives';
+  StatusPill,
+  SurfaceCard,
+} from '../../../core/theme/uiPrimitives';
 import { LikeButton } from '../../library/components/LikeButton';
 import {
   useDeletePlaylist,
@@ -82,15 +85,15 @@ export function PlaylistDetailPage({
     return (
       <div className="space-y-4">
         <StatusBanner
-          title="PLAYLIST TIDAK DITEMUKAN"
+          title="Playlist Tidak Ditemukan"
           message={error?.message ?? 'Data playlist tidak tersedia.'}
           tone="error"
-          actionLabel="COBA LAGI"
+          actionLabel="Coba Lagi"
           onAction={() => void refetch()}
         />
         <Link
           to="/"
-          className="inline-block border-2 border-white bg-[#0A0B0F] text-white px-4 py-2 text-xs font-black uppercase tracking-wider hover:bg-white hover:text-[#0A0B0F]"
+          className="inline-block rounded-full border border-white/[0.1] bg-[#18181D] text-[#F4F4F5] px-4 py-2 text-xs font-medium hover:bg-white/[0.08]"
         >
           Kembali ke Home
         </Link>
@@ -155,13 +158,26 @@ export function PlaylistDetailPage({
 
   return (
     <div className="space-y-6">
-      <DiagonalCard className="p-6 md:p-8 flex flex-wrap items-center justify-between gap-6">
-        <div className="space-y-2 max-w-2xl">
-          <SkewBadge variant="yellow">PLAYLIST ({data.tracks.length} TREK)</SkewBadge>
-          <h1 className="text-3xl font-black italic uppercase">{data.title}</h1>
-          {data.description ? (
-            <p className="text-sm text-[#94A3B8]">{data.description}</p>
-          ) : null}
+      <SurfaceCard className="p-6 md:p-8 flex flex-wrap items-center justify-between gap-6 rounded-[16px]">
+        <div className="flex flex-wrap items-center gap-6 max-w-2xl">
+          <ArtworkFrame
+            src={data.coverUrl}
+            alt={data.title}
+            sizeClass="w-28 h-28 md:w-36 md:h-36"
+            roundedClass="rounded-[12px]"
+            className="shadow-xl"
+          />
+          <div className="space-y-2">
+            <StatusPill variant="amber">
+              Playlist · {data.tracks.length} Trek
+            </StatusPill>
+            <h1 className="text-2xl md:text-4xl font-semibold tracking-[-0.025em] text-[#F4F4F5]">
+              {data.title}
+            </h1>
+            {data.description ? (
+              <p className="text-sm text-[#A1A1AA]">{data.description}</p>
+            ) : null}
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -172,13 +188,14 @@ export function PlaylistDetailPage({
                 selectTrack(firstTrack);
                 void playTrack(firstTrack, data.tracks);
               }}
-              className="border-2 border-white px-5 py-3 text-xs font-black uppercase tracking-wider cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold cursor-pointer transition-transform hover:scale-[1.02] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
               style={{
                 backgroundColor: 'var(--voktra-accent)',
                 color: 'var(--voktra-on-accent)',
               }}
             >
-              PILIH TREK PERTAMA
+              <Play className="w-4 h-4 fill-current" aria-hidden="true" />
+              <span>Putar Playlist</span>
             </button>
           ) : null}
 
@@ -191,7 +208,7 @@ export function PlaylistDetailPage({
               setIsEditing((prev) => !prev);
             }}
             aria-label="Edit playlist"
-            className="border-2 border-white bg-[#0A0B0F] text-white p-3 cursor-pointer hover:bg-white hover:text-[#0A0B0F]"
+            className="rounded-full border border-white/[0.1] bg-[#18181D] text-[#A1A1AA] p-2.5 cursor-pointer transition-colors hover:text-[#F4F4F5] hover:border-white/[0.2]"
           >
             <Pencil className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -202,14 +219,14 @@ export function PlaylistDetailPage({
                 type="button"
                 disabled={deletePlaylist.isPending}
                 onClick={() => void handleDeletePlaylist()}
-                className="border-2 border-white bg-[#FF1E38] text-[#0A0B0F] px-3 py-2 text-xs font-black uppercase cursor-pointer disabled:cursor-not-allowed"
+                className="rounded-full bg-[#FB7185] text-[#09090B] px-3.5 py-2 text-xs font-semibold cursor-pointer disabled:cursor-not-allowed"
               >
-                {deletePlaylist.isPending ? 'MENGHAPUS...' : 'Konfirmasi Hapus'}
+                {deletePlaylist.isPending ? 'Menghapus...' : 'Konfirmasi Hapus'}
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmDelete(false)}
-                className="border-2 border-white bg-[#0A0B0F] text-white px-3 py-2 text-xs font-bold uppercase cursor-pointer"
+                className="rounded-full border border-white/[0.1] bg-[#18181D] text-[#F4F4F5] px-3.5 py-2 text-xs font-medium cursor-pointer"
               >
                 Batal
               </button>
@@ -222,30 +239,30 @@ export function PlaylistDetailPage({
                 setConfirmDelete(true);
               }}
               aria-label="Hapus playlist"
-              className="border-2 border-white bg-[#0A0B0F] text-white p-3 cursor-pointer hover:bg-[#FF1E38] hover:text-[#0A0B0F]"
+              className="rounded-full border border-white/[0.1] bg-[#18181D] text-[#A1A1AA] p-2.5 cursor-pointer transition-colors hover:text-[#FB7185] hover:border-[#FB7185]/30"
             >
               <Trash2 className="w-4 h-4" aria-hidden="true" />
             </button>
           )}
         </div>
-      </DiagonalCard>
+      </SurfaceCard>
 
       {deleteError ? (
         <StatusBanner
-          title="GAGAL MENGHAPUS PLAYLIST"
+          title="Gagal Menghapus Playlist"
           message={deleteError}
           tone="error"
         />
       ) : null}
 
       {isEditing ? (
-        <DiagonalCard className="p-6">
+        <SurfaceCard className="p-6">
           <form onSubmit={(e) => void handleSaveEdit(e)} noValidate className="space-y-3">
-            <h2 className="text-sm font-black uppercase">Edit Detail Playlist</h2>
+            <h2 className="text-sm font-semibold text-[#F4F4F5]">Edit Detail Playlist</h2>
             {editError ? (
               <div
                 role="alert"
-                className="border-2 border-white bg-[#FF1E38] text-[#0A0B0F] px-3 py-2 text-xs font-bold"
+                className="rounded-[8px] border border-[#FB7185]/40 bg-[#FB7185]/15 text-[#F4F4F5] px-3.5 py-2 text-xs font-medium"
               >
                 {editError}
               </div>
@@ -255,19 +272,19 @@ export function PlaylistDetailPage({
               aria-label="Judul playlist"
               value={editTitle}
               onChange={(e) => setEditTitle(e.target.value)}
-              className="w-full border-2 border-white bg-[#0A0B0F] text-white px-3 py-2 text-sm"
+              className="w-full rounded-[8px] border border-white/[0.1] bg-[#18181D] text-[#F4F4F5] px-3.5 py-2 text-sm focus:border-white/[0.25] focus:outline-none"
             />
             <input
               type="text"
               aria-label="Deskripsi playlist"
               value={editDesc}
               onChange={(e) => setEditDesc(e.target.value)}
-              className="w-full border-2 border-white bg-[#0A0B0F] text-white px-3 py-2 text-sm"
+              className="w-full rounded-[8px] border border-white/[0.1] bg-[#18181D] text-[#F4F4F5] px-3.5 py-2 text-sm focus:border-white/[0.25] focus:outline-none"
             />
             <div className="flex gap-2">
               <button
                 type="submit"
-                className="border-2 border-white px-4 py-2 text-xs font-black uppercase cursor-pointer"
+                className="rounded-full px-4 py-2 text-xs font-semibold cursor-pointer"
                 style={{
                   backgroundColor: 'var(--voktra-accent)',
                   color: 'var(--voktra-on-accent)',
@@ -278,29 +295,27 @@ export function PlaylistDetailPage({
               <button
                 type="button"
                 onClick={() => setIsEditing(false)}
-                className="border-2 border-white bg-[#0A0B0F] text-white px-4 py-2 text-xs font-bold uppercase cursor-pointer"
+                className="rounded-full border border-white/[0.1] bg-[#18181D] text-[#F4F4F5] px-4 py-2 text-xs font-medium cursor-pointer"
               >
                 Batal
               </button>
             </div>
           </form>
-        </DiagonalCard>
+        </SurfaceCard>
       ) : null}
 
       <section aria-label="Daftar lagu playlist" className="space-y-3">
-        <div className="flex items-center justify-between border-b-2 border-white pb-2">
-          <h2 className="text-lg font-black uppercase tracking-wider">Tracks</h2>
-          <span className="text-xs font-bold text-[#94A3B8]">
-            Seret atau gunakan tombol panah untuk ubah urutan
-          </span>
-        </div>
+        <SectionHeader
+          title="Tracks"
+          subtitle="Seret atau gunakan tombol panah untuk ubah urutan"
+        />
 
         {data.tracks.length === 0 ? (
-          <DiagonalCard className="p-6">
-            <p className="text-sm text-[#94A3B8]">Playlist ini belum memiliki trek.</p>
-          </DiagonalCard>
+          <SurfaceCard className="p-6">
+            <p className="text-sm text-[#A1A1AA]">Playlist ini belum memiliki trek.</p>
+          </SurfaceCard>
         ) : (
-          <ul className="space-y-2" aria-label="Urutan trek playlist">
+          <ul className="space-y-1" aria-label="Urutan trek playlist">
             {data.tracks.map((track, index) => {
               const isSelected = (currentTrack?.id ?? selectedTrack?.id) === track.id;
               const isDropTarget = dropTargetIndex === index;
@@ -326,19 +341,28 @@ export function PlaylistDetailPage({
                     setDragIndex(null);
                     setDropTargetIndex(null);
                   }}
-                  className="border-2 px-3 py-2.5 flex items-center justify-between gap-3"
-                  style={{
-                    borderColor: isDropTarget ? '#00E5FF' : '#FFFFFF',
-                    backgroundColor: isSelected ? 'var(--voktra-accent)' : '#161922',
-                    color: isSelected ? 'var(--voktra-on-accent)' : '#FFFFFF',
-                  }}
+                  className={`rounded-[8px] border px-3 py-2.5 flex items-center justify-between gap-3 transition-colors ${
+                    isSelected
+                      ? 'border-white/[0.16] bg-white/[0.08]'
+                      : 'border-transparent hover:bg-white/[0.04]'
+                  }`}
+                  style={
+                    isDropTarget
+                      ? { borderColor: 'var(--voktra-accent)' }
+                      : undefined
+                  }
                 >
                   <div className="flex items-center gap-3 min-w-0 flex-1">
                     <GripVertical
-                      className="w-4 h-4 shrink-0 cursor-grab"
+                      className="w-4 h-4 shrink-0 cursor-grab text-[#A1A1AA]"
                       aria-hidden="true"
                     />
-                    <span className="text-xs font-black w-6 shrink-0">
+                    <span
+                      className="text-xs font-medium tabular-nums w-5 shrink-0 text-right"
+                      style={{
+                        color: isSelected ? 'var(--voktra-accent)' : '#A1A1AA',
+                      }}
+                    >
                       {String(index + 1).padStart(2, '0')}
                     </span>
                     <button
@@ -349,16 +373,11 @@ export function PlaylistDetailPage({
                       }}
                       className="flex-1 min-w-0 text-left cursor-pointer"
                     >
-                      <p className="text-sm font-black uppercase truncate">
+                      <p className="text-sm font-medium text-[#F4F4F5] truncate">
                         {track.title}
                       </p>
-                      <p
-                        className="text-xs truncate"
-                        style={{
-                          color: isSelected ? 'var(--voktra-on-accent)' : '#94A3B8',
-                        }}
-                      >
-                        {track.artist.name} ({formatDurationMs(track.durationMs)})
+                      <p className="text-xs text-[#A1A1AA] truncate tabular-nums">
+                        {track.artist.name} · {formatDurationMs(track.durationMs)}
                       </p>
                     </button>
                   </div>
@@ -369,7 +388,7 @@ export function PlaylistDetailPage({
                       disabled={index === 0}
                       onClick={() => moveTrackOrder(index, index - 1)}
                       aria-label={`Pindah ${track.title} ke atas`}
-                      className="border-2 border-white bg-[#0A0B0F] text-white p-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="rounded-md border border-white/[0.08] bg-[#18181D] text-[#A1A1AA] p-1.5 cursor-pointer hover:text-[#F4F4F5] disabled:opacity-35 disabled:cursor-not-allowed"
                     >
                       <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
@@ -378,7 +397,7 @@ export function PlaylistDetailPage({
                       disabled={index === data.tracks.length - 1}
                       onClick={() => moveTrackOrder(index, index + 1)}
                       aria-label={`Pindah ${track.title} ke bawah`}
-                      className="border-2 border-white bg-[#0A0B0F] text-white p-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="rounded-md border border-white/[0.08] bg-[#18181D] text-[#A1A1AA] p-1.5 cursor-pointer hover:text-[#F4F4F5] disabled:opacity-35 disabled:cursor-not-allowed"
                     >
                       <ArrowDown className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
@@ -389,7 +408,7 @@ export function PlaylistDetailPage({
                         removeTrack.mutate({ playlistId: data.id, trackId: track.id })
                       }
                       aria-label={`Hapus ${track.title} dari playlist`}
-                      className="border-2 border-white bg-[#0A0B0F] text-white p-1.5 cursor-pointer hover:bg-[#FF1E38] hover:text-[#0A0B0F]"
+                      className="rounded-md border border-white/[0.08] bg-[#18181D] text-[#A1A1AA] p-1.5 cursor-pointer transition-colors hover:text-[#FB7185] hover:border-[#FB7185]/30"
                     >
                       <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>

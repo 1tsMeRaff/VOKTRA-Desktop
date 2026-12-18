@@ -35,15 +35,29 @@ export function contrastRatio(foregroundHex: string, backgroundHex: string): num
 
 export class ElectricCyanTheme implements IAccentThemeStrategy {
   readonly key: AccentThemeKey = 'cyan';
-  readonly displayName = 'Electric Cyan';
+  readonly displayName = 'Glacier Cyan';
   readonly accentHex = VOKTRA_COLORS.electricCyan;
   readonly onAccentHex = VOKTRA_COLORS.onAccent;
 }
 
 export class RebelCrimsonTheme implements IAccentThemeStrategy {
   readonly key: AccentThemeKey = 'crimson';
-  readonly displayName = 'Rebel Crimson';
+  readonly displayName = 'Rose Crimson';
   readonly accentHex = VOKTRA_COLORS.rebelCrimson;
+  readonly onAccentHex = VOKTRA_COLORS.onAccent;
+}
+
+export class StudioAmberTheme implements IAccentThemeStrategy {
+  readonly key: AccentThemeKey = 'amber';
+  readonly displayName = 'Studio Amber';
+  readonly accentHex = VOKTRA_COLORS.signalYellow;
+  readonly onAccentHex = VOKTRA_COLORS.onAccent;
+}
+
+export class MonochromeSilverTheme implements IAccentThemeStrategy {
+  readonly key: AccentThemeKey = 'silver';
+  readonly displayName = 'Monochrome Silver';
+  readonly accentHex = VOKTRA_COLORS.monochromeSilver;
   readonly onAccentHex = VOKTRA_COLORS.onAccent;
 }
 

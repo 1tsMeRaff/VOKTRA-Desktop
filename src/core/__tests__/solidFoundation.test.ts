@@ -86,10 +86,11 @@ describe('OCP & LSP — RepeatStrategyRegistry (FR-07)', () => {
 });
 
 describe('OCP, LSP & WCAG 2.1 AA — ThemeRegistry (FR-14, NFR-03)', () => {
-  it('enforces >= 4.5:1 contrast across all Persona color pairs', () => {
+  it('enforces >= 4.5:1 contrast across all Modern Minimalist Dark color pairs', () => {
     expect(contrastRatio(VOKTRA_COLORS.onAccent, VOKTRA_COLORS.electricCyan)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(VOKTRA_COLORS.onAccent, VOKTRA_COLORS.rebelCrimson)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(VOKTRA_COLORS.onAccent, VOKTRA_COLORS.signalYellow)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(VOKTRA_COLORS.onAccent, VOKTRA_COLORS.monochromeSilver)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(VOKTRA_COLORS.pureWhite, VOKTRA_COLORS.obsidianBlack)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(VOKTRA_COLORS.pureWhite, VOKTRA_COLORS.darkSurface)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(VOKTRA_COLORS.mutedSlate, VOKTRA_COLORS.obsidianBlack)).toBeGreaterThanOrEqual(4.5);

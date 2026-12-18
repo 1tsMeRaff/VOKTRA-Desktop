@@ -3,10 +3,12 @@ import type { StoreApi, UseBoundStore } from 'zustand';
 import type { ICatalogDetailRepository } from '../../../core/contracts/catalog.contracts';
 import type { ILikedTracksRepository } from '../../../core/contracts/library.contracts';
 import {
-  DiagonalCard,
-  SkewBadge,
+  ArtworkFrame,
+  SectionHeader,
   StatusBanner,
-} from '../../../core/theme/personaPrimitives';
+  StatusPill,
+  SurfaceCard,
+} from '../../../core/theme/uiPrimitives';
 import {
   usePlayerStore,
   type PlayerState,
@@ -47,15 +49,15 @@ export function ArtistDetailPage({
     return (
       <div className="space-y-4">
         <StatusBanner
-          title="ARTIS TIDAK DITEMUKAN"
+          title="Artis Tidak Ditemukan"
           message={error?.message ?? 'Data artis tidak tersedia.'}
           tone="error"
-          actionLabel="COBA LAGI"
+          actionLabel="Coba Lagi"
           onAction={() => void refetch()}
         />
         <Link
           to="/"
-          className="inline-block border-2 border-white bg-[#0A0B0F] text-white px-4 py-2 text-xs font-black uppercase tracking-wider hover:bg-white hover:text-[#0A0B0F]"
+          className="inline-block rounded-full border border-white/[0.1] bg-[#18181D] text-[#F4F4F5] px-4 py-2 text-xs font-medium hover:bg-white/[0.08]"
         >
           Kembali ke Home
         </Link>
@@ -64,17 +66,26 @@ export function ArtistDetailPage({
   }
 
   return (
-    <div className="space-y-6">
-      <DiagonalCard className="p-6 md:p-8 space-y-3">
-        <SkewBadge variant="accent">ARTIST PROFILE</SkewBadge>
-        <h1 className="text-3xl font-black italic uppercase">{data.name}</h1>
-        {data.bio ? <p className="text-sm text-[#94A3B8] max-w-2xl">{data.bio}</p> : null}
-      </DiagonalCard>
+    <div className="space-y-7">
+      <SurfaceCard className="p-6 md:p-8 flex flex-wrap items-center gap-6 rounded-[16px]">
+        <ArtworkFrame
+          src={data.imageUrl}
+          alt={data.name}
+          sizeClass="w-24 h-24 md:w-32 md:h-32"
+          roundedClass="rounded-full"
+          className="shadow-xl"
+        />
+        <div className="space-y-2 max-w-2xl">
+          <StatusPill variant="accent">Artist</StatusPill>
+          <h1 className="text-2xl md:text-4xl font-semibold tracking-[-0.025em] text-[#F4F4F5]">
+            {data.name}
+          </h1>
+          {data.bio ? <p className="text-sm text-[#A1A1AA]">{data.bio}</p> : null}
+        </div>
+      </SurfaceCard>
 
       <section aria-label="Lagu populer artis" className="space-y-3">
-        <h2 className="text-lg font-black uppercase tracking-wider border-b-2 border-white pb-2">
-          Top Tracks
-        </h2>
+        <SectionHeader title="Top Tracks" />
         <DetailTrackList
           tracks={data.topTracks}
           selectedTrackId={currentTrack?.id ?? selectedTrack?.id}
@@ -87,19 +98,31 @@ export function ArtistDetailPage({
       </section>
 
       <section aria-label="Diskografi album" className="space-y-3">
-        <h2 className="text-lg font-black uppercase tracking-wider border-b-2 border-white pb-2">
-          Discography ({data.albums.length})
-        </h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <SectionHeader title={`Discography (${data.albums.length})`} />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {data.albums.map((album) => (
             <Link
               key={album.id}
               to="/albums/$albumId"
               params={{ albumId: album.id }}
-              className="border-2 border-white bg-[#161922] p-4 block hover:bg-white hover:text-[#0A0B0F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              className="block rounded-[10px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
             >
-              <SkewBadge variant="neutral">{album.releaseYear ?? '-'}</SkewBadge>
-              <p className="mt-2 text-base font-black uppercase">{album.title}</p>
+              <SurfaceCard interactive className="p-4 flex items-center gap-3.5">
+                <ArtworkFrame
+                  src={album.coverUrl}
+                  alt={album.title}
+                  sizeClass="w-12 h-12"
+                  roundedClass="rounded-[8px]"
+                />
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-[#F4F4F5] truncate">
+                    {album.title}
+                  </p>
+                  <p className="text-xs text-[#A1A1AA] tabular-nums mt-0.5">
+                    {album.releaseYear ?? '-'}
+                  </p>
+                </div>
+              </SurfaceCard>
             </Link>
           ))}
         </div>

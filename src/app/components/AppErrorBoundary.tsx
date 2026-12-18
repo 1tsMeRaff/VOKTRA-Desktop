@@ -56,34 +56,34 @@ export class AppErrorBoundary extends Component<
     }
 
     return (
-      <main className="min-h-screen bg-[#0A0B0F] text-white flex items-center justify-center p-6">
+      <main className="min-h-screen bg-[#09090B] text-[#F4F4F5] flex items-center justify-center p-6">
         <section
           role="alert"
-          className="w-full max-w-xl border-2 border-white bg-[#161922] voktra-diagonal-cut p-8 space-y-5"
+          className="w-full max-w-xl rounded-[16px] border border-white/[0.1] bg-[#121216] p-8 space-y-5 shadow-2xl"
         >
-          <div className="border-2 border-white bg-[#FF1E38] text-[#0A0B0F] px-4 py-2 inline-block font-black uppercase tracking-widest text-xs">
-            SIGNAL INTERRUPTED
+          <div className="inline-flex items-center rounded-full border border-[#FB7185]/30 bg-[#FB7185]/15 text-[#FB7185] px-3 py-1 text-xs font-medium">
+            Error Aplikasi
           </div>
 
-          <h1 className="text-2xl font-black uppercase tracking-wide">
+          <h1 className="text-2xl font-semibold tracking-[-0.025em] text-[#F4F4F5]">
             Terjadi Kesalahan Aplikasi
           </h1>
 
-          <p className="text-sm text-[#94A3B8]">{this.state.errorMessage}</p>
+          <p className="text-sm text-[#A1A1AA]">{this.state.errorMessage}</p>
 
           <div className="flex flex-wrap gap-3 pt-2">
             <button
               type="button"
               onClick={this.handleReset}
-              className="border-2 border-white bg-[#00E5FF] text-[#0A0B0F] px-5 py-2.5 text-xs font-black uppercase tracking-wider cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              className="rounded-full bg-[#22D3EE] text-[#09090B] px-5 py-2.5 text-xs font-semibold cursor-pointer transition-transform hover:scale-[1.02] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
             >
-              MUAT ULANG
+              Muat Ulang
             </button>
             <a
               href="/"
-              className="border-2 border-white bg-[#0A0B0F] text-white px-5 py-2.5 text-xs font-bold uppercase tracking-wider hover:bg-white hover:text-[#0A0B0F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              className="rounded-full border border-white/[0.1] bg-[#18181D] text-[#F4F4F5] px-5 py-2.5 text-xs font-medium hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
             >
-              KEMBALI KE HOME
+              Kembali ke Home
             </a>
           </div>
         </section>

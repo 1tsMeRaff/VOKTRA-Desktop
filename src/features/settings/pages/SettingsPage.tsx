@@ -2,11 +2,8 @@ import { useNavigate } from '@tanstack/react-router';
 import { LogOut, ShieldCheck } from 'lucide-react';
 import type { StoreApi, UseBoundStore } from 'zustand';
 import { appContainer } from '../../../core/di/container';
-import {
-  DiagonalCard,
-  SkewBadge,
-} from '../../../core/theme/personaPrimitives';
 import { contrastRatio } from '../../../core/theme/themeStrategies';
+import { StatusPill, SurfaceCard } from '../../../core/theme/uiPrimitives';
 import { useAuthStore, type AuthState } from '../../auth/store/useAuthStore';
 import { useShellStore, type ShellState } from '../../shell/store/useShellStore';
 
@@ -43,27 +40,33 @@ export function SettingsPage({
 
   return (
     <div className="max-w-4xl space-y-6">
-      <DiagonalCard className="p-6 flex flex-wrap items-center justify-between gap-4">
+      <SurfaceCard className="p-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <SkewBadge variant="accent">SYSTEM & PREFERENCES</SkewBadge>
-          <h1 className="mt-2 text-2xl md:text-3xl font-black italic uppercase">
+          <StatusPill variant="accent">System &amp; Preferences</StatusPill>
+          <h1 className="mt-2 text-2xl md:text-3xl font-semibold tracking-[-0.025em] text-[#F4F4F5]">
             Desktop Settings
           </h1>
         </div>
-        <SkewBadge variant="yellow">
-          {appContainer.env.useMockApi ? 'MOCK MODE' : 'CONNECTED API'}
-        </SkewBadge>
-      </DiagonalCard>
+        <StatusPill variant={appContainer.env.useMockApi ? 'amber' : 'accent'}>
+          {appContainer.env.useMockApi ? 'Mock Mode' : 'Connected API'}
+        </StatusPill>
+      </SurfaceCard>
 
-      <DiagonalCard className="p-6 space-y-4">
-        <div className="border-b-2 border-white pb-3">
-          <h2 className="text-lg font-black uppercase">Tema Aksen Persona (WCAG 2.1 AA)</h2>
-          <p className="text-xs text-[#94A3B8] mt-1">
+      <SurfaceCard className="p-6 space-y-4">
+        <div className="border-b border-white/[0.08] pb-3">
+          <h2 className="text-base font-semibold text-[#F4F4F5]">
+            Tema Aksen (WCAG 2.1 AA)
+          </h2>
+          <p className="text-xs text-[#A1A1AA] mt-1">
             Seluruh tema terverifikasi memiliki rasio kontras teks minimal 4.5:1.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4" role="group" aria-label="Pilih tema aksen desktop">
+        <div
+          className="grid grid-cols-1 md:grid-cols-2 gap-3.5"
+          role="group"
+          aria-label="Pilih tema aksen desktop"
+        >
           {themes.map((option) => {
             const isSelected = option.key === activeThemeId;
             const ratio = contrastRatio(option.onAccentHex, option.accentHex);
@@ -73,65 +76,79 @@ export function SettingsPage({
                 type="button"
                 aria-pressed={isSelected}
                 onClick={() => setActiveThemeId(option.key)}
-                className="border-2 border-white p-4 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                style={{
-                  backgroundColor: isSelected ? option.accentHex : '#0A0B0F',
-                  color: isSelected ? option.onAccentHex : '#FFFFFF',
-                }}
+                className={`rounded-[10px] border p-4 text-left cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5] ${
+                  isSelected
+                    ? 'border-white/[0.28] bg-white/[0.08]'
+                    : 'border-white/[0.08] bg-[#18181D] hover:border-white/[0.16]'
+                }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-black uppercase">{option.displayName}</span>
-                  <span className="text-xs font-bold">{ratio.toFixed(2)}:1 AA</span>
+                  <span className="flex items-center gap-2.5 text-sm font-semibold text-[#F4F4F5]">
+                    <span
+                      className="w-3.5 h-3.5 rounded-full shrink-0"
+                      style={{ backgroundColor: option.accentHex }}
+                      aria-hidden="true"
+                    />
+                    {option.displayName}
+                  </span>
+                  <span className="rounded-full bg-white/[0.08] px-2 py-0.5 text-[11px] font-medium tabular-nums text-[#F4F4F5]">
+                    {ratio.toFixed(2)}:1 AA
+                  </span>
                 </div>
-                <p
-                  className="mt-1 text-xs"
-                  style={{ color: isSelected ? option.onAccentHex : '#94A3B8' }}
-                >
-                  Aksen {option.accentHex} / Teks {option.onAccentHex}
+                <p className="mt-1.5 text-xs text-[#A1A1AA] tabular-nums">
+                  Aksen {option.accentHex} · Teks {option.onAccentHex}
                 </p>
               </button>
             );
           })}
         </div>
-      </DiagonalCard>
+      </SurfaceCard>
 
-      <DiagonalCard className="p-6 space-y-4">
-        <div className="border-b-2 border-white pb-3">
-          <h2 className="text-lg font-black uppercase">Pintasan Keyboard Desktop</h2>
+      <SurfaceCard className="p-6 space-y-4">
+        <div className="border-b border-white/[0.08] pb-3">
+          <h2 className="text-base font-semibold text-[#F4F4F5]">
+            Pintasan Keyboard Desktop
+          </h2>
         </div>
         <dl className="space-y-2 text-sm">
           {KEYBOARD_SHORTCUTS.map((item) => (
             <div
               key={item.keyCombo}
-              className="border-2 border-white bg-[#0A0B0F] px-3 py-2 flex flex-wrap items-center justify-between gap-2"
+              className="rounded-[8px] border border-white/[0.06] bg-[#18181D] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2"
             >
-              <dt className="font-black text-[#FFE600]">{item.keyCombo}</dt>
-              <dd className="text-xs text-[#94A3B8]">{item.action}</dd>
+              <dt>
+                <kbd className="rounded border border-white/[0.12] bg-[#121216] px-2 py-0.5 text-xs font-medium text-[#F4F4F5]">
+                  {item.keyCombo}
+                </kbd>
+              </dt>
+              <dd className="text-xs text-[#A1A1AA]">{item.action}</dd>
             </div>
           ))}
         </dl>
-      </DiagonalCard>
+      </SurfaceCard>
 
-      <DiagonalCard className="p-6 flex flex-wrap items-center justify-between gap-4">
+      <SurfaceCard className="p-6 flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase text-[#94A3B8]">
-            <ShieldCheck className="w-4 h-4 text-[#00E5FF]" aria-hidden="true" />
-            <span>Sesi & Keamanan Token (RAM-Only)</span>
+          <div className="flex items-center gap-2 text-xs font-medium text-[#A1A1AA]">
+            <ShieldCheck className="w-4 h-4 text-[#22D3EE]" aria-hidden="true" />
+            <span>Sesi &amp; Keamanan Token (RAM-Only)</span>
           </div>
-          <p className="text-sm font-black uppercase">{user?.username ?? 'Tamu'}</p>
-          <p className="text-xs text-[#94A3B8]">{user?.email ?? '-'}</p>
+          <p className="text-sm font-semibold text-[#F4F4F5]">
+            {user?.username ?? 'Tamu'}
+          </p>
+          <p className="text-xs text-[#A1A1AA]">{user?.email ?? '-'}</p>
         </div>
 
         <button
           type="button"
           disabled={isLoading}
           onClick={() => void handleLogout()}
-          className="flex items-center gap-2 border-2 border-white bg-[#FF1E38] text-[#0A0B0F] px-4 py-2.5 text-xs font-black uppercase tracking-wider cursor-pointer disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          className="inline-flex items-center gap-2 rounded-full border border-[#FB7185]/30 bg-[#FB7185]/15 text-[#FB7185] px-4 py-2 text-xs font-semibold cursor-pointer transition-colors hover:bg-[#FB7185]/25 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
         >
           <LogOut className="w-4 h-4" aria-hidden="true" />
-          <span>LOGOUT</span>
+          <span>Logout</span>
         </button>
-      </DiagonalCard>
+      </SurfaceCard>
     </div>
   );
 }

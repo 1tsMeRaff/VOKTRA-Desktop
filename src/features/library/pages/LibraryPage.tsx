@@ -11,11 +11,12 @@ import {
   assertValidPlaylistTitle,
 } from '../../../core/domain/validators';
 import {
-  DiagonalCard,
+  ArtworkFrame,
   formatDurationMs,
-  SkewBadge,
   StatusBanner,
-} from '../../../core/theme/personaPrimitives';
+  StatusPill,
+  SurfaceCard,
+} from '../../../core/theme/uiPrimitives';
 import {
   usePlayerStore,
   type PlayerState,
@@ -107,11 +108,11 @@ export function LibraryPage({
 
   return (
     <div className="space-y-6">
-      <DiagonalCard className="p-6 flex flex-wrap items-center justify-between gap-4">
+      <SurfaceCard className="p-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <SkewBadge variant="accent">PERSONAL VAULT</SkewBadge>
-          <h1 className="mt-2 text-2xl md:text-3xl font-black italic uppercase">
-            Library & Playlists
+          <StatusPill variant="accent">Personal Vault</StatusPill>
+          <h1 className="mt-2 text-2xl md:text-3xl font-semibold tracking-[-0.025em] text-[#F4F4F5]">
+            Library &amp; Playlists
           </h1>
         </div>
 
@@ -121,7 +122,7 @@ export function LibraryPage({
             setShowCreateForm((prev) => !prev);
             setFormError(null);
           }}
-          className="flex items-center gap-2 border-2 border-white px-4 py-2.5 text-xs font-black uppercase tracking-wider cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          className="inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-semibold cursor-pointer transition-transform hover:scale-[1.02] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
           style={{
             backgroundColor: 'var(--voktra-accent)',
             color: 'var(--voktra-on-accent)',
@@ -130,17 +131,17 @@ export function LibraryPage({
           <Plus className="w-4 h-4" aria-hidden="true" />
           <span>Buat Playlist</span>
         </button>
-      </DiagonalCard>
+      </SurfaceCard>
 
       {showCreateForm ? (
-        <DiagonalCard className="p-6">
+        <SurfaceCard className="p-6">
           <form onSubmit={(e) => void handleCreateSubmit(e)} noValidate className="space-y-4">
-            <h2 className="text-lg font-black uppercase">Playlist Baru</h2>
+            <h2 className="text-base font-semibold text-[#F4F4F5]">Playlist Baru</h2>
 
             {formError ? (
               <div
                 role="alert"
-                className="border-2 border-white bg-[#FF1E38] text-[#0A0B0F] px-3 py-2 text-xs font-bold"
+                className="rounded-[8px] border border-[#FB7185]/40 bg-[#FB7185]/15 text-[#F4F4F5] px-3.5 py-2.5 text-xs font-medium"
               >
                 {formError}
               </div>
@@ -149,7 +150,7 @@ export function LibraryPage({
             <div>
               <label
                 htmlFor="new-playlist-title"
-                className="block text-xs font-bold uppercase tracking-wider mb-1.5"
+                className="block text-xs font-medium text-[#A1A1AA] mb-1.5"
               >
                 Judul Playlist
               </label>
@@ -159,14 +160,14 @@ export function LibraryPage({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Contoh: Midnight Synth Run"
-                className="w-full border-2 border-white bg-[#0A0B0F] text-white px-3 py-2 text-sm placeholder:text-[#94A3B8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="w-full rounded-[8px] border border-white/[0.1] bg-[#18181D] text-[#F4F4F5] px-3.5 py-2.5 text-sm placeholder:text-[#A1A1AA]/60 focus:border-white/[0.25] focus:outline-none"
               />
             </div>
 
             <div>
               <label
                 htmlFor="new-playlist-desc"
-                className="block text-xs font-bold uppercase tracking-wider mb-1.5"
+                className="block text-xs font-medium text-[#A1A1AA] mb-1.5"
               >
                 Deskripsi (Opsional)
               </label>
@@ -176,47 +177,55 @@ export function LibraryPage({
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Maksimal 500 karakter"
-                className="w-full border-2 border-white bg-[#0A0B0F] text-white px-3 py-2 text-sm placeholder:text-[#94A3B8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="w-full rounded-[8px] border border-white/[0.1] bg-[#18181D] text-[#F4F4F5] px-3.5 py-2.5 text-sm placeholder:text-[#A1A1AA]/60 focus:border-white/[0.25] focus:outline-none"
               />
             </div>
 
-            <div className="flex gap-3">
+            <div className="flex gap-2.5">
               <button
                 type="submit"
                 disabled={createPlaylist.isPending}
-                className="border-2 border-white px-4 py-2 text-xs font-black uppercase tracking-wider cursor-pointer disabled:cursor-not-allowed"
+                className="rounded-full px-4 py-2 text-xs font-semibold cursor-pointer disabled:cursor-not-allowed"
                 style={{
                   backgroundColor: 'var(--voktra-accent)',
                   color: 'var(--voktra-on-accent)',
                 }}
               >
-                {createPlaylist.isPending ? 'MENYIMPAN...' : 'SIMPAN PLAYLIST'}
+                {createPlaylist.isPending ? 'Menyimpan...' : 'Simpan Playlist'}
               </button>
               <button
                 type="button"
                 onClick={() => setShowCreateForm(false)}
-                className="border-2 border-white bg-[#0A0B0F] text-white px-4 py-2 text-xs font-bold uppercase tracking-wider cursor-pointer"
+                className="rounded-full border border-white/[0.1] bg-[#18181D] text-[#F4F4F5] px-4 py-2 text-xs font-medium cursor-pointer hover:bg-white/[0.08]"
               >
                 Batal
               </button>
             </div>
           </form>
-        </DiagonalCard>
+        </SurfaceCard>
       ) : null}
 
-      <div className="flex gap-2" role="tablist" aria-label="Kategori pustaka">
+      <div
+        className="inline-flex rounded-[10px] border border-white/[0.08] bg-[#121216] p-1 gap-1"
+        role="tablist"
+        aria-label="Kategori pustaka"
+      >
         <button
           type="button"
           role="tab"
           aria-selected={activeTab === 'likes'}
           onClick={() => setActiveTab('likes')}
-          className="border-2 border-white px-4 py-2 text-xs font-black uppercase tracking-wider cursor-pointer"
-          style={{
-            backgroundColor:
-              activeTab === 'likes' ? 'var(--voktra-accent)' : '#0A0B0F',
-            color:
-              activeTab === 'likes' ? 'var(--voktra-on-accent)' : '#FFFFFF',
-          }}
+          className={`rounded-[7px] px-4 py-1.5 text-xs font-semibold cursor-pointer transition-colors ${
+            activeTab === 'likes' ? '' : 'text-[#A1A1AA] hover:text-[#F4F4F5]'
+          }`}
+          style={
+            activeTab === 'likes'
+              ? {
+                  backgroundColor: 'var(--voktra-accent)',
+                  color: 'var(--voktra-on-accent)',
+                }
+              : undefined
+          }
         >
           Liked Tracks ({likedTracks.length})
         </button>
@@ -226,62 +235,71 @@ export function LibraryPage({
           role="tab"
           aria-selected={activeTab === 'playlists'}
           onClick={() => setActiveTab('playlists')}
-          className="border-2 border-white px-4 py-2 text-xs font-black uppercase tracking-wider cursor-pointer"
-          style={{
-            backgroundColor:
-              activeTab === 'playlists' ? 'var(--voktra-accent)' : '#0A0B0F',
-            color:
-              activeTab === 'playlists' ? 'var(--voktra-on-accent)' : '#FFFFFF',
-          }}
+          className={`rounded-[7px] px-4 py-1.5 text-xs font-semibold cursor-pointer transition-colors ${
+            activeTab === 'playlists' ? '' : 'text-[#A1A1AA] hover:text-[#F4F4F5]'
+          }`}
+          style={
+            activeTab === 'playlists'
+              ? {
+                  backgroundColor: 'var(--voktra-accent)',
+                  color: 'var(--voktra-on-accent)',
+                }
+              : undefined
+          }
         >
           My Playlists ({playlists.length})
         </button>
       </div>
 
       {activeTab === 'likes' ? (
-        <section aria-label="Daftar lagu favorit" className="space-y-2">
+        <section aria-label="Daftar lagu favorit" className="space-y-1.5">
           {likedQuery.isError ? (
             <StatusBanner
-              title="GAGAL MEMUAT FAVORIT"
+              title="Gagal Memuat Favorit"
               message={likedQuery.error.message}
               tone="error"
-              actionLabel="COBA LAGI"
+              actionLabel="Coba Lagi"
               onAction={() => void likedQuery.refetch()}
             />
           ) : null}
 
           {likedTracks.length === 0 && !likedQuery.isLoading ? (
-            <DiagonalCard className="p-6">
-              <p className="text-sm text-[#94A3B8]">
+            <SurfaceCard className="p-6">
+              <p className="text-sm text-[#A1A1AA]">
                 Belum ada lagu favorit. Ketuk ikon hati pada lagu untuk menyimpannya di sini.
               </p>
-            </DiagonalCard>
+            </SurfaceCard>
           ) : (
             likedTracks.map((track) => {
               const isSelected = (currentTrack?.id ?? selectedTrack?.id) === track.id;
               return (
                 <div
                   key={track.id}
-                  className="border-2 border-white px-4 py-3 flex items-center justify-between gap-4"
-                  style={{
-                    backgroundColor: isSelected ? 'var(--voktra-accent)' : '#161922',
-                    color: isSelected ? 'var(--voktra-on-accent)' : '#FFFFFF',
-                  }}
+                  className={`rounded-[8px] border px-3.5 py-2.5 flex items-center justify-between gap-4 transition-colors ${
+                    isSelected
+                      ? 'border-white/[0.16] bg-white/[0.08]'
+                      : 'border-transparent hover:bg-white/[0.04]'
+                  }`}
                 >
                   <button
                     type="button"
                     onClick={() => handlePlay(track, likedTracks)}
-                    className="flex-1 min-w-0 text-left cursor-pointer"
+                    className="flex-1 min-w-0 text-left flex items-center gap-3 cursor-pointer"
                   >
-                    <p className="text-sm font-black uppercase truncate">{track.title}</p>
-                    <p
-                      className="text-xs truncate"
-                      style={{
-                        color: isSelected ? 'var(--voktra-on-accent)' : '#94A3B8',
-                      }}
-                    >
-                      {track.artist.name} ({formatDurationMs(track.durationMs)})
-                    </p>
+                    <ArtworkFrame
+                      src={track.album.coverUrl}
+                      alt={track.album.title}
+                      sizeClass="w-10 h-10"
+                      roundedClass="rounded-[6px]"
+                    />
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-[#F4F4F5] truncate">
+                        {track.title}
+                      </p>
+                      <p className="text-xs text-[#A1A1AA] truncate tabular-nums">
+                        {track.artist.name} · {formatDurationMs(track.durationMs)}
+                      </p>
+                    </div>
                   </button>
                   <LikeButton track={track} likedRepository={libraryRepository} />
                 </div>
@@ -290,40 +308,52 @@ export function LibraryPage({
           )}
         </section>
       ) : (
-        <section aria-label="Daftar playlist saya" className="space-y-3">
+        <section aria-label="Daftar playlist saya" className="space-y-4">
           {playlistsQuery.isError ? (
             <StatusBanner
-              title="GAGAL MEMUAT PLAYLIST"
+              title="Gagal Memuat Playlist"
               message={playlistsQuery.error.message}
               tone="error"
-              actionLabel="COBA LAGI"
+              actionLabel="Coba Lagi"
               onAction={() => void playlistsQuery.refetch()}
             />
           ) : null}
 
           {deleteError ? (
             <StatusBanner
-              title="GAGAL MENGHAPUS PLAYLIST"
+              title="Gagal Menghapus Playlist"
               message={deleteError}
               tone="error"
             />
           ) : null}
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {playlists.map((playlist) => (
-              <DiagonalCard key={playlist.id} className="p-4 flex flex-col justify-between gap-4">
+              <SurfaceCard key={playlist.id} interactive className="p-4 flex flex-col justify-between gap-4">
                 <Link
                   to="/playlists/$playlistId"
                   params={{ playlistId: playlist.id }}
-                  className="block space-y-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                  className="block space-y-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5] rounded-[8px]"
                 >
-                  <SkewBadge variant="neutral">{playlist.trackCount} TREK</SkewBadge>
-                  <h2 className="text-base font-black uppercase pt-1">
-                    {playlist.title}
-                  </h2>
-                  {playlist.description ? (
-                    <p className="text-xs text-[#94A3B8]">{playlist.description}</p>
-                  ) : null}
+                  <ArtworkFrame
+                    src={playlist.coverUrl}
+                    alt={playlist.title}
+                    sizeClass="w-full aspect-video"
+                    roundedClass="rounded-[8px]"
+                  />
+                  <div>
+                    <h2 className="text-base font-semibold text-[#F4F4F5] truncate">
+                      {playlist.title}
+                    </h2>
+                    <p className="text-xs text-[#A1A1AA] tabular-nums mt-0.5">
+                      {playlist.trackCount} Trek
+                    </p>
+                    {playlist.description ? (
+                      <p className="text-xs text-[#A1A1AA] mt-1 line-clamp-2">
+                        {playlist.description}
+                      </p>
+                    ) : null}
+                  </div>
                 </Link>
 
                 {confirmDeleteId === playlist.id ? (
@@ -332,14 +362,14 @@ export function LibraryPage({
                       type="button"
                       disabled={deletePlaylist.isPending}
                       onClick={() => void handleConfirmDelete(playlist.id)}
-                      className="border-2 border-white bg-[#FF1E38] text-[#0A0B0F] px-2.5 py-1.5 text-xs font-black uppercase cursor-pointer disabled:cursor-not-allowed"
+                      className="rounded-md border border-[#FB7185]/40 bg-[#FB7185] text-[#09090B] px-3 py-1.5 text-xs font-semibold cursor-pointer disabled:cursor-not-allowed"
                     >
-                      {deletePlaylist.isPending ? 'MENGHAPUS...' : 'Konfirmasi Hapus'}
+                      {deletePlaylist.isPending ? 'Menghapus...' : 'Konfirmasi Hapus'}
                     </button>
                     <button
                       type="button"
                       onClick={() => setConfirmDeleteId(null)}
-                      className="border-2 border-white bg-[#0A0B0F] text-white px-2.5 py-1.5 text-xs font-bold uppercase cursor-pointer"
+                      className="rounded-md border border-white/[0.1] bg-[#18181D] text-[#F4F4F5] px-3 py-1.5 text-xs font-medium cursor-pointer hover:bg-white/[0.08]"
                     >
                       Batal
                     </button>
@@ -352,13 +382,13 @@ export function LibraryPage({
                       setConfirmDeleteId(playlist.id);
                     }}
                     aria-label={`Hapus playlist ${playlist.title}`}
-                    className="self-end border-2 border-white bg-[#0A0B0F] text-white px-2.5 py-1.5 text-xs font-bold uppercase flex items-center gap-1.5 cursor-pointer hover:bg-[#FF1E38] hover:text-[#0A0B0F]"
+                    className="self-end rounded-md border border-white/[0.08] bg-[#18181D] text-[#A1A1AA] px-3 py-1.5 text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors hover:text-[#FB7185] hover:border-[#FB7185]/30"
                   >
                     <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Hapus</span>
                   </button>
                 )}
-              </DiagonalCard>
+              </SurfaceCard>
             ))}
           </div>
         </section>

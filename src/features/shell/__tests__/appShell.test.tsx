@@ -63,7 +63,7 @@ describe('3-Pane Persistent App Shell (AppShellLayout)', () => {
     expect(shellStore.getState().isSidebarCollapsed).toBe(false);
 
     // Switch theme via ThemeRegistry
-    await user.click(screen.getByRole('button', { name: /rebel crimson/i }));
+    await user.click(screen.getByRole('button', { name: /rose crimson/i }));
     expect(shellStore.getState().activeThemeId).toBe('crimson');
 
     // Toggle right pane closed and reopened

@@ -67,7 +67,7 @@ describe('Catalog Detail Pages & Persistent Shell Navigation', () => {
     // Navigate to ArtistDetailPage via artist link
     await user.click(screen.getByRole('link', { name: 'Shibuya Pulse' }));
     await waitFor(() => {
-      expect(screen.getByText('ARTIST PROFILE')).toBeTruthy();
+      expect(screen.getByText('Artist')).toBeTruthy();
     });
     expect(screen.getByText('Discography (1)')).toBeTruthy();
 
@@ -82,14 +82,14 @@ describe('Catalog Detail Pages & Persistent Shell Navigation', () => {
     const user = userEvent.setup();
 
     expect(await screen.findByText('Midnight Metro Run')).toBeTruthy();
-    await user.click(screen.getByRole('button', { name: /pilih trek pertama/i }));
+    await user.click(screen.getByRole('button', { name: /putar playlist/i }));
     expect(shellStore.getState().selectedTrack?.id).toBe('trk-001');
 
     cleanup();
 
     await setupDetailApp('/albums/non-existent-id');
     const alert = await screen.findByRole('alert');
-    expect(alert.textContent).toContain('ALBUM TIDAK DITEMUKAN');
+    expect(alert.textContent).toContain('Album Tidak Ditemukan');
     expect(screen.getByRole('link', { name: /kembali ke home/i })).toBeTruthy();
   });
 });

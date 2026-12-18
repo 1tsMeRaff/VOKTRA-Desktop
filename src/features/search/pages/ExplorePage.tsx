@@ -5,11 +5,13 @@ import type { StoreApi, UseBoundStore } from 'zustand';
 import type { ISearchRepository } from '../../../core/contracts/catalog.contracts';
 import type { ILikedTracksRepository } from '../../../core/contracts/library.contracts';
 import {
-  DiagonalCard,
+  ArtworkFrame,
   formatDurationMs,
-  SkewBadge,
+  SectionHeader,
   StatusBanner,
-} from '../../../core/theme/personaPrimitives';
+  StatusPill,
+  SurfaceCard,
+} from '../../../core/theme/uiPrimitives';
 import { LikeButton } from '../../library/components/LikeButton';
 import {
   usePlayerStore,
@@ -86,18 +88,18 @@ export function ExplorePage({
 
   return (
     <div className="space-y-6">
-      <DiagonalCard className="p-6 space-y-4">
+      <SurfaceCard className="p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <SkewBadge variant="accent">CATALOG EXPLORER</SkewBadge>
-            <h1 className="mt-2 text-2xl md:text-3xl font-black italic uppercase">
-              Explore & Search
+            <StatusPill variant="accent">Catalog Explorer</StatusPill>
+            <h1 className="mt-2 text-2xl md:text-3xl font-semibold tracking-[-0.025em] text-[#F4F4F5]">
+              Explore &amp; Search
             </h1>
           </div>
         </div>
 
-        <div className="border-2 border-white bg-[#0A0B0F] px-3 py-2.5 flex items-center gap-3">
-          <Search className="w-4 h-4 text-[#94A3B8] shrink-0" aria-hidden="true" />
+        <div className="rounded-[10px] border border-white/[0.1] bg-[#18181D] px-3.5 py-2.5 flex items-center gap-3 focus-within:border-white/[0.24] transition-colors">
+          <Search className="w-4 h-4 text-[#A1A1AA] shrink-0" aria-hidden="true" />
           <label htmlFor="explore-search-input" className="sr-only">
             Cari di katalog VOKTRA
           </label>
@@ -107,7 +109,7 @@ export function ExplorePage({
             value={query}
             onChange={(e) => handleQueryChange(e.target.value)}
             placeholder="Cari lagu, artis, album, atau playlist (min 2 karakter)..."
-            className="w-full bg-transparent text-white text-sm font-semibold placeholder:text-[#94A3B8] focus:outline-none"
+            className="w-full bg-transparent text-[#F4F4F5] text-sm placeholder:text-[#A1A1AA] focus:outline-none"
           />
         </div>
 
@@ -120,114 +122,139 @@ export function ExplorePage({
                 type="button"
                 aria-pressed={isSelected}
                 onClick={() => setActiveFilter(tab.id)}
-                className="border-2 border-white px-3 py-1.5 text-xs font-black uppercase tracking-wider cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                style={{
-                  backgroundColor: isSelected ? 'var(--voktra-accent)' : '#0A0B0F',
-                  color: isSelected ? 'var(--voktra-on-accent)' : '#FFFFFF',
-                }}
+                className={`rounded-full border px-3.5 py-1.5 text-xs font-medium cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5] ${
+                  isSelected
+                    ? 'border-transparent'
+                    : 'border-white/[0.1] bg-[#18181D] text-[#A1A1AA] hover:text-[#F4F4F5] hover:border-white/[0.2]'
+                }`}
+                style={
+                  isSelected
+                    ? {
+                        backgroundColor: 'var(--voktra-accent)',
+                        color: 'var(--voktra-on-accent)',
+                      }
+                    : undefined
+                }
               >
                 {tab.label}
               </button>
             );
           })}
         </div>
-      </DiagonalCard>
+      </SurfaceCard>
 
       {query.trim().length < 2 ? (
-        <DiagonalCard className="p-6">
-          <p className="text-sm text-[#94A3B8]">
+        <SurfaceCard className="p-6">
+          <p className="text-sm text-[#A1A1AA]">
             Masukkan minimal 2 karakter untuk memulai pencarian katalog, atau tekan Ctrl+K kapan saja.
           </p>
-        </DiagonalCard>
+        </SurfaceCard>
       ) : null}
 
       {isFetching ? (
-        <div data-testid="explore-loading" className="space-y-3">
-          <div className="h-14 border-2 border-white bg-[#161922] animate-pulse" />
-          <div className="h-14 border-2 border-white bg-[#161922] animate-pulse" />
+        <div data-testid="explore-loading" className="space-y-2.5">
+          <div className="h-14 rounded-[8px] border border-white/[0.06] bg-[#121216] animate-pulse" />
+          <div className="h-14 rounded-[8px] border border-white/[0.06] bg-[#121216] animate-pulse" />
         </div>
       ) : null}
 
       {isError ? (
         <StatusBanner
-          title="SIGNAL LOST"
+          title="Koneksi Katalog Terputus"
           message={error?.message ?? 'Gagal melakukan pencarian katalog.'}
           tone="error"
-          actionLabel="COBA LAGI"
+          actionLabel="Coba Lagi"
           onAction={() => void refetch()}
         />
       ) : null}
 
       {!isFetching && !isError && debouncedQuery.length >= 2 && totalMatches === 0 ? (
-        <DiagonalCard className="p-6 text-center">
-          <p className="text-sm font-black uppercase">
+        <SurfaceCard className="p-8 text-center">
+          <p className="text-sm font-medium text-[#F4F4F5]">
             Tidak ditemukan hasil untuk &quot;{debouncedQuery}&quot;
           </p>
-        </DiagonalCard>
+        </SurfaceCard>
       ) : null}
 
       {showTracks && tracks.length > 0 ? (
-        <section aria-label="Hasil trek" className="space-y-2">
-          <h2 className="text-sm font-black uppercase tracking-wider border-b-2 border-white pb-1.5">
-            Tracks ({tracks.length})
-          </h2>
-          {tracks.map((track) => {
-            const isSelected = (currentTrack?.id ?? selectedTrack?.id) === track.id;
-            return (
-              <div
-                key={track.id}
-                className="border-2 border-white px-4 py-3 flex items-center justify-between gap-4"
-                style={{
-                  backgroundColor: isSelected ? 'var(--voktra-accent)' : '#161922',
-                  color: isSelected ? 'var(--voktra-on-accent)' : '#FFFFFF',
-                }}
-              >
-                <button
-                  type="button"
-                  aria-pressed={isSelected}
-                  onClick={() => {
-                    selectTrack(track);
-                    void playTrack(track, tracks);
-                  }}
-                  className="flex-1 min-w-0 text-left flex items-center justify-between gap-4 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        <section aria-label="Hasil trek" className="space-y-3">
+          <SectionHeader title={`Tracks (${tracks.length})`} />
+          <div className="space-y-1">
+            {tracks.map((track) => {
+              const isSelected = (currentTrack?.id ?? selectedTrack?.id) === track.id;
+              return (
+                <div
+                  key={track.id}
+                  className={`rounded-[8px] border px-3.5 py-2.5 flex items-center justify-between gap-4 transition-colors ${
+                    isSelected
+                      ? 'border-white/[0.16] bg-white/[0.08]'
+                      : 'border-transparent hover:bg-white/[0.04]'
+                  }`}
                 >
-                  <div className="min-w-0">
-                    <p className="text-sm font-black uppercase truncate">{track.title}</p>
-                    <p
-                      className="text-xs truncate"
-                      style={{ color: isSelected ? 'var(--voktra-on-accent)' : '#94A3B8' }}
-                    >
-                      {track.artist.name} / {track.album.title}
-                    </p>
-                  </div>
-                  <span className="text-xs font-bold shrink-0">
-                    {formatDurationMs(track.durationMs)}
-                  </span>
-                </button>
-                <LikeButton track={track} likedRepository={likedRepository} />
-              </div>
-            );
-          })}
+                  <button
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => {
+                      selectTrack(track);
+                      void playTrack(track, tracks);
+                    }}
+                    className="flex-1 min-w-0 text-left flex items-center justify-between gap-4 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <ArtworkFrame
+                        src={track.album.coverUrl}
+                        alt={track.album.title}
+                        sizeClass="w-10 h-10"
+                        roundedClass="rounded-[6px]"
+                      />
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium text-[#F4F4F5] truncate">
+                          {track.title}
+                        </p>
+                        <p className="text-xs text-[#A1A1AA] truncate">
+                          {track.artist.name} · {track.album.title}
+                        </p>
+                      </div>
+                    </div>
+                    <span className="text-xs font-medium tabular-nums text-[#A1A1AA] shrink-0">
+                      {formatDurationMs(track.durationMs)}
+                    </span>
+                  </button>
+                  <LikeButton track={track} likedRepository={likedRepository} />
+                </div>
+              );
+            })}
+          </div>
         </section>
       ) : null}
 
       {showAlbums && albums.length > 0 ? (
-        <section aria-label="Hasil album" className="space-y-2">
-          <h2 className="text-sm font-black uppercase tracking-wider border-b-2 border-white pb-1.5">
-            Albums ({albums.length})
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <section aria-label="Hasil album" className="space-y-3">
+          <SectionHeader title={`Albums (${albums.length})`} />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {albums.map((album) => (
               <Link
                 key={album.id}
                 to="/albums/$albumId"
                 params={{ albumId: album.id }}
-                className="border-2 border-white bg-[#161922] p-4 block hover:bg-white hover:text-[#0A0B0F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="block rounded-[10px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
               >
-                <p className="text-sm font-black uppercase">{album.title}</p>
-                <p className="text-xs text-[#94A3B8] mt-1">
-                  Rilis {album.releaseYear ?? '-'}
-                </p>
+                <SurfaceCard interactive className="p-4 flex items-center gap-3.5">
+                  <ArtworkFrame
+                    src={album.coverUrl}
+                    alt={album.title}
+                    sizeClass="w-12 h-12"
+                    roundedClass="rounded-[8px]"
+                  />
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-[#F4F4F5] truncate">
+                      {album.title}
+                    </p>
+                    <p className="text-xs text-[#A1A1AA] mt-0.5 tabular-nums">
+                      Rilis {album.releaseYear ?? '-'}
+                    </p>
+                  </div>
+                </SurfaceCard>
               </Link>
             ))}
           </div>
@@ -235,19 +262,27 @@ export function ExplorePage({
       ) : null}
 
       {showArtists && artists.length > 0 ? (
-        <section aria-label="Hasil artis" className="space-y-2">
-          <h2 className="text-sm font-black uppercase tracking-wider border-b-2 border-white pb-1.5">
-            Artists ({artists.length})
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <section aria-label="Hasil artis" className="space-y-3">
+          <SectionHeader title={`Artists (${artists.length})`} />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {artists.map((artist) => (
               <Link
                 key={artist.id}
                 to="/artists/$artistId"
                 params={{ artistId: artist.id }}
-                className="border-2 border-white bg-[#161922] p-4 block hover:bg-white hover:text-[#0A0B0F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="block rounded-[10px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
               >
-                <p className="text-sm font-black uppercase">{artist.name}</p>
+                <SurfaceCard interactive className="p-4 flex items-center gap-3.5">
+                  <ArtworkFrame
+                    src={artist.imageUrl}
+                    alt={artist.name}
+                    sizeClass="w-12 h-12"
+                    roundedClass="rounded-full"
+                  />
+                  <p className="text-sm font-semibold text-[#F4F4F5] truncate">
+                    {artist.name}
+                  </p>
+                </SurfaceCard>
               </Link>
             ))}
           </div>
@@ -255,22 +290,32 @@ export function ExplorePage({
       ) : null}
 
       {showPlaylists && playlists.length > 0 ? (
-        <section aria-label="Hasil playlist" className="space-y-2">
-          <h2 className="text-sm font-black uppercase tracking-wider border-b-2 border-white pb-1.5">
-            Playlists ({playlists.length})
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <section aria-label="Hasil playlist" className="space-y-3">
+          <SectionHeader title={`Playlists (${playlists.length})`} />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {playlists.map((playlist) => (
               <Link
                 key={playlist.id}
                 to="/playlists/$playlistId"
                 params={{ playlistId: playlist.id }}
-                className="border-2 border-white bg-[#161922] p-4 block hover:bg-white hover:text-[#0A0B0F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="block rounded-[10px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
               >
-                <p className="text-sm font-black uppercase">{playlist.title}</p>
-                <p className="text-xs text-[#94A3B8] mt-1">
-                  {playlist.trackCount} Trek
-                </p>
+                <SurfaceCard interactive className="p-4 flex items-center gap-3.5">
+                  <ArtworkFrame
+                    src={playlist.coverUrl}
+                    alt={playlist.title}
+                    sizeClass="w-12 h-12"
+                    roundedClass="rounded-[8px]"
+                  />
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-[#F4F4F5] truncate">
+                      {playlist.title}
+                    </p>
+                    <p className="text-xs text-[#A1A1AA] mt-0.5 tabular-nums">
+                      {playlist.trackCount} Trek
+                    </p>
+                  </div>
+                </SurfaceCard>
               </Link>
             ))}
           </div>

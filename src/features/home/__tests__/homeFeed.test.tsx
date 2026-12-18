@@ -76,7 +76,7 @@ describe('HomePage — TanStack Query States & Track Selection', () => {
     renderHomePage({ getHomeFeed: getHomeFeedMock });
 
     const alert = await screen.findByRole('alert');
-    expect(alert.textContent).toContain('SIGNAL LOST');
+    expect(alert.textContent).toContain('Koneksi Katalog Terputus');
     expect(alert.textContent).toContain('Koneksi backend terputus.');
 
     const user = userEvent.setup();

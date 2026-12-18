@@ -1,4 +1,4 @@
-export type AccentThemeKey = 'cyan' | 'crimson';
+export type AccentThemeKey = 'cyan' | 'crimson' | 'amber' | 'silver';
 
 export interface IAccentThemeStrategy {
   readonly key: AccentThemeKey;
@@ -8,12 +8,14 @@ export interface IAccentThemeStrategy {
 }
 
 export const VOKTRA_COLORS = {
-  obsidianBlack: '#0A0B0F',
-  darkSurface: '#161922',
-  pureWhite: '#FFFFFF',
-  mutedSlate: '#94A3B8',
-  electricCyan: '#00E5FF',
-  rebelCrimson: '#FF1E38',
-  signalYellow: '#FFE600',
-  onAccent: '#0A0B0F',
+  obsidianBlack: '#09090B',
+  darkSurface: '#121216',
+  elevatedSurface: '#18181D',
+  pureWhite: '#F4F4F5',
+  mutedSlate: '#A1A1AA',
+  electricCyan: '#22D3EE',
+  rebelCrimson: '#FB7185',
+  signalYellow: '#FBBF24',
+  monochromeSilver: '#E4E4E7',
+  onAccent: '#09090B',
 } as const;

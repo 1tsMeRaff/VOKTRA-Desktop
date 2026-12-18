@@ -3,10 +3,11 @@ import { useEffect, useRef } from 'react';
 import type { StoreApi, UseBoundStore } from 'zustand';
 import type { IFrequencyDataProvider } from '../../../core/contracts/audio.contracts';
 import {
-  DiagonalCard,
+  ArtworkFrame,
   formatDurationMs,
-  SkewBadge,
-} from '../../../core/theme/personaPrimitives';
+  StatusPill,
+  SurfaceCard,
+} from '../../../core/theme/uiPrimitives';
 import type { PlayerState } from '../store/usePlayerStore';
 
 interface TheaterVisualizerOverlayProps {
@@ -67,21 +68,30 @@ export function TheaterVisualizerOverlay({
         return;
       }
       const { width, height } = canvas;
-      ctx.fillStyle = '#0A0B0F';
+      ctx.fillStyle = '#09090B';
       ctx.fillRect(0, 0, width, height);
 
-      const barGap = 4;
+      const barGap = 6;
       const barWidth = Math.max(4, Math.floor((width - barGap * (binCount - 1)) / binCount));
+      const radius = Math.min(4, barWidth / 2);
 
       for (let i = 0; i < binCount; i += 1) {
         const value = buffer[i] ?? 0;
         const normalized = value / 255;
-        const barHeight = Math.max(4, Math.round(normalized * (height - 16)));
+        const barHeight = Math.max(6, Math.round(normalized * (height - 20)));
         const x = i * (barWidth + barGap);
         const y = height - barHeight;
-        ctx.fillStyle = i % 5 === 0 ? '#FFE600' : accentHex;
-        ctx.fillRect(x, y, barWidth, barHeight);
+        ctx.fillStyle = accentHex;
+        ctx.globalAlpha = 0.4 + normalized * 0.6;
+        if (typeof ctx.roundRect === 'function') {
+          ctx.beginPath();
+          ctx.roundRect(x, y, barWidth, barHeight, radius);
+          ctx.fill();
+        } else {
+          ctx.fillRect(x, y, barWidth, barHeight);
+        }
       }
+      ctx.globalAlpha = 1;
     };
 
     const prefersReducedMotion =
@@ -117,12 +127,18 @@ export function TheaterVisualizerOverlay({
       aria-modal="true"
       aria-label="Theater Visualizer Mode"
       data-testid="theater-visualizer-overlay"
-      className="fixed inset-0 z-50 bg-[#0A0B0F]/95 p-4 md:p-8 flex flex-col justify-between"
+      className="fixed inset-0 z-50 bg-[#09090B]/95 backdrop-blur-2xl p-6 md:p-10 flex flex-col justify-between overflow-hidden"
     >
-      <div className="flex items-center justify-between border-b-2 border-white pb-4">
+      <div
+        className="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 h-96 w-96 rounded-full opacity-15 blur-3xl"
+        style={{ backgroundColor: accentHex }}
+        aria-hidden="true"
+      />
+
+      <div className="relative flex items-center justify-between border-b border-white/[0.08] pb-4">
         <div className="flex items-center gap-3">
-          <SkewBadge variant="accent">THEATER VISUALIZER</SkewBadge>
-          <span className="text-xs font-bold uppercase tracking-wider text-[#94A3B8]">
+          <StatusPill variant="accent">Theater Visualizer</StatusPill>
+          <span className="text-xs text-[#A1A1AA]">
             Tekan Esc untuk keluar
           </span>
         </div>
@@ -131,27 +147,37 @@ export function TheaterVisualizerOverlay({
           type="button"
           onClick={onClose}
           aria-label="Tutup Theater Visualizer"
-          className="border-2 border-white bg-[#161922] text-white p-2 cursor-pointer hover:bg-white hover:text-[#0A0B0F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          className="rounded-full border border-white/[0.1] bg-[#18181D] text-[#A1A1AA] p-2 cursor-pointer transition-colors hover:text-[#F4F4F5] hover:border-white/[0.2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
         >
           <X className="w-5 h-5" aria-hidden="true" />
         </button>
       </div>
 
-      <div className="flex-1 min-h-0 flex flex-col items-center justify-center gap-6 py-6">
-        <DiagonalCard className="w-full max-w-4xl p-6 space-y-4">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-[#94A3B8]">
-                {currentTrack?.album.title ?? 'VOKTRA SIGNAL'}
-              </p>
-              <h2 className="text-2xl md:text-4xl font-black italic uppercase mt-1">
-                {currentTrack?.title ?? 'Tidak Ada Trek Aktif'}
-              </h2>
-              <p className="text-sm font-bold text-[#94A3B8] mt-1">
-                {currentTrack?.artist.name ?? '-'}
-              </p>
+      <div className="relative flex-1 min-h-0 flex flex-col items-center justify-center gap-6 py-6">
+        <SurfaceCard className="w-full max-w-4xl p-6 md:p-8 space-y-6 rounded-[16px] bg-[#121216]/90">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-4 min-w-0">
+              <ArtworkFrame
+                src={currentTrack?.album.coverUrl}
+                alt={currentTrack?.album.title ?? 'VOKTRA'}
+                sizeClass="w-16 h-16 md:w-20 md:h-20"
+                roundedClass="rounded-[12px]"
+                className="shadow-xl"
+              />
+              <div className="min-w-0">
+                <p className="text-xs font-medium text-[#A1A1AA] truncate">
+                  {currentTrack?.album.title ?? 'VOKTRA Listening Room'}
+                </p>
+                <h2 className="text-xl md:text-3xl font-semibold tracking-[-0.025em] text-[#F4F4F5] mt-0.5 truncate">
+                  {currentTrack?.title ?? 'Tidak Ada Trek Aktif'}
+                </h2>
+                <p className="text-sm text-[#A1A1AA] mt-0.5 truncate">
+                  {currentTrack?.artist.name ?? '-'}
+                </p>
+              </div>
             </div>
-            <span className="text-sm font-black text-[#FFE600]">
+
+            <span className="text-sm font-medium tabular-nums text-[#A1A1AA]">
               {formatDurationMs(currentTimeMs)} / {formatDurationMs(durationMs)}
             </span>
           </div>
@@ -161,17 +187,17 @@ export function TheaterVisualizerOverlay({
             width={800}
             height={220}
             data-testid="visualizer-canvas"
-            className="w-full h-48 md:h-56 border-2 border-white bg-[#0A0B0F] block"
+            className="w-full h-48 md:h-56 rounded-[10px] border border-white/[0.08] bg-[#09090B] block"
           />
-        </DiagonalCard>
+        </SurfaceCard>
       </div>
 
-      <div className="border-t-2 border-white pt-4 flex items-center justify-center gap-4">
+      <div className="relative border-t border-white/[0.08] pt-4 flex items-center justify-center gap-4">
         <button
           type="button"
           onClick={() => void previousTrack()}
           aria-label="Trek sebelumnya"
-          className="border-2 border-white bg-[#161922] text-white px-4 py-2.5 cursor-pointer hover:bg-white hover:text-[#0A0B0F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          className="rounded-full border border-white/[0.1] bg-[#18181D] text-[#F4F4F5] p-3 cursor-pointer transition-colors hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
         >
           <SkipBack className="w-5 h-5" aria-hidden="true" />
         </button>
@@ -179,7 +205,7 @@ export function TheaterVisualizerOverlay({
           type="button"
           onClick={() => void togglePlayPause()}
           aria-label={isPlaying ? 'Jeda pemutaran' : 'Putar trek'}
-          className="border-2 border-white px-6 py-2.5 font-black uppercase tracking-wider cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          className="rounded-full px-7 py-3 font-semibold cursor-pointer transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
           style={{
             backgroundColor: 'var(--voktra-accent)',
             color: 'var(--voktra-on-accent)',
@@ -195,7 +221,7 @@ export function TheaterVisualizerOverlay({
           type="button"
           onClick={() => void nextTrack()}
           aria-label="Trek berikutnya"
-          className="border-2 border-white bg-[#161922] text-white px-4 py-2.5 cursor-pointer hover:bg-white hover:text-[#0A0B0F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          className="rounded-full border border-white/[0.1] bg-[#18181D] text-[#F4F4F5] p-3 cursor-pointer transition-colors hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
         >
           <SkipForward className="w-5 h-5" aria-hidden="true" />
         </button>

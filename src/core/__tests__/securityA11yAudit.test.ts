@@ -55,21 +55,21 @@ describe('Automated Security & Accessibility Audit (NFR-03, NFR-04)', () => {
     }
   });
 
-  it('enforces sharp geometry (0px border-radius, no non-zero rounded-* Tailwind classes)', () => {
-    const nonZeroRoundedRegex = /\brounded-(?!none\b)[a-z0-9-[\]]+/g;
+  it('enforces Modern Minimalist Dark design system (no legacy brutalist skew/diagonal-cut classes)', () => {
+    const legacyBrutalistRegex = /\b(voktra-skew|voktra-counter-skew|voktra-diagonal-cut)\b/g;
     for (const filePath of sourceFiles) {
       const content = readFileSync(filePath, 'utf8');
-      const matches = content.match(nonZeroRoundedRegex) ?? [];
+      const matches = content.match(legacyBrutalistRegex) ?? [];
       expect(
         matches,
-        `Non-zero border-radius classes found in ${filePath}: ${matches.join(', ')}`,
+        `Legacy brutalist classes found in ${filePath}: ${matches.join(', ')}`,
       ).toHaveLength(0);
     }
   });
 
   it('verifies all registered themes meet WCAG 2.1 AA contrast >= 4.5:1', () => {
     const themes = appContainer.themeRegistry.listAll();
-    expect(themes.length).toBeGreaterThanOrEqual(2);
+    expect(themes.length).toBeGreaterThanOrEqual(4);
     for (const theme of themes) {
       const ratio = contrastRatio(theme.onAccentHex, theme.accentHex);
       expect(ratio).toBeGreaterThanOrEqual(4.5);

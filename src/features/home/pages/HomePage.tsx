@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router';
+import { Play } from 'lucide-react';
 import type { StoreApi, UseBoundStore } from 'zustand';
 import type {
   ICatalogRepository,
@@ -7,11 +8,13 @@ import type {
 import type { ILikedTracksRepository } from '../../../core/contracts/library.contracts';
 import { appContainer } from '../../../core/di/container';
 import {
-  DiagonalCard,
+  ArtworkFrame,
   formatDurationMs,
-  SkewBadge,
+  SectionHeader,
   StatusBanner,
-} from '../../../core/theme/personaPrimitives';
+  StatusPill,
+  SurfaceCard,
+} from '../../../core/theme/uiPrimitives';
 import { LikeButton } from '../../library/components/LikeButton';
 import {
   usePlayerStore,
@@ -47,11 +50,11 @@ export function HomePage({
   if (isLoading) {
     return (
       <section aria-label="Memuat Home Feed" data-testid="home-feed-loading" className="space-y-6">
-        <div className="h-44 border-2 border-white bg-[#161922] animate-pulse" />
-        <div className="space-y-3">
-          <div className="h-14 border-2 border-white bg-[#161922] animate-pulse" />
-          <div className="h-14 border-2 border-white bg-[#161922] animate-pulse" />
-          <div className="h-14 border-2 border-white bg-[#161922] animate-pulse" />
+        <div className="h-48 rounded-[16px] border border-white/[0.08] bg-[#121216] animate-pulse" />
+        <div className="space-y-2.5">
+          <div className="h-14 rounded-[8px] border border-white/[0.06] bg-[#121216] animate-pulse" />
+          <div className="h-14 rounded-[8px] border border-white/[0.06] bg-[#121216] animate-pulse" />
+          <div className="h-14 rounded-[8px] border border-white/[0.06] bg-[#121216] animate-pulse" />
         </div>
       </section>
     );
@@ -61,10 +64,10 @@ export function HomePage({
     return (
       <section aria-label="Gagal memuat Home Feed" className="space-y-4">
         <StatusBanner
-          title="SIGNAL LOST"
+          title="Koneksi Katalog Terputus"
           message={error?.message ?? 'Gagal memuat Home Feed.'}
           tone="error"
-          actionLabel="COBA LAGI"
+          actionLabel="Coba Lagi"
           onAction={() => void refetch()}
         />
       </section>
@@ -78,115 +81,136 @@ export function HomePage({
   if (!featured && tracks.length === 0 && playlists.length === 0) {
     return (
       <section aria-label="Home Feed kosong" data-testid="home-feed-empty">
-        <DiagonalCard className="p-8 text-center space-y-2">
-          <SkewBadge variant="yellow">SINYAL KOSONG</SkewBadge>
-          <h1 className="text-2xl font-black uppercase">Belum Ada Konten Katalog</h1>
-          <p className="text-sm text-[#94A3B8]">
+        <SurfaceCard className="p-10 text-center space-y-2.5">
+          <StatusPill variant="neutral">Katalog Kosong</StatusPill>
+          <h1 className="text-2xl font-semibold tracking-[-0.025em] text-[#F4F4F5]">
+            Belum Ada Konten Katalog
+          </h1>
+          <p className="text-sm text-[#A1A1AA]">
             Katalog lagu dan playlist akan muncul di sini setelah tersedia.
           </p>
-        </DiagonalCard>
+        </SurfaceCard>
       </section>
     );
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-9">
       {featured ? (
         <section aria-label="Sinyal unggulan">
-          <DiagonalCard className="p-6 md:p-8 flex flex-wrap items-center justify-between gap-6">
-            <div className="space-y-2 max-w-2xl">
-              <SkewBadge variant="accent">TRENDING SIGNAL</SkewBadge>
-              <h1 className="text-3xl md:text-4xl font-black italic uppercase tracking-tight">
-                {featured.title}
-              </h1>
-              <p className="text-sm font-semibold text-[#94A3B8]">
-                <Link
-                  to="/artists/$artistId"
-                  params={{ artistId: featured.artist.id }}
-                  className="text-white underline underline-offset-4 hover:text-[#00E5FF]"
-                >
-                  {featured.artist.name}
-                </Link>
-                {' / '}
-                <Link
-                  to="/albums/$albumId"
-                  params={{ albumId: featured.album.id }}
-                  className="text-white underline underline-offset-4 hover:text-[#00E5FF]"
-                >
-                  {featured.album.title}
-                </Link>
-                {` (${formatDurationMs(featured.durationMs)})`}
-              </p>
+          <div className="relative overflow-hidden rounded-[16px] border border-white/[0.08] bg-[#121216] p-6 md:p-8 flex flex-wrap items-center justify-between gap-6">
+            <div
+              className="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full opacity-15 blur-3xl"
+              style={{ backgroundColor: 'var(--voktra-accent)' }}
+              aria-hidden="true"
+            />
+            <div className="relative flex flex-wrap items-center gap-6 max-w-2xl">
+              <ArtworkFrame
+                src={featured.album.coverUrl}
+                alt={featured.album.title}
+                sizeClass="w-24 h-24 md:w-28 md:h-28"
+                roundedClass="rounded-[12px]"
+                className="shadow-xl"
+              />
+              <div className="space-y-2">
+                <StatusPill variant="accent">Featured Track</StatusPill>
+                <h1 className="text-2xl md:text-4xl font-semibold tracking-[-0.03em] text-[#F4F4F5]">
+                  {featured.title}
+                </h1>
+                <p className="text-sm text-[#A1A1AA]">
+                  <Link
+                    to="/artists/$artistId"
+                    params={{ artistId: featured.artist.id }}
+                    className="font-medium text-[#F4F4F5] hover:underline underline-offset-4"
+                  >
+                    {featured.artist.name}
+                  </Link>
+                  {' · '}
+                  <Link
+                    to="/albums/$albumId"
+                    params={{ albumId: featured.album.id }}
+                    className="text-[#A1A1AA] hover:text-[#F4F4F5] hover:underline underline-offset-4"
+                  >
+                    {featured.album.title}
+                  </Link>
+                  <span className="tabular-nums">{` · ${formatDurationMs(featured.durationMs)}`}</span>
+                </p>
+              </div>
             </div>
 
             <button
               type="button"
               onClick={() => handlePlay(featured, tracks)}
-              className="border-2 border-white px-6 py-3 text-sm font-black uppercase tracking-wider cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              className="relative inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold cursor-pointer transition-transform hover:scale-[1.02] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
               style={{
                 backgroundColor: 'var(--voktra-accent)',
                 color: 'var(--voktra-on-accent)',
               }}
             >
-              PILIH TREK UNGGULAN
+              <Play className="w-4 h-4 fill-current" aria-hidden="true" />
+              <span>Putar Sekarang</span>
             </button>
-          </DiagonalCard>
+          </div>
         </section>
       ) : null}
 
-      <section aria-label="Daftar trek rekomendasi" className="space-y-3">
-        <div className="flex items-center justify-between border-b-2 border-white pb-2">
-          <h2 className="text-lg font-black uppercase tracking-wider">
-            Trending Tracks
-          </h2>
-          <span className="text-xs font-bold uppercase text-[#94A3B8]">
-            {tracks.length} Trek
-          </span>
-        </div>
+      <section aria-label="Daftar trek rekomendasi" className="space-y-4">
+        <SectionHeader
+          title="Trending Tracks"
+          subtitle={`${tracks.length} trek pilihan`}
+        />
 
-        <div className="space-y-2">
+        <div className="space-y-1">
           {tracks.map((track, index) => {
             const activeId = currentTrack?.id ?? selectedTrack?.id;
             const isSelected = activeId === track.id;
             return (
               <div
                 key={track.id}
-                className="border-2 border-white px-4 py-3 flex items-center justify-between gap-4 transition-colors"
-                style={{
-                  backgroundColor: isSelected ? 'var(--voktra-accent)' : '#161922',
-                  color: isSelected ? 'var(--voktra-on-accent)' : '#FFFFFF',
-                }}
+                className={`group rounded-[8px] border px-3.5 py-2.5 flex items-center justify-between gap-4 transition-colors ${
+                  isSelected
+                    ? 'border-white/[0.16] bg-white/[0.08]'
+                    : 'border-transparent hover:bg-white/[0.04]'
+                }`}
               >
                 <button
                   type="button"
                   onClick={() => handlePlay(track, tracks)}
                   aria-pressed={isSelected}
-                  className="flex-1 min-w-0 text-left flex items-center justify-between gap-4 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                  className="flex-1 min-w-0 text-left flex items-center justify-between gap-4 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
                 >
-                  <div className="flex items-center gap-4 min-w-0">
-                    <span className="text-xs font-black w-6 shrink-0">
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <span
+                      className="text-xs font-medium tabular-nums w-5 shrink-0 text-right"
+                      style={{
+                        color: isSelected ? 'var(--voktra-accent)' : '#A1A1AA',
+                      }}
+                    >
                       {String(index + 1).padStart(2, '0')}
                     </span>
+                    <ArtworkFrame
+                      src={track.album.coverUrl}
+                      alt={track.album.title}
+                      sizeClass="w-10 h-10"
+                      roundedClass="rounded-[6px]"
+                    />
                     <div className="min-w-0">
-                      <p className="text-sm font-black uppercase truncate">
+                      <p className="text-sm font-medium text-[#F4F4F5] truncate">
                         {track.title}
                       </p>
-                      <p
-                        className="text-xs truncate"
-                        style={{
-                          color: isSelected ? 'var(--voktra-on-accent)' : '#94A3B8',
-                        }}
-                      >
-                        {track.artist.name} / {track.album.title}
+                      <p className="text-xs text-[#A1A1AA] truncate">
+                        {track.artist.name} · {track.album.title}
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-4 shrink-0 text-xs font-bold">
-                    <span className="hidden sm:inline uppercase">
+                  <div className="flex items-center gap-5 shrink-0 text-xs text-[#A1A1AA]">
+                    <span className="hidden sm:inline">
                       {track.genre ?? 'Electronic'}
                     </span>
-                    <span>{formatDurationMs(track.durationMs)}</span>
+                    <span className="tabular-nums font-medium">
+                      {formatDurationMs(track.durationMs)}
+                    </span>
                   </div>
                 </button>
                 <LikeButton track={track} likedRepository={likedRepository} />
@@ -197,33 +221,53 @@ export function HomePage({
       </section>
 
       {playlists.length > 0 ? (
-        <section aria-label="Playlist pilihan" className="space-y-3">
-          <div className="flex items-center justify-between border-b-2 border-white pb-2">
-            <h2 className="text-lg font-black uppercase tracking-wider">
-              Curated Playlists
-            </h2>
-            <span className="text-xs font-bold uppercase text-[#94A3B8]">
-              {playlists.length} Koleksi
-            </span>
-          </div>
+        <section aria-label="Playlist pilihan" className="space-y-4">
+          <SectionHeader
+            title="Curated Playlists"
+            subtitle={`${playlists.length} koleksi`}
+          />
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {playlists.map((playlist) => (
               <Link
                 key={playlist.id}
                 to="/playlists/$playlistId"
                 params={{ playlistId: playlist.id }}
-                className="block focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="group block focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5] rounded-[10px]"
               >
-                <DiagonalCard className="p-4 space-y-2 h-full hover:bg-[#0A0B0F] transition-colors">
-                  <SkewBadge variant="neutral">{playlist.trackCount} TREK</SkewBadge>
-                  <h3 className="text-base font-black uppercase leading-snug pt-1">
-                    {playlist.title}
-                  </h3>
-                  {playlist.description ? (
-                    <p className="text-xs text-[#94A3B8]">{playlist.description}</p>
-                  ) : null}
-                </DiagonalCard>
+                <SurfaceCard interactive className="p-4 space-y-3 h-full">
+                  <div className="relative">
+                    <ArtworkFrame
+                      src={playlist.coverUrl}
+                      alt={playlist.title}
+                      sizeClass="w-full aspect-square"
+                      roundedClass="rounded-[8px]"
+                    />
+                    <span
+                      className="absolute bottom-2.5 right-2.5 w-10 h-10 rounded-full flex items-center justify-center shadow-lg opacity-0 translate-y-1 transition-all duration-200 group-hover:opacity-100 group-hover:translate-y-0 group-focus-visible:opacity-100 group-focus-visible:translate-y-0"
+                      style={{
+                        backgroundColor: 'var(--voktra-accent)',
+                        color: 'var(--voktra-on-accent)',
+                      }}
+                      aria-hidden="true"
+                    >
+                      <Play className="w-4 h-4 fill-current" />
+                    </span>
+                  </div>
+                  <div className="space-y-1">
+                    <h3 className="text-sm font-semibold text-[#F4F4F5] leading-snug truncate">
+                      {playlist.title}
+                    </h3>
+                    <p className="text-xs text-[#A1A1AA] tabular-nums">
+                      {playlist.trackCount} Trek
+                    </p>
+                    {playlist.description ? (
+                      <p className="text-xs text-[#A1A1AA] line-clamp-2">
+                        {playlist.description}
+                      </p>
+                    ) : null}
+                  </div>
+                </SurfaceCard>
               </Link>
             ))}
           </div>
