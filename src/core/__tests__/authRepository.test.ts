@@ -160,4 +160,60 @@ describe('RemoteAuthRepository — Runtime DTO Validation & Fallback', () => {
       Promise.reject(new NetworkError('MALFORMED_RESPONSE', 'test')),
     ).rejects.toBeInstanceOf(NetworkError);
   });
+
+  it('accepts all ThemeRegistry accent_theme values including silver and amber', async () => {
+    const tokenStore = new InMemoryTokenStore();
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            success: true,
+            data: {
+              id: 'u-2',
+              username: 'silver_user',
+              email: 'silver@voktra.app',
+              avatar_url: null,
+              accent_theme: 'silver',
+            },
+            meta: null,
+            error: null,
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            success: true,
+            data: {
+              id: 'u-3',
+              username: 'amber_user',
+              email: 'amber@voktra.app',
+              avatar_url: null,
+              accent_theme: 'amber',
+            },
+            meta: null,
+            error: null,
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      );
+
+    const httpClient = new HttpClient({
+      baseUrl: 'https://api.voktra.test/api/v1',
+      fetchImpl: fetchMock as unknown as typeof fetch,
+      getAccessToken: () => tokenStore.getAccessToken(),
+      setAccessToken: (token) => tokenStore.setAccessToken(token),
+      clearAccessToken: () => tokenStore.clear(),
+      onRefreshToken: async () => null,
+    });
+    const repo = new RemoteAuthRepository(httpClient, tokenStore);
+
+    const silverUser = await repo.getCurrentUser();
+    expect(silverUser.accentTheme).toBe('silver');
+
+    const amberUser = await repo.getCurrentUser();
+    expect(amberUser.accentTheme).toBe('amber');
+  });
 });

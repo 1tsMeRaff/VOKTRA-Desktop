@@ -21,8 +21,18 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+const VALID_ACCENT_THEMES: ReadonlySet<AccentThemeKey> = new Set([
+  'cyan',
+  'crimson',
+  'amber',
+  'silver',
+]);
+
 function normalizeAccentTheme(value: unknown): AccentThemeKey {
-  return value === 'crimson' ? 'crimson' : 'cyan';
+  if (typeof value === 'string' && VALID_ACCENT_THEMES.has(value as AccentThemeKey)) {
+    return value as AccentThemeKey;
+  }
+  return 'cyan';
 }
 
 function parseUserSummaryDto(raw: unknown): UserSummary {
