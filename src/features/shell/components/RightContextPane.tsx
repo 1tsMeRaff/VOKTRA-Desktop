@@ -96,6 +96,14 @@ export function RightContextPane({
                   {activeTrack.genre ?? 'Electronic'}
                 </dd>
               </div>
+              {activeTrack.attribution ? (
+                <div className="flex justify-between gap-2">
+                  <dt className="text-[#A1A1AA]">Source</dt>
+                  <dd className="font-medium text-[#F4F4F5] text-right">
+                    {activeTrack.attribution.source}
+                  </dd>
+                </div>
+              ) : null}
             </dl>
           </SurfaceCard>
         ) : (

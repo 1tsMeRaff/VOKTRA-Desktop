@@ -17,6 +17,7 @@ import { WebAudioEngine } from '../audio/webAudioEngine';
 import { MockAuthRepository } from '../auth/mockAuthRepository';
 import { RemoteAuthRepository } from '../auth/remoteAuthRepository';
 import { InMemoryTokenStore } from '../auth/tokenStore';
+import { AudiusCatalogRepository } from '../catalog/audiusCatalogRepository';
 import { MockCatalogRepository } from '../catalog/mockCatalogRepository';
 import { RemoteCatalogRepository } from '../catalog/remoteCatalogRepository';
 import { loadAppEnv, type AppEnv } from '../config/env';
@@ -91,17 +92,25 @@ export function createCoreContainer(env: AppEnv = loadAppEnv()): CoreContainer {
     ? new MockAuthRepository(tokenStore)
     : new RemoteAuthRepository(httpClient, tokenStore);
 
-  const fullCatalogRepository: IFullCatalogRepository = env.useMockApi
-    ? new MockCatalogRepository()
-    : new RemoteCatalogRepository(httpClient);
+  let fullCatalogRepository: IFullCatalogRepository;
+  let audioEngine: IAudioEngine;
+
+  if (env.catalogMode === 'audius') {
+    fullCatalogRepository = new AudiusCatalogRepository({
+      baseUrl: env.audiusApiBaseUrl,
+    });
+    audioEngine = new WebAudioEngine();
+  } else if (env.catalogMode === 'remote') {
+    fullCatalogRepository = new RemoteCatalogRepository(httpClient);
+    audioEngine = new WebAudioEngine();
+  } else {
+    fullCatalogRepository = new MockCatalogRepository();
+    audioEngine = new MockAudioEngine();
+  }
 
   const libraryRepository: ILibraryRepository = env.useMockApi
     ? new MockLibraryRepository()
     : new RemoteLibraryRepository(httpClient);
-
-  const audioEngine: IAudioEngine = env.useMockApi
-    ? new MockAudioEngine()
-    : new WebAudioEngine();
 
   const mediaSessionBridge: IMediaSessionBridge = new BrowserMediaSessionBridge();
   const multiTabSync: IMultiTabSync = new BroadcastChannelMultiTabSync();

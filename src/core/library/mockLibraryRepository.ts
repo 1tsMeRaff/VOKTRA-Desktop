@@ -41,6 +41,9 @@ interface InternalPlaylist {
 export class MockLibraryRepository implements ILibraryRepository {
   private shouldFail: boolean;
   private readonly delayMs: number;
+  private readonly trackSnapshots = new Map<string, Track>(
+    MOCK_DEMO_TRACKS.map((track) => [track.id, track]),
+  );
   private readonly likedTrackIds = new Set<string>(
     MOCK_DEMO_TRACKS.filter((t) => t.isLiked).map((t) => t.id),
   );
@@ -63,6 +66,37 @@ export class MockLibraryRepository implements ILibraryRepository {
 
   setShouldFail(shouldFail: boolean): void {
     this.shouldFail = shouldFail;
+  }
+
+  registerTrackSnapshot(track: Track): void {
+    this.trackSnapshots.set(track.id, track);
+  }
+
+  private resolveTrackOrFallback(trackId: string): Track | undefined {
+    const existing = this.trackSnapshots.get(trackId);
+    if (existing) {
+      return existing;
+    }
+    if (trackId.startsWith('audius:')) {
+      const fallback: Track = {
+        id: trackId,
+        title: `Audius Track (${trackId.slice('audius:'.length)})`,
+        genre: null,
+        durationMs: 0,
+        audioUrl: '',
+        audioUrlExpiresAt: new Date(Date.now() + 3_600_000).toISOString(),
+        coverUrl: null,
+        playCount: 0,
+        isLiked: false,
+        artist: { id: 'audius:unknown', name: 'Audius Artist', imageUrl: null },
+        album: { id: trackId, title: 'Audius Stream', coverUrl: null, releaseYear: null },
+        provider: 'audius',
+        attribution: { source: 'Audius' },
+      };
+      this.trackSnapshots.set(trackId, fallback);
+      return fallback;
+    }
+    return undefined;
   }
 
   getRecordedPlayEvents(): readonly PlayEventPayload[] {
@@ -97,7 +131,7 @@ export class MockLibraryRepository implements ILibraryRepository {
 
   private toDetail(p: InternalPlaylist): PlaylistDetail {
     const tracks = p.trackIds
-      .map((id) => MOCK_DEMO_TRACKS.find((t) => t.id === id))
+      .map((id) => this.trackSnapshots.get(id))
       .filter((t): t is Track => Boolean(t))
       .map((t) => ({
         ...t,
@@ -112,10 +146,14 @@ export class MockLibraryRepository implements ILibraryRepository {
 
   async getLikedTracks(signal?: AbortSignal): Promise<readonly Track[]> {
     await this.simulateLatency(signal);
-    return MOCK_DEMO_TRACKS.filter((t) => this.likedTrackIds.has(t.id)).map((t) => ({
-      ...t,
-      isLiked: true,
-    }));
+    const liked: Track[] = [];
+    for (const trackId of this.likedTrackIds) {
+      const track = this.trackSnapshots.get(trackId);
+      if (track) {
+        liked.push({ ...track, isLiked: true });
+      }
+    }
+    return liked;
   }
 
   async toggleLikeTrack(
@@ -123,8 +161,8 @@ export class MockLibraryRepository implements ILibraryRepository {
     shouldLike: boolean,
   ): Promise<ToggleLikeResult> {
     await this.simulateLatency();
-    const exists = MOCK_DEMO_TRACKS.some((t) => t.id === trackId);
-    if (!exists) {
+    const resolved = this.resolveTrackOrFallback(trackId);
+    if (!resolved) {
       throw new ApiDomainError('NOT_FOUND', 'Trek tidak ditemukan.', 404);
     }
     if (shouldLike) {
@@ -205,7 +243,7 @@ export class MockLibraryRepository implements ILibraryRepository {
     if (!found) {
       throw new ApiDomainError('NOT_FOUND', 'Playlist tidak ditemukan.', 404);
     }
-    if (!MOCK_DEMO_TRACKS.some((t) => t.id === trackId)) {
+    if (!this.resolveTrackOrFallback(trackId)) {
       throw new ApiDomainError('NOT_FOUND', 'Trek tidak ditemukan.', 404);
     }
     if (found.trackIds.includes(trackId)) {

@@ -11,6 +11,13 @@ export interface AlbumBrief {
   readonly releaseYear: number | null;
 }
 
+export type TrackProvider = 'audius' | 'mock' | 'remote';
+
+export interface TrackAttribution {
+  readonly source: string;
+  readonly sourceUrl?: string;
+}
+
 export interface Track {
   readonly id: string;
   readonly title: string;
@@ -23,6 +30,8 @@ export interface Track {
   readonly isLiked: boolean;
   readonly artist: ArtistBrief;
   readonly album: AlbumBrief;
+  readonly provider?: TrackProvider;
+  readonly attribution?: TrackAttribution;
 }
 
 export interface PlaylistSummary {

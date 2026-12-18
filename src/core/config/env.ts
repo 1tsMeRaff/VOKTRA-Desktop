@@ -1,30 +1,42 @@
 import { DomainValidationError } from '../domain/errors';
 
+export type CatalogMode = 'mock' | 'audius' | 'remote';
+
 export interface AppEnv {
   readonly apiBaseUrl: string;
   readonly useMockApi: boolean;
+  readonly catalogMode: CatalogMode;
+  readonly audiusApiBaseUrl: string;
   readonly appName: string;
 }
 
 const ALLOWED_PROTOCOLS = new Set(['http:', 'https:']);
+const DEFAULT_AUDIUS_API_BASE_URL = 'https://api.audius.co/v1';
 
-function validateApiBaseUrl(rawUrl: string): string {
+function validateHttpUrl(fieldName: string, rawUrl: string): string {
   let parsed: URL;
   try {
     parsed = new URL(rawUrl);
   } catch {
     throw new DomainValidationError(
-      'VITE_API_BASE_URL',
-      `URL API tidak valid: ${rawUrl}`,
+      fieldName,
+      `URL tidak valid: ${rawUrl}`,
     );
   }
   if (!ALLOWED_PROTOCOLS.has(parsed.protocol)) {
     throw new DomainValidationError(
-      'VITE_API_BASE_URL',
-      `Protokol URL API tidak diizinkan: ${parsed.protocol}`,
+      fieldName,
+      `Protokol URL tidak diizinkan: ${parsed.protocol}`,
     );
   }
   return rawUrl.replace(/\/+$/, '');
+}
+
+function resolveCatalogMode(rawMode: string, useMockApi: boolean): CatalogMode {
+  if (rawMode === 'audius' || rawMode === 'mock' || rawMode === 'remote') {
+    return rawMode;
+  }
+  return useMockApi ? 'mock' : 'remote';
 }
 
 export function loadAppEnv(
@@ -35,6 +47,12 @@ export function loadAppEnv(
     : '';
   const rawMockFlag = typeof rawEnv.VITE_USE_MOCK_API === 'string'
     ? rawEnv.VITE_USE_MOCK_API.trim().toLowerCase()
+    : '';
+  const rawCatalogMode = typeof rawEnv.VITE_CATALOG_MODE === 'string'
+    ? rawEnv.VITE_CATALOG_MODE.trim().toLowerCase()
+    : '';
+  const rawAudiusUrl = typeof rawEnv.VITE_AUDIUS_API_BASE_URL === 'string'
+    ? rawEnv.VITE_AUDIUS_API_BASE_URL.trim()
     : '';
   const rawAppName = typeof rawEnv.VITE_APP_NAME === 'string'
     ? rawEnv.VITE_APP_NAME.trim()
@@ -53,12 +71,19 @@ export function loadAppEnv(
   }
 
   const apiBaseUrl = rawUrl.length > 0
-    ? validateApiBaseUrl(rawUrl)
+    ? validateHttpUrl('VITE_API_BASE_URL', rawUrl)
     : 'http://localhost:3000/api/v1';
+
+  const catalogMode = resolveCatalogMode(rawCatalogMode, useMockApi);
+  const audiusApiBaseUrl = rawAudiusUrl.length > 0
+    ? validateHttpUrl('VITE_AUDIUS_API_BASE_URL', rawAudiusUrl)
+    : DEFAULT_AUDIUS_API_BASE_URL;
 
   return {
     apiBaseUrl,
     useMockApi,
+    catalogMode,
+    audiusApiBaseUrl,
     appName: rawAppName.length > 0 ? rawAppName : 'VOKTRA-Desktop',
   };
 }

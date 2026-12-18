@@ -123,6 +123,19 @@ describe('DIP — CoreContainer & Environment Config', () => {
   it('assembles abstractions cleanly, validates URL protocol, and enforces prod API URL', () => {
     const env = loadAppEnv({ VITE_API_BASE_URL: '', VITE_APP_NAME: 'VOKTRA-Desktop' });
     expect(env.useMockApi).toBe(true);
+    expect(env.catalogMode).toBe('mock');
+    expect(env.audiusApiBaseUrl).toBe('https://api.audius.co/v1');
+
+    const audiusEnv = loadAppEnv({
+      VITE_CATALOG_MODE: 'audius',
+      VITE_AUDIUS_API_BASE_URL: 'https://api.audius.co/v1/',
+    });
+    expect(audiusEnv.catalogMode).toBe('audius');
+    expect(audiusEnv.audiusApiBaseUrl).toBe('https://api.audius.co/v1');
+
+    expect(() =>
+      loadAppEnv({ VITE_AUDIUS_API_BASE_URL: 'ftp://invalid.audius.co' }),
+    ).toThrow(DomainValidationError);
 
     expect(() =>
       loadAppEnv({ VITE_API_BASE_URL: 'javascript:alert(1)' }),

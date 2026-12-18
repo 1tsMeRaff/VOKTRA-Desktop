@@ -51,8 +51,15 @@ export function useToggleLikeTrack(
     { readonly track: Track; readonly shouldLike: boolean },
     { readonly previousLiked: readonly Track[] | undefined }
   >({
-    mutationFn: ({ track, shouldLike }) =>
-      repository.toggleLikeTrack(track.id, shouldLike),
+    mutationFn: ({ track, shouldLike }) => {
+      if (
+        'registerTrackSnapshot' in repository &&
+        typeof repository.registerTrackSnapshot === 'function'
+      ) {
+        (repository.registerTrackSnapshot as (t: Track) => void)(track);
+      }
+      return repository.toggleLikeTrack(track.id, shouldLike);
+    },
     onMutate: async ({ track, shouldLike }) => {
       await queryClient.cancelQueries({ queryKey: LIKED_TRACKS_QUERY_KEY });
       const previousLiked = queryClient.getQueryData<readonly Track[]>(

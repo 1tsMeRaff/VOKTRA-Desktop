@@ -20,6 +20,12 @@ const KEYBOARD_SHORTCUTS = [
   { keyCombo: 'Esc', action: 'Tutup modal atau Theater Visualizer' },
 ] as const;
 
+const CATALOG_MODE_LABELS = {
+  audius: { label: 'AUDIUS LIVE', variant: 'accent' as const },
+  mock: { label: 'MOCK', variant: 'amber' as const },
+  remote: { label: 'REMOTE', variant: 'accent' as const },
+};
+
 export function SettingsPage({
   authStore = useAuthStore,
   shellStore = useShellStore,
@@ -32,6 +38,7 @@ export function SettingsPage({
   const activeThemeId = shellStore((state) => state.activeThemeId);
   const setActiveThemeId = shellStore((state) => state.setActiveThemeId);
   const themes = appContainer.themeRegistry.listAll();
+  const catalogBadge = CATALOG_MODE_LABELS[appContainer.env.catalogMode];
 
   const handleLogout = async (): Promise<void> => {
     await logout();
@@ -47,9 +54,14 @@ export function SettingsPage({
             Desktop Settings
           </h1>
         </div>
-        <StatusPill variant={appContainer.env.useMockApi ? 'amber' : 'accent'}>
-          {appContainer.env.useMockApi ? 'Mock Mode' : 'Connected API'}
-        </StatusPill>
+        <div className="flex flex-wrap items-center gap-2">
+          <StatusPill variant={catalogBadge.variant}>
+            Catalog: {catalogBadge.label}
+          </StatusPill>
+          <StatusPill variant={appContainer.env.useMockApi ? 'amber' : 'accent'}>
+            {appContainer.env.useMockApi ? 'Mock Auth' : 'Connected API'}
+          </StatusPill>
+        </div>
       </SurfaceCard>
 
       <SurfaceCard className="p-6 space-y-4">
