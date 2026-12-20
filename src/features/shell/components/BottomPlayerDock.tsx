@@ -277,7 +277,7 @@ export function BottomPlayerDock({
           onClick={toggleRightPane}
           aria-expanded={isRightPaneOpen}
           aria-label={isRightPaneOpen ? 'Tutup Queue' : 'Buka Queue'}
-          className="min-h-11 inline-flex items-center gap-1.5 rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] px-3 text-xs font-medium transition-colors hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+          className="min-h-11 min-w-11 inline-flex items-center justify-center gap-1.5 rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] px-3 text-xs font-medium transition-colors hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
         >
           <PanelRightOpen className="w-4 h-4" aria-hidden="true" />
           <span className="hidden lg:inline">

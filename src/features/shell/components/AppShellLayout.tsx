@@ -135,7 +135,7 @@ export function AppShellLayout({
                 type="button"
                 onClick={() => setQuickSearchOpen(true)}
                 aria-label="Cari di katalog"
-                className="min-h-11 inline-flex items-center gap-2 rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] px-3 text-xs font-medium transition-colors hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+                className="min-h-11 min-w-11 inline-flex items-center justify-center gap-2 rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] px-3 text-xs font-medium transition-colors hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
               >
                 <Search className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span className="hidden sm:inline">Cari</span>
@@ -149,7 +149,7 @@ export function AppShellLayout({
                   type="button"
                   onClick={toggleRightPane}
                   aria-label="Buka panel Queue"
-                  className="min-h-11 inline-flex items-center gap-2 rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] px-3 text-xs font-medium transition-colors hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+                  className="min-h-11 min-w-11 inline-flex items-center justify-center gap-2 rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] px-3 text-xs font-medium transition-colors hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
                 >
                   <PanelRightOpen className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span className="hidden sm:inline">Buka Queue</span>
