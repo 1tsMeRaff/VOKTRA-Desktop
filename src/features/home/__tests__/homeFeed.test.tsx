@@ -51,7 +51,25 @@ describe('HomePage — TanStack Query States & Track Selection', () => {
   });
 
   it('shows loading skeleton then renders tracks and playlists from MockCatalogRepository', async () => {
-    const repo = new MockCatalogRepository({ delayMs: 25 });
+    const baseRepo = new MockCatalogRepository({ delayMs: 25 });
+    const repo: ICatalogRepository = {
+      async getHomeFeed() {
+        const feed = await baseRepo.getHomeFeed();
+        if (!feed.featured) {
+          return feed;
+        }
+        return {
+          ...feed,
+          featured: {
+            ...feed.featured,
+            album: {
+              ...feed.featured.album,
+              coverUrl: 'https://cdn.voktra.test/hero-cover.jpg',
+            },
+          },
+        };
+      },
+    };
     const { shellStore } = renderHomePage(repo);
 
     expect(await screen.findByTestId('home-feed-loading')).toBeTruthy();
@@ -60,6 +78,15 @@ describe('HomePage — TanStack Query States & Track Selection', () => {
       name: /obsidian signal/i,
     });
     expect(screen.getByText('Midnight Metro Run')).toBeTruthy();
+
+    // Verify Hero LCP image hints and intrinsic dimensions
+    const heroImg = screen
+      .getAllByRole('img')
+      .find((img) => img.getAttribute('loading') === 'eager');
+    expect(heroImg).toBeTruthy();
+    expect(heroImg?.getAttribute('fetchpriority')).toBe('high');
+    expect(heroImg?.getAttribute('width')).toBe('112');
+    expect(heroImg?.getAttribute('height')).toBe('112');
 
     const user = userEvent.setup();
     await user.click(trackButtons[0]!);
@@ -83,7 +110,7 @@ describe('HomePage — TanStack Query States & Track Selection', () => {
     await user.click(screen.getByRole('button', { name: /coba lagi/i }));
 
     await waitFor(() => {
-      expect(screen.getByText('Trending Tracks')).toBeTruthy();
+      expect(screen.getByText('Lagu Populer')).toBeTruthy();
     });
     expect(getHomeFeedMock).toHaveBeenCalledTimes(2);
   });

@@ -59,11 +59,14 @@ function RouteFallback() {
   return (
     <div
       data-testid="route-lazy-fallback"
-      className="space-y-4 animate-pulse"
+      role="status"
+      aria-busy="true"
       aria-label="Memuat halaman"
+      className="space-y-4 animate-pulse"
     >
-      <div className="h-40 rounded-[16px] border border-white/[0.08] bg-[#121216]" />
-      <div className="h-12 rounded-[8px] border border-white/[0.06] bg-[#121216]" />
+      <span className="sr-only">Memuat halaman...</span>
+      <div className="h-40 rounded-lg border border-white/[0.08] bg-[#121216]" />
+      <div className="h-12 rounded-md border border-white/[0.06] bg-[#121216]" />
     </div>
   );
 }

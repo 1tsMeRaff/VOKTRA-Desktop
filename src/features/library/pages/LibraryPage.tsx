@@ -14,7 +14,6 @@ import {
   ArtworkFrame,
   formatDurationMs,
   StatusBanner,
-  StatusPill,
   SurfaceCard,
 } from '../../../core/theme/uiPrimitives';
 import {
@@ -75,7 +74,7 @@ export function LibraryPage({
       setDeleteError(
         err instanceof Error && err.message.trim().length > 0
           ? err.message
-          : 'Gagal menghapus playlist.',
+          : 'Gagal menghapus Playlist.',
       );
     }
   };
@@ -98,7 +97,7 @@ export function LibraryPage({
       if (err instanceof DomainValidationError || err instanceof Error) {
         setFormError(err.message);
       } else {
-        setFormError('Gagal membuat playlist.');
+        setFormError('Gagal membuat Playlist.');
       }
     }
   };
@@ -108,13 +107,10 @@ export function LibraryPage({
 
   return (
     <div className="space-y-6">
-      <SurfaceCard className="p-6 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <StatusPill variant="accent">Personal Vault</StatusPill>
-          <h1 className="mt-2 text-2xl md:text-3xl font-semibold tracking-[-0.025em] text-[#F4F4F5]">
-            Library &amp; Playlists
-          </h1>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
+        <h1 className="text-2xl md:text-3xl font-semibold tracking-[-0.025em] text-[#F4F4F5]">
+          Pustaka &amp; Playlist
+        </h1>
 
         <button
           type="button"
@@ -122,7 +118,7 @@ export function LibraryPage({
             setShowCreateForm((prev) => !prev);
             setFormError(null);
           }}
-          className="inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-semibold cursor-pointer transition-transform hover:scale-[1.02] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+          className="min-h-11 inline-flex items-center gap-2 rounded-md px-4 py-2 text-xs font-semibold transition-transform duration-150 hover:scale-[1.01] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
           style={{
             backgroundColor: 'var(--voktra-accent)',
             color: 'var(--voktra-on-accent)',
@@ -131,17 +127,17 @@ export function LibraryPage({
           <Plus className="w-4 h-4" aria-hidden="true" />
           <span>Buat Playlist</span>
         </button>
-      </SurfaceCard>
+      </div>
 
       {showCreateForm ? (
-        <SurfaceCard className="p-6">
+        <SurfaceCard className="p-5 md:p-6">
           <form onSubmit={(e) => void handleCreateSubmit(e)} noValidate className="space-y-4">
             <h2 className="text-base font-semibold text-[#F4F4F5]">Playlist Baru</h2>
 
             {formError ? (
               <div
                 role="alert"
-                className="rounded-[8px] border border-[#FB7185]/40 bg-[#FB7185]/15 text-[#F4F4F5] px-3.5 py-2.5 text-xs font-medium"
+                className="rounded-md border border-[#FB7185]/45 bg-[#FB7185]/15 text-[#F4F4F5] px-3.5 py-2.5 text-xs font-medium"
               >
                 {formError}
               </div>
@@ -159,8 +155,8 @@ export function LibraryPage({
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="Contoh: Midnight Synth Run"
-                className="w-full rounded-[8px] border border-white/[0.1] bg-[#18181D] text-[#F4F4F5] px-3.5 py-2.5 text-sm placeholder:text-[#A1A1AA]/60 focus:border-white/[0.25] focus:outline-none"
+                placeholder="Contoh: Sesi Malam"
+                className="w-full min-h-11 rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] px-3.5 py-2.5 text-sm placeholder:text-[#A1A1AA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
               />
             </div>
 
@@ -177,15 +173,15 @@ export function LibraryPage({
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Maksimal 500 karakter"
-                className="w-full rounded-[8px] border border-white/[0.1] bg-[#18181D] text-[#F4F4F5] px-3.5 py-2.5 text-sm placeholder:text-[#A1A1AA]/60 focus:border-white/[0.25] focus:outline-none"
+                className="w-full min-h-11 rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] px-3.5 py-2.5 text-sm placeholder:text-[#A1A1AA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
               />
             </div>
 
-            <div className="flex gap-2.5">
+            <div className="flex flex-wrap gap-2.5">
               <button
                 type="submit"
                 disabled={createPlaylist.isPending}
-                className="rounded-full px-4 py-2 text-xs font-semibold cursor-pointer disabled:cursor-not-allowed"
+                className="min-h-11 rounded-md px-4 py-2 text-xs font-semibold disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
                 style={{
                   backgroundColor: 'var(--voktra-accent)',
                   color: 'var(--voktra-on-accent)',
@@ -196,7 +192,7 @@ export function LibraryPage({
               <button
                 type="button"
                 onClick={() => setShowCreateForm(false)}
-                className="rounded-full border border-white/[0.1] bg-[#18181D] text-[#F4F4F5] px-4 py-2 text-xs font-medium cursor-pointer hover:bg-white/[0.08]"
+                className="min-h-11 rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] px-4 py-2 text-xs font-medium hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
               >
                 Batal
               </button>
@@ -206,7 +202,7 @@ export function LibraryPage({
       ) : null}
 
       <div
-        className="inline-flex rounded-[10px] border border-white/[0.08] bg-[#121216] p-1 gap-1"
+        className="inline-flex rounded-lg border border-white/[0.08] bg-[#121216] p-1 gap-1"
         role="tablist"
         aria-label="Kategori pustaka"
       >
@@ -215,7 +211,7 @@ export function LibraryPage({
           role="tab"
           aria-selected={activeTab === 'likes'}
           onClick={() => setActiveTab('likes')}
-          className={`rounded-[7px] px-4 py-1.5 text-xs font-semibold cursor-pointer transition-colors ${
+          className={`min-h-11 rounded-md px-4 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5] ${
             activeTab === 'likes' ? '' : 'text-[#A1A1AA] hover:text-[#F4F4F5]'
           }`}
           style={
@@ -227,7 +223,7 @@ export function LibraryPage({
               : undefined
           }
         >
-          Liked Tracks ({likedTracks.length})
+          Trek Disukai ({likedTracks.length})
         </button>
 
         <button
@@ -235,7 +231,7 @@ export function LibraryPage({
           role="tab"
           aria-selected={activeTab === 'playlists'}
           onClick={() => setActiveTab('playlists')}
-          className={`rounded-[7px] px-4 py-1.5 text-xs font-semibold cursor-pointer transition-colors ${
+          className={`min-h-11 rounded-md px-4 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5] ${
             activeTab === 'playlists' ? '' : 'text-[#A1A1AA] hover:text-[#F4F4F5]'
           }`}
           style={
@@ -247,12 +243,25 @@ export function LibraryPage({
               : undefined
           }
         >
-          My Playlists ({playlists.length})
+          Playlist Saya ({playlists.length})
         </button>
       </div>
 
       {activeTab === 'likes' ? (
         <section aria-label="Daftar lagu favorit" className="space-y-1.5">
+          {likedQuery.isLoading ? (
+            <div
+              role="status"
+              aria-busy="true"
+              data-testid="library-likes-loading"
+              className="space-y-2"
+            >
+              <span className="sr-only">Memuat trek disukai...</span>
+              <div className="h-14 rounded-md border border-white/[0.08] bg-[#121216] animate-pulse" />
+              <div className="h-14 rounded-md border border-white/[0.08] bg-[#121216] animate-pulse" />
+            </div>
+          ) : null}
+
           {likedQuery.isError ? (
             <StatusBanner
               title="Gagal Memuat Favorit"
@@ -263,11 +272,17 @@ export function LibraryPage({
             />
           ) : null}
 
-          {likedTracks.length === 0 && !likedQuery.isLoading ? (
-            <SurfaceCard className="p-6">
+          {!likedQuery.isLoading && !likedQuery.isError && likedTracks.length === 0 ? (
+            <SurfaceCard className="p-6 space-y-3">
               <p className="text-sm text-[#A1A1AA]">
-                Belum ada lagu favorit. Ketuk ikon hati pada lagu untuk menyimpannya di sini.
+                Belum ada trek yang disukai. Ketuk ikon hati pada lagu untuk menyimpannya di sini.
               </p>
+              <Link
+                to="/explore"
+                className="min-h-11 inline-flex items-center rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] px-4 py-2 text-xs font-medium hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+              >
+                Jelajahi Katalog
+              </Link>
             </SurfaceCard>
           ) : (
             likedTracks.map((track) => {
@@ -275,22 +290,25 @@ export function LibraryPage({
               return (
                 <div
                   key={track.id}
-                  className={`rounded-[8px] border px-3.5 py-2.5 flex items-center justify-between gap-4 transition-colors ${
+                  className={`rounded-md border px-3 py-1.5 flex items-center justify-between gap-3 transition-colors ${
                     isSelected
-                      ? 'border-white/[0.16] bg-white/[0.08]'
+                      ? 'border-[#6B6B76] bg-white/[0.06]'
                       : 'border-transparent hover:bg-white/[0.04]'
                   }`}
                 >
                   <button
                     type="button"
                     onClick={() => handlePlay(track, likedTracks)}
-                    className="flex-1 min-w-0 text-left flex items-center gap-3 cursor-pointer"
+                    className="flex-1 min-w-0 min-h-11 text-left flex items-center gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5] rounded"
                   >
                     <ArtworkFrame
                       src={track.album.coverUrl}
+                      fallbackSrcs={track.album.coverFallbackUrls}
                       alt={track.album.title}
                       sizeClass="w-10 h-10"
-                      roundedClass="rounded-[6px]"
+                      roundedClass="rounded-md"
+                      width={40}
+                      height={40}
                     />
                     <div className="min-w-0">
                       <p className="text-sm font-medium text-[#F4F4F5] truncate">
@@ -309,6 +327,19 @@ export function LibraryPage({
         </section>
       ) : (
         <section aria-label="Daftar playlist saya" className="space-y-4">
+          {playlistsQuery.isLoading ? (
+            <div
+              role="status"
+              aria-busy="true"
+              data-testid="library-playlists-loading"
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+            >
+              <span className="sr-only">Memuat daftar Playlist...</span>
+              <div className="h-44 rounded-lg border border-white/[0.08] bg-[#121216] animate-pulse" />
+              <div className="h-44 rounded-lg border border-white/[0.08] bg-[#121216] animate-pulse" />
+            </div>
+          ) : null}
+
           {playlistsQuery.isError ? (
             <StatusBanner
               title="Gagal Memuat Playlist"
@@ -327,70 +358,96 @@ export function LibraryPage({
             />
           ) : null}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {playlists.map((playlist) => (
-              <SurfaceCard key={playlist.id} interactive className="p-4 flex flex-col justify-between gap-4">
-                <Link
-                  to="/playlists/$playlistId"
-                  params={{ playlistId: playlist.id }}
-                  className="block space-y-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5] rounded-[8px]"
-                >
-                  <ArtworkFrame
-                    src={playlist.coverUrl}
-                    alt={playlist.title}
-                    sizeClass="w-full aspect-video"
-                    roundedClass="rounded-[8px]"
-                  />
-                  <div>
-                    <h2 className="text-base font-semibold text-[#F4F4F5] truncate">
-                      {playlist.title}
-                    </h2>
-                    <p className="text-xs text-[#A1A1AA] tabular-nums mt-0.5">
-                      {playlist.trackCount} Trek
-                    </p>
-                    {playlist.description ? (
-                      <p className="text-xs text-[#A1A1AA] mt-1 line-clamp-2">
-                        {playlist.description}
-                      </p>
-                    ) : null}
-                  </div>
-                </Link>
-
-                {confirmDeleteId === playlist.id ? (
-                  <div className="self-end flex items-center gap-2">
-                    <button
-                      type="button"
-                      disabled={deletePlaylist.isPending}
-                      onClick={() => void handleConfirmDelete(playlist.id)}
-                      className="rounded-md border border-[#FB7185]/40 bg-[#FB7185] text-[#09090B] px-3 py-1.5 text-xs font-semibold cursor-pointer disabled:cursor-not-allowed"
-                    >
-                      {deletePlaylist.isPending ? 'Menghapus...' : 'Konfirmasi Hapus'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setConfirmDeleteId(null)}
-                      className="rounded-md border border-white/[0.1] bg-[#18181D] text-[#F4F4F5] px-3 py-1.5 text-xs font-medium cursor-pointer hover:bg-white/[0.08]"
-                    >
-                      Batal
-                    </button>
-                  </div>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setDeleteError(null);
-                      setConfirmDeleteId(playlist.id);
-                    }}
-                    aria-label={`Hapus playlist ${playlist.title}`}
-                    className="self-end rounded-md border border-white/[0.08] bg-[#18181D] text-[#A1A1AA] px-3 py-1.5 text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors hover:text-[#FB7185] hover:border-[#FB7185]/30"
+          {!playlistsQuery.isLoading && !playlistsQuery.isError && playlists.length === 0 ? (
+            <SurfaceCard className="p-6 space-y-3">
+              <p className="text-sm text-[#A1A1AA]">
+                Belum ada Playlist. Buat Playlist pertama Anda untuk mengumpulkan trek pilihan.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowCreateForm(true);
+                  setFormError(null);
+                }}
+                className="min-h-11 inline-flex items-center gap-2 rounded-md px-4 py-2 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+                style={{
+                  backgroundColor: 'var(--voktra-accent)',
+                  color: 'var(--voktra-on-accent)',
+                }}
+              >
+                <Plus className="w-4 h-4" aria-hidden="true" />
+                <span>Buat Playlist Pertama</span>
+              </button>
+            </SurfaceCard>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {playlists.map((playlist) => (
+                <SurfaceCard key={playlist.id} interactive className="p-4 flex flex-col justify-between gap-4">
+                  <Link
+                    to="/playlists/$playlistId"
+                    params={{ playlistId: playlist.id }}
+                    className="block space-y-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5] rounded-md"
                   >
-                    <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Hapus</span>
-                  </button>
-                )}
-              </SurfaceCard>
-            ))}
-          </div>
+                    <ArtworkFrame
+                      src={playlist.coverUrl}
+                      fallbackSrcs={playlist.coverFallbackUrls}
+                      alt={playlist.title}
+                      sizeClass="w-full aspect-video"
+                      roundedClass="rounded-md"
+                      width={360}
+                      height={202}
+                    />
+                    <div>
+                      <h2 className="text-base font-semibold text-[#F4F4F5] truncate">
+                        {playlist.title}
+                      </h2>
+                      <p className="text-xs text-[#A1A1AA] tabular-nums mt-0.5">
+                        {playlist.trackCount} Trek
+                      </p>
+                      {playlist.description ? (
+                        <p className="text-xs text-[#A1A1AA] mt-1 line-clamp-2">
+                          {playlist.description}
+                        </p>
+                      ) : null}
+                    </div>
+                  </Link>
+
+                  {confirmDeleteId === playlist.id ? (
+                    <div className="self-end flex items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={deletePlaylist.isPending}
+                        onClick={() => void handleConfirmDelete(playlist.id)}
+                        className="min-h-11 rounded-md bg-[#FB7185] text-[#09090B] px-3.5 py-2 text-xs font-semibold disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+                      >
+                        {deletePlaylist.isPending ? 'Menghapus...' : 'Konfirmasi Hapus'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteId(null)}
+                        className="min-h-11 rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] px-3.5 py-2 text-xs font-medium hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+                      >
+                        Batal
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDeleteError(null);
+                        setConfirmDeleteId(playlist.id);
+                      }}
+                      aria-label={`Hapus playlist ${playlist.title}`}
+                      className="self-end min-h-11 rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] px-3.5 py-2 text-xs font-medium inline-flex items-center gap-1.5 transition-colors hover:text-[#FB7185] hover:border-[#FB7185] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+                    >
+                      <Trash2 className="w-4 h-4" aria-hidden="true" />
+                      <span>Hapus</span>
+                    </button>
+                  )}
+                </SurfaceCard>
+              ))}
+            </div>
+          )}
         </section>
       )}
     </div>

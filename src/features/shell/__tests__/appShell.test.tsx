@@ -69,7 +69,7 @@ describe('3-Pane Persistent App Shell (AppShellLayout)', () => {
     // Toggle right pane closed and reopened
     await user.click(screen.getByRole('button', { name: /tutup panel konteks/i }));
     expect(screen.queryByTestId('right-context-pane')).toBeNull();
-    await user.click(screen.getByRole('button', { name: /buka inspector/i }));
+    await user.click(screen.getByRole('button', { name: /buka panel queue/i }));
     expect(screen.getByTestId('right-context-pane')).toBeTruthy();
 
     // Select a track in HomePage, then navigate to /library and /explore
@@ -79,14 +79,14 @@ describe('3-Pane Persistent App Shell (AppShellLayout)', () => {
     await user.click(trackButtons[0]!);
     expect(shellStore.getState().selectedTrack?.title).toBe('Last Train to Shibuya');
 
-    await user.click(screen.getByRole('link', { name: /library/i }));
+    await user.click(screen.getByRole('link', { name: /pustaka/i }));
     await waitFor(() => {
-      expect(screen.getByText('Library & Playlists')).toBeTruthy();
+      expect(screen.getByText('Pustaka & Playlist')).toBeTruthy();
     });
 
-    await user.click(screen.getByRole('link', { name: /explore/i }));
+    await user.click(screen.getByRole('link', { name: /jelajah/i }));
     await waitFor(() => {
-      expect(screen.getByText('Explore & Search')).toBeTruthy();
+      expect(screen.getByText('Jelajah & Pencarian')).toBeTruthy();
     });
 
     // Bottom dock instance and selectedTrack remain intact across route transitions

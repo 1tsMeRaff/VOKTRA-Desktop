@@ -12,7 +12,6 @@ import {
   formatDurationMs,
   SectionHeader,
   StatusBanner,
-  StatusPill,
   SurfaceCard,
 } from '../../../core/theme/uiPrimitives';
 import { AddToPlaylistButton } from '../../library/components/AddToPlaylistButton';
@@ -50,12 +49,19 @@ export function HomePage({
 
   if (isLoading) {
     return (
-      <section aria-label="Memuat Home Feed" data-testid="home-feed-loading" className="space-y-6">
-        <div className="h-48 rounded-[16px] border border-white/[0.08] bg-[#121216] animate-pulse" />
+      <section
+        aria-label="Memuat beranda"
+        aria-busy="true"
+        role="status"
+        data-testid="home-feed-loading"
+        className="space-y-6"
+      >
+        <span className="sr-only">Memuat katalog musik...</span>
+        <div className="h-44 rounded-lg border border-white/[0.08] bg-[#121216] animate-pulse" />
         <div className="space-y-2.5">
-          <div className="h-14 rounded-[8px] border border-white/[0.06] bg-[#121216] animate-pulse" />
-          <div className="h-14 rounded-[8px] border border-white/[0.06] bg-[#121216] animate-pulse" />
-          <div className="h-14 rounded-[8px] border border-white/[0.06] bg-[#121216] animate-pulse" />
+          <div className="h-14 rounded-md border border-white/[0.08] bg-[#121216] animate-pulse" />
+          <div className="h-14 rounded-md border border-white/[0.08] bg-[#121216] animate-pulse" />
+          <div className="h-14 rounded-md border border-white/[0.08] bg-[#121216] animate-pulse" />
         </div>
       </section>
     );
@@ -63,10 +69,10 @@ export function HomePage({
 
   if (isError) {
     return (
-      <section aria-label="Gagal memuat Home Feed" className="space-y-4">
+      <section aria-label="Gagal memuat beranda" className="space-y-4">
         <StatusBanner
           title="Koneksi Katalog Terputus"
-          message={error?.message ?? 'Gagal memuat Home Feed.'}
+          message={error?.message ?? 'Gagal memuat katalog beranda.'}
           tone="error"
           actionLabel="Coba Lagi"
           onAction={() => void refetch()}
@@ -81,14 +87,13 @@ export function HomePage({
 
   if (!featured && tracks.length === 0 && playlists.length === 0) {
     return (
-      <section aria-label="Home Feed kosong" data-testid="home-feed-empty">
+      <section aria-label="Beranda kosong" data-testid="home-feed-empty">
         <SurfaceCard className="p-10 text-center space-y-2.5">
-          <StatusPill variant="neutral">Katalog Kosong</StatusPill>
           <h1 className="text-2xl font-semibold tracking-[-0.025em] text-[#F4F4F5]">
             Belum Ada Konten Katalog
           </h1>
           <p className="text-sm text-[#A1A1AA]">
-            Katalog lagu dan playlist akan muncul di sini setelah tersedia.
+            Katalog lagu dan Playlist akan muncul di sini setelah tersedia.
           </p>
         </SurfaceCard>
       </section>
@@ -98,32 +103,28 @@ export function HomePage({
   return (
     <div className="space-y-9">
       {featured ? (
-        <section aria-label="Sinyal unggulan">
-          <div className="relative overflow-hidden rounded-[16px] border border-white/[0.08] bg-[#121216] p-6 md:p-8 flex flex-wrap items-center justify-between gap-6">
-            <div
-              className="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full opacity-15 blur-3xl"
-              style={{ backgroundColor: 'var(--voktra-accent)' }}
-              aria-hidden="true"
-            />
-            <div className="relative flex flex-wrap items-center gap-6 max-w-2xl">
+        <section aria-label="Trek unggulan">
+          <div className="rounded-lg border border-white/[0.08] bg-[#121216] p-5 md:p-8 flex flex-wrap items-center justify-between gap-6">
+            <div className="flex flex-wrap items-center gap-5 max-w-2xl min-w-0">
               <ArtworkFrame
                 src={featured.album.coverUrl}
                 fallbackSrcs={featured.album.coverFallbackUrls}
                 alt={featured.album.title}
                 sizeClass="w-24 h-24 md:w-28 md:h-28"
-                roundedClass="rounded-[12px]"
-                className="shadow-xl"
+                roundedClass="rounded-lg"
+                priority
+                width={112}
+                height={112}
               />
-              <div className="space-y-2">
-                <StatusPill variant="accent">Featured Track</StatusPill>
-                <h1 className="text-2xl md:text-4xl font-semibold tracking-[-0.03em] text-[#F4F4F5]">
+              <div className="space-y-1.5 min-w-0">
+                <h1 className="text-2xl md:text-4xl font-semibold tracking-[-0.03em] text-[#F4F4F5] break-words">
                   {featured.title}
                 </h1>
                 <p className="text-sm text-[#A1A1AA]">
                   <Link
                     to="/artists/$artistId"
                     params={{ artistId: featured.artist.id }}
-                    className="font-medium text-[#F4F4F5] hover:underline underline-offset-4"
+                    className="font-medium text-[#F4F4F5] hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5] rounded"
                   >
                     {featured.artist.name}
                   </Link>
@@ -131,7 +132,7 @@ export function HomePage({
                   <Link
                     to="/albums/$albumId"
                     params={{ albumId: featured.album.id }}
-                    className="text-[#A1A1AA] hover:text-[#F4F4F5] hover:underline underline-offset-4"
+                    className="text-[#A1A1AA] hover:text-[#F4F4F5] hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5] rounded"
                   >
                     {featured.album.title}
                   </Link>
@@ -143,7 +144,7 @@ export function HomePage({
             <button
               type="button"
               onClick={() => handlePlay(featured, tracks)}
-              className="relative inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold cursor-pointer transition-transform hover:scale-[1.02] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+              className="min-h-11 inline-flex items-center gap-2 rounded-md px-6 py-3 text-sm font-semibold transition-colors duration-150 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
               style={{
                 backgroundColor: 'var(--voktra-accent)',
                 color: 'var(--voktra-on-accent)',
@@ -156,10 +157,10 @@ export function HomePage({
         </section>
       ) : null}
 
-      <section aria-label="Daftar trek rekomendasi" className="space-y-4">
+      <section aria-label="Daftar lagu populer" className="space-y-4">
         <SectionHeader
-          title="Trending Tracks"
-          subtitle={`${tracks.length} trek pilihan`}
+          title="Lagu Populer"
+          subtitle={`${tracks.length} trek tersedia`}
         />
 
         <div className="space-y-1">
@@ -169,9 +170,9 @@ export function HomePage({
             return (
               <div
                 key={track.id}
-                className={`group rounded-[8px] border px-3.5 py-2.5 flex items-center justify-between gap-4 transition-colors ${
+                className={`group rounded-md border px-2.5 sm:px-3.5 py-1.5 flex items-center justify-between gap-2 sm:gap-4 transition-colors ${
                   isSelected
-                    ? 'border-white/[0.16] bg-white/[0.08]'
+                    ? 'border-[#6B6B76] bg-white/[0.06]'
                     : 'border-transparent hover:bg-white/[0.04]'
                 }`}
               >
@@ -179,9 +180,9 @@ export function HomePage({
                   type="button"
                   onClick={() => handlePlay(track, tracks)}
                   aria-pressed={isSelected}
-                  className="flex-1 min-w-0 text-left flex items-center justify-between gap-4 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+                  className="flex-1 min-w-0 min-h-11 text-left flex items-center justify-between gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5] rounded"
                 >
-                  <div className="flex items-center gap-3.5 min-w-0">
+                  <div className="flex items-center gap-3 min-w-0">
                     <span
                       className="text-xs font-medium tabular-nums w-5 shrink-0 text-right"
                       style={{
@@ -195,7 +196,9 @@ export function HomePage({
                       fallbackSrcs={track.album.coverFallbackUrls}
                       alt={track.album.title}
                       sizeClass="w-10 h-10"
-                      roundedClass="rounded-[6px]"
+                      roundedClass="rounded-md"
+                      width={40}
+                      height={40}
                     />
                     <div className="min-w-0">
                       <p className="text-sm font-medium text-[#F4F4F5] truncate">
@@ -207,16 +210,16 @@ export function HomePage({
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-5 shrink-0 text-xs text-[#A1A1AA]">
-                    <span className="hidden sm:inline">
-                      {track.genre ?? 'Electronic'}
+                  <div className="flex items-center gap-4 shrink-0 text-xs text-[#A1A1AA]">
+                    <span className="hidden md:inline">
+                      {track.genre ?? 'Elektronik'}
                     </span>
                     <span className="tabular-nums font-medium">
                       {formatDurationMs(track.durationMs)}
                     </span>
                   </div>
                 </button>
-                <div className="flex items-center gap-1 shrink-0">
+                <div className="flex items-center gap-1.5 shrink-0">
                   <AddToPlaylistButton track={track} />
                   <LikeButton track={track} likedRepository={likedRepository} />
                 </div>
@@ -229,7 +232,7 @@ export function HomePage({
       {playlists.length > 0 ? (
         <section aria-label="Playlist pilihan" className="space-y-4">
           <SectionHeader
-            title="Curated Playlists"
+            title="Playlist Pilihan"
             subtitle={`${playlists.length} koleksi`}
           />
 
@@ -239,7 +242,7 @@ export function HomePage({
                 key={playlist.id}
                 to="/playlists/$playlistId"
                 params={{ playlistId: playlist.id }}
-                className="group block focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5] rounded-[10px]"
+                className="group block focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5] rounded-lg"
               >
                 <SurfaceCard interactive className="p-4 space-y-3 h-full">
                   <div className="relative">
@@ -248,10 +251,12 @@ export function HomePage({
                       fallbackSrcs={playlist.coverFallbackUrls}
                       alt={playlist.title}
                       sizeClass="w-full aspect-square"
-                      roundedClass="rounded-[8px]"
+                      roundedClass="rounded-md"
+                      width={360}
+                      height={360}
                     />
                     <span
-                      className="absolute bottom-2.5 right-2.5 w-10 h-10 rounded-full flex items-center justify-center shadow-lg opacity-0 translate-y-1 transition-all duration-200 group-hover:opacity-100 group-hover:translate-y-0 group-focus-visible:opacity-100 group-focus-visible:translate-y-0"
+                      className="absolute bottom-2.5 right-2.5 w-11 h-11 rounded-full flex items-center justify-center opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-visible:opacity-100 transition-opacity duration-150"
                       style={{
                         backgroundColor: 'var(--voktra-accent)',
                         color: 'var(--voktra-on-accent)',

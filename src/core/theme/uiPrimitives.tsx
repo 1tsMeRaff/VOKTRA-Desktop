@@ -17,22 +17,22 @@ const PILL_STYLES: Record<StatusPillVariant, CSSProperties> = {
   amber: {
     backgroundColor: 'rgba(251, 191, 36, 0.14)',
     color: '#FBBF24',
-    borderColor: 'rgba(251, 191, 36, 0.28)',
+    borderColor: 'rgba(251, 191, 36, 0.36)',
   },
   yellow: {
     backgroundColor: 'rgba(251, 191, 36, 0.14)',
     color: '#FBBF24',
-    borderColor: 'rgba(251, 191, 36, 0.28)',
+    borderColor: 'rgba(251, 191, 36, 0.36)',
   },
   crimson: {
     backgroundColor: 'rgba(251, 113, 133, 0.14)',
     color: '#FB7185',
-    borderColor: 'rgba(251, 113, 133, 0.28)',
+    borderColor: 'rgba(251, 113, 133, 0.36)',
   },
   neutral: {
     backgroundColor: 'rgba(255, 255, 255, 0.06)',
-    color: '#A1A1AA',
-    borderColor: 'rgba(255, 255, 255, 0.1)',
+    color: '#F4F4F5',
+    borderColor: '#6B6B76',
   },
 };
 
@@ -63,11 +63,11 @@ export function SurfaceCard({
   interactive = false,
 }: SurfaceCardProps) {
   const interactiveClasses = interactive
-    ? 'transition-colors duration-200 hover:bg-[#18181D] hover:border-white/[0.16]'
+    ? 'transition-colors duration-150 hover:bg-[#18181D] hover:border-[#6B6B76]'
     : '';
   return (
     <div
-      className={`rounded-[10px] border border-white/[0.08] bg-[#121216] ${interactiveClasses} ${className}`.trim()}
+      className={`rounded-lg border border-white/[0.08] bg-[#121216] ${interactiveClasses} ${className}`.trim()}
     >
       {children}
     </div>
@@ -81,6 +81,10 @@ interface ArtworkFrameProps {
   readonly sizeClass?: string;
   readonly roundedClass?: string;
   readonly className?: string;
+  readonly priority?: boolean;
+  readonly width?: number;
+  readonly height?: number;
+  readonly bordered?: boolean;
 }
 
 export function ArtworkFrame({
@@ -88,8 +92,12 @@ export function ArtworkFrame({
   fallbackSrcs,
   alt,
   sizeClass = 'w-12 h-12',
-  roundedClass = 'rounded-[10px]',
+  roundedClass = 'rounded-md',
   className = '',
+  priority = false,
+  width = 480,
+  height = 480,
+  bordered = false,
 }: ArtworkFrameProps) {
   const candidates = [
     ...(src ? [src] : []),
@@ -103,17 +111,21 @@ export function ArtworkFrame({
   }, [candidatesKey]);
 
   const activeSrc = candidates[candidateIndex] ?? null;
+  const borderClass = bordered ? 'border border-white/[0.08]' : '';
 
   return (
     <div
-      className={`relative shrink-0 overflow-hidden border border-white/[0.08] bg-[#18181D] flex items-center justify-center ${sizeClass} ${roundedClass} ${className}`.trim()}
+      className={`relative shrink-0 overflow-hidden bg-[#18181D] flex items-center justify-center ${borderClass} ${sizeClass} ${roundedClass} ${className}`.trim()}
     >
       {activeSrc ? (
         <img
           src={activeSrc}
           alt={alt}
+          width={width}
+          height={height}
           className="h-full w-full object-cover"
-          loading="lazy"
+          loading={priority ? 'eager' : 'lazy'}
+          fetchPriority={priority ? 'high' : 'auto'}
           onError={() => {
             setCandidateIndex((prev) => prev + 1);
           }}
@@ -164,17 +176,17 @@ interface StatusBannerProps {
 const BANNER_TONE_STYLES: Record<'error' | 'warning' | 'info', CSSProperties> = {
   error: {
     backgroundColor: 'rgba(251, 113, 133, 0.12)',
-    borderColor: 'rgba(251, 113, 133, 0.32)',
+    borderColor: 'rgba(251, 113, 133, 0.36)',
     color: '#F4F4F5',
   },
   warning: {
     backgroundColor: 'rgba(251, 191, 36, 0.12)',
-    borderColor: 'rgba(251, 191, 36, 0.32)',
+    borderColor: 'rgba(251, 191, 36, 0.36)',
     color: '#F4F4F5',
   },
   info: {
     backgroundColor: 'rgba(34, 211, 238, 0.12)',
-    borderColor: 'rgba(34, 211, 238, 0.32)',
+    borderColor: 'rgba(34, 211, 238, 0.36)',
     color: '#F4F4F5',
   },
 };
@@ -195,7 +207,7 @@ export function StatusBanner({
   return (
     <div
       role={tone === 'error' ? 'alert' : 'status'}
-      className="rounded-[10px] border px-4 py-3.5 flex flex-wrap items-center justify-between gap-4"
+      className="rounded-lg border px-4 py-3.5 flex flex-wrap items-center justify-between gap-4"
       style={BANNER_TONE_STYLES[tone]}
     >
       <div>
@@ -211,7 +223,7 @@ export function StatusBanner({
         <button
           type="button"
           onClick={onAction}
-          className="rounded-md border border-white/[0.14] bg-[#18181D] text-[#F4F4F5] px-3.5 py-1.5 text-xs font-medium cursor-pointer transition-colors hover:bg-white/[0.1] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+          className="min-h-11 rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] px-4 py-2 text-xs font-medium transition-colors hover:bg-white/[0.1] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
         >
           {actionLabel}
         </button>

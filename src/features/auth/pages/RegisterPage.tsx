@@ -133,7 +133,7 @@ export function RegisterPage({ authStore = useAuthStore }: RegisterPageProps) {
               }));
             }}
             placeholder="contoh: rafi_voktra (3-30 karakter)"
-            className="w-full rounded-[8px] border border-white/[0.1] bg-[#18181D] text-[#F4F4F5] px-3.5 py-2.5 text-sm placeholder:text-[#A1A1AA]/60 focus:border-white/[0.25] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+            className="w-full min-h-11 rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] px-3.5 py-2.5 text-sm placeholder:text-[#A1A1AA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
             aria-invalid={Boolean(fieldErrors.username)}
           />
           {fieldErrors.username ? (
@@ -165,7 +165,7 @@ export function RegisterPage({ authStore = useAuthStore }: RegisterPageProps) {
               }));
             }}
             placeholder="nama@domain.app"
-            className="w-full rounded-[8px] border border-white/[0.1] bg-[#18181D] text-[#F4F4F5] px-3.5 py-2.5 text-sm placeholder:text-[#A1A1AA]/60 focus:border-white/[0.25] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+            className="w-full min-h-11 rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] px-3.5 py-2.5 text-sm placeholder:text-[#A1A1AA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
             aria-invalid={Boolean(fieldErrors.email)}
           />
           {fieldErrors.email ? (
@@ -197,7 +197,7 @@ export function RegisterPage({ authStore = useAuthStore }: RegisterPageProps) {
               }));
             }}
             placeholder="Minimal 8 karakter dengan huruf dan angka"
-            className="w-full rounded-[8px] border border-white/[0.1] bg-[#18181D] text-[#F4F4F5] px-3.5 py-2.5 text-sm placeholder:text-[#A1A1AA]/60 focus:border-white/[0.25] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+            className="w-full min-h-11 rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] px-3.5 py-2.5 text-sm placeholder:text-[#A1A1AA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
             aria-invalid={Boolean(fieldErrors.password)}
           />
           {fieldErrors.password ? (
@@ -210,7 +210,7 @@ export function RegisterPage({ authStore = useAuthStore }: RegisterPageProps) {
         <button
           type="submit"
           disabled={isLoading}
-          className="rounded-full px-6 py-2.5 text-sm font-semibold cursor-pointer transition-transform hover:scale-[1.02] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+          className="min-h-11 rounded-md px-6 py-2.5 text-sm font-semibold transition-transform duration-150 hover:scale-[1.01] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
           style={{
             backgroundColor: activeTheme.accentHex,
             color: activeTheme.onAccentHex,
@@ -224,7 +224,7 @@ export function RegisterPage({ authStore = useAuthStore }: RegisterPageProps) {
         <span className="text-[#A1A1AA]">Sudah memiliki akun?</span>
         <Link
           to="/login"
-          className="rounded-full border border-white/[0.1] bg-[#18181D] text-[#F4F4F5] px-4 py-1.5 text-xs font-medium hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+          className="min-h-11 inline-flex items-center rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] px-4 py-2 text-xs font-medium hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
         >
           Kembali ke Login
         </Link>

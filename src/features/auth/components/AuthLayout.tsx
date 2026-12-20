@@ -29,15 +29,9 @@ export function AuthLayout({
   return (
     <main
       style={themeVars}
-      className="relative min-h-screen overflow-hidden bg-[#09090B] text-[#F4F4F5] flex items-center justify-center p-4 md:p-8"
+      className="min-h-dvh bg-[#09090B] text-[#F4F4F5] flex items-center justify-center p-4 md:p-8"
     >
-      <div
-        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[420px] w-[420px] rounded-full opacity-15 blur-3xl"
-        style={{ backgroundColor: activeTheme.accentHex }}
-        aria-hidden="true"
-      />
-
-      <div className="relative w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 rounded-[16px] border border-white/[0.1] bg-[#121216] shadow-2xl overflow-hidden">
+      <div className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 rounded-lg border border-white/[0.08] bg-[#121216] overflow-hidden">
         <aside className="lg:col-span-5 p-6 md:p-8 border-b lg:border-b-0 lg:border-r border-white/[0.08] bg-[#18181D] flex flex-col justify-between gap-6">
           <div>
             <StatusPill variant={modeBadge.variant}>
@@ -52,7 +46,7 @@ export function AuthLayout({
           </div>
 
           <div className="space-y-4">
-            <div className="rounded-[10px] border border-white/[0.08] bg-[#121216] p-4">
+            <div className="border-t border-white/[0.08] pt-4">
               <p className="text-xs font-medium text-[#A1A1AA]">
                 Akses Sesi Desktop
               </p>
@@ -70,15 +64,17 @@ export function AuthLayout({
                     type="button"
                     onClick={() => onThemeChange(option.key)}
                     aria-pressed={isSelected}
-                    className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5] ${
+                    className={`min-h-11 inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5] ${
                       isSelected
-                        ? 'border-white/[0.25] bg-white/[0.1] text-[#F4F4F5]'
+                        ? 'border-[#6B6B76] bg-white/[0.08] text-[#F4F4F5]'
                         : 'border-white/[0.08] bg-transparent text-[#A1A1AA] hover:text-[#F4F4F5]'
                     }`}
                   >
                     <span
                       className="w-2.5 h-2.5 rounded-full shrink-0"
-                      style={{ backgroundColor: option.accentHex }}
+                      style={{
+                        backgroundColor: isSelected ? option.accentHex : '#52525B',
+                      }}
                       aria-hidden="true"
                     />
                     <span>{option.displayName}</span>

@@ -64,12 +64,12 @@ export class AppErrorBoundary extends Component<
     }
 
     return (
-      <main className="min-h-screen bg-[#09090B] text-[#F4F4F5] flex items-center justify-center p-6">
+      <main className="min-h-dvh bg-[#09090B] text-[#F4F4F5] flex items-center justify-center p-6">
         <section
           role="alert"
-          className="w-full max-w-xl rounded-[16px] border border-white/[0.1] bg-[#121216] p-8 space-y-5 shadow-2xl"
+          className="w-full max-w-xl rounded-lg border border-white/[0.08] bg-[#121216] p-8 space-y-5"
         >
-          <div className="inline-flex items-center rounded-full border border-[#FB7185]/30 bg-[#FB7185]/15 text-[#FB7185] px-3 py-1 text-xs font-medium">
+          <div className="inline-flex items-center rounded-full border border-[#FB7185]/40 bg-[#FB7185]/15 text-[#FB7185] px-3 py-1 text-xs font-medium">
             Error Aplikasi
           </div>
 
@@ -83,15 +83,19 @@ export class AppErrorBoundary extends Component<
             <button
               type="button"
               onClick={this.handleReset}
-              className="rounded-full bg-[#22D3EE] text-[#09090B] px-5 py-2.5 text-xs font-semibold cursor-pointer transition-transform hover:scale-[1.02] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+              className="inline-flex items-center min-h-11 rounded-md px-5 py-2.5 text-xs font-semibold cursor-pointer transition-colors hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+              style={{
+                backgroundColor: 'var(--voktra-accent, #22D3EE)',
+                color: 'var(--voktra-on-accent, #09090B)',
+              }}
             >
               Muat Ulang
             </button>
             <a
               href="/"
-              className="rounded-full border border-white/[0.1] bg-[#18181D] text-[#F4F4F5] px-5 py-2.5 text-xs font-medium hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+              className="inline-flex items-center min-h-11 rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] px-5 py-2.5 text-xs font-medium hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
             >
-              Kembali ke Home
+              Kembali ke Beranda
             </a>
           </div>
         </section>

@@ -6,7 +6,6 @@ import {
   ArtworkFrame,
   SectionHeader,
   StatusBanner,
-  StatusPill,
   SurfaceCard,
 } from '../../../core/theme/uiPrimitives';
 import {
@@ -57,9 +56,9 @@ export function ArtistDetailPage({
         />
         <Link
           to="/"
-          className="inline-block rounded-full border border-white/[0.1] bg-[#18181D] text-[#F4F4F5] px-4 py-2 text-xs font-medium hover:bg-white/[0.08]"
+          className="inline-flex items-center min-h-11 rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] px-4 py-2 text-xs font-medium hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
         >
-          Kembali ke Home
+          Kembali ke Beranda
         </Link>
       </div>
     );
@@ -67,16 +66,17 @@ export function ArtistDetailPage({
 
   return (
     <div className="space-y-7">
-      <SurfaceCard className="p-6 md:p-8 flex flex-wrap items-center gap-6 rounded-[16px]">
+      <SurfaceCard className="p-6 md:p-8 flex flex-wrap items-center gap-6 rounded-lg">
         <ArtworkFrame
           src={data.imageUrl}
           alt={data.name}
           sizeClass="w-24 h-24 md:w-32 md:h-32"
           roundedClass="rounded-full"
-          className="shadow-xl"
+          width={128}
+          height={128}
+          priority
         />
         <div className="space-y-2 max-w-2xl">
-          <StatusPill variant="accent">Artist</StatusPill>
           <h1 className="text-2xl md:text-4xl font-semibold tracking-[-0.025em] text-[#F4F4F5]">
             {data.name}
           </h1>
@@ -85,7 +85,7 @@ export function ArtistDetailPage({
       </SurfaceCard>
 
       <section aria-label="Lagu populer artis" className="space-y-3">
-        <SectionHeader title="Top Tracks" />
+        <SectionHeader title="Trek Teratas" />
         <DetailTrackList
           tracks={data.topTracks}
           selectedTrackId={currentTrack?.id ?? selectedTrack?.id}
@@ -98,14 +98,14 @@ export function ArtistDetailPage({
       </section>
 
       <section aria-label="Diskografi album" className="space-y-3">
-        <SectionHeader title={`Discography (${data.albums.length})`} />
+        <SectionHeader title={`Diskografi (${data.albums.length})`} />
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {data.albums.map((album) => (
             <Link
               key={album.id}
               to="/albums/$albumId"
               params={{ albumId: album.id }}
-              className="block rounded-[10px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+              className="block rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
             >
               <SurfaceCard interactive className="p-4 flex items-center gap-3.5">
                 <ArtworkFrame
@@ -113,7 +113,9 @@ export function ArtistDetailPage({
                   fallbackSrcs={album.coverFallbackUrls}
                   alt={album.title}
                   sizeClass="w-12 h-12"
-                  roundedClass="rounded-[8px]"
+                  roundedClass="rounded-md"
+                  width={48}
+                  height={48}
                 />
                 <div className="min-w-0">
                   <p className="text-sm font-semibold text-[#F4F4F5] truncate">

@@ -20,7 +20,10 @@ import { createAuthStore } from '../../auth/store/useAuthStore';
 import { createPlayerStore } from '../../player/store/usePlayerStore';
 import { createShellStore } from '../../shell/store/useShellStore';
 
-async function setupLibraryApp(initialPath = '/library') {
+async function setupLibraryApp(
+  initialPath = '/library',
+  customLibraryRepo?: MockLibraryRepository,
+) {
   const tokenStore = new InMemoryTokenStore();
   const authRepo = new MockAuthRepository(tokenStore);
   const authStore = createAuthStore(authRepo, tokenStore);
@@ -31,7 +34,7 @@ async function setupLibraryApp(initialPath = '/library') {
   });
 
   const audioEngine = new MockAudioEngine();
-  const libraryRepo = new MockLibraryRepository();
+  const libraryRepo = customLibraryRepo ?? new MockLibraryRepository();
   const playerStore = createPlayerStore({
     audioEngine,
     repeatRegistry: new RepeatStrategyRegistry([
@@ -83,7 +86,7 @@ describe('LibraryPage, Optimistic Like & Playlist DnD Reorder', () => {
     const { audioEngine, libraryRepo } = await setupLibraryApp('/library');
     const user = userEvent.setup();
 
-    expect(await screen.findByText('Library & Playlists')).toBeTruthy();
+    expect(await screen.findByText('Pustaka & Playlist')).toBeTruthy();
     expect(await screen.findByText('Neon Velvet Overdrive')).toBeTruthy();
 
     // Unlike Neon Velvet Overdrive -> succeeds
@@ -165,6 +168,29 @@ describe('LibraryPage, Optimistic Like & Playlist DnD Reorder', () => {
     });
 
     expect(window.localStorage.length).toBe(0);
+    audioEngine.dispose();
+  });
+
+  it('shows accessible loading state and empty-state CTAs on both Library tabs', async () => {
+    const emptyRepo = new MockLibraryRepository({ delayMs: 25, seedDemoData: false });
+    const { audioEngine } = await setupLibraryApp('/library', emptyRepo);
+    const user = userEvent.setup();
+
+    const loadingStatus = await screen.findByRole('status');
+    expect(loadingStatus.getAttribute('aria-busy')).toBe('true');
+
+    expect(
+      await screen.findByRole('link', { name: /jelajahi katalog/i }),
+    ).toBeTruthy();
+
+    await user.click(screen.getByRole('tab', { name: /playlist saya/i }));
+    const createCta = await screen.findByRole('button', {
+      name: /buat playlist pertama/i,
+    });
+    expect(createCta).toBeTruthy();
+    await user.click(createCta);
+    expect(await screen.findByLabelText(/judul playlist/i)).toBeTruthy();
+
     audioEngine.dispose();
   });
 });

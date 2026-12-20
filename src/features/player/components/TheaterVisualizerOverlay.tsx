@@ -1,12 +1,11 @@
 import { Pause, Play, SkipBack, SkipForward, X } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import type { StoreApi, UseBoundStore } from 'zustand';
+import { useFocusTrap } from '../../../core/a11y/useFocusTrap';
 import type { IFrequencyDataProvider } from '../../../core/contracts/audio.contracts';
 import {
   ArtworkFrame,
   formatDurationMs,
-  StatusPill,
-  SurfaceCard,
 } from '../../../core/theme/uiPrimitives';
 import type { PlayerState } from '../store/usePlayerStore';
 
@@ -26,6 +25,9 @@ export function TheaterVisualizerOverlay({
   accentHex,
 }: TheaterVisualizerOverlayProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+
   const currentTrack = playerStore((state) => state.currentTrack);
   const isPlaying = playerStore((state) => state.isPlaying);
   const currentTimeMs = playerStore((state) => state.currentTimeMs);
@@ -34,21 +36,12 @@ export function TheaterVisualizerOverlay({
   const previousTrack = playerStore((state) => state.previousTrack);
   const nextTrack = playerStore((state) => state.nextTrack);
 
-  useEffect(() => {
-    if (!isOpen) {
-      return undefined;
-    }
-    const handleKeyDown = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isOpen, onClose]);
+  useFocusTrap({
+    isOpen,
+    containerRef: dialogRef,
+    onClose,
+    initialFocusRef: closeButtonRef,
+  });
 
   useEffect(() => {
     if (!isOpen) {
@@ -123,54 +116,54 @@ export function TheaterVisualizerOverlay({
 
   return (
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label="Theater Visualizer Mode"
       data-testid="theater-visualizer-overlay"
-      className="fixed inset-0 z-50 bg-[#09090B]/95 backdrop-blur-2xl p-6 md:p-10 flex flex-col justify-between overflow-hidden"
+      className="fixed inset-0 z-50 bg-[#09090B] p-5 md:p-10 flex flex-col justify-between overflow-hidden"
     >
-      <div
-        className="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 h-96 w-96 rounded-full opacity-15 blur-3xl"
-        style={{ backgroundColor: accentHex }}
-        aria-hidden="true"
-      />
-
-      <div className="relative flex items-center justify-between border-b border-white/[0.08] pb-4">
-        <div className="flex items-center gap-3">
-          <StatusPill variant="accent">Theater Visualizer</StatusPill>
-          <span className="text-xs text-[#A1A1AA]">
+      <div className="flex items-center justify-between border-b border-white/[0.08] pb-4 gap-3">
+        <div className="min-w-0">
+          <h2 className="text-base font-semibold tracking-[-0.02em] text-[#F4F4F5]">
+            Visualisasi Audio
+          </h2>
+          <p className="text-xs text-[#A1A1AA]">
             Tekan Esc untuk keluar
-          </span>
+          </p>
         </div>
 
         <button
+          ref={closeButtonRef}
           type="button"
           onClick={onClose}
           aria-label="Tutup Theater Visualizer"
-          className="rounded-full border border-white/[0.1] bg-[#18181D] text-[#A1A1AA] p-2 cursor-pointer transition-colors hover:text-[#F4F4F5] hover:border-white/[0.2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+          className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] transition-colors hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
         >
           <X className="w-5 h-5" aria-hidden="true" />
         </button>
       </div>
 
-      <div className="relative flex-1 min-h-0 flex flex-col items-center justify-center gap-6 py-6">
-        <SurfaceCard className="w-full max-w-4xl p-6 md:p-8 space-y-6 rounded-[16px] bg-[#121216]/90">
+      <div className="flex-1 min-h-0 flex flex-col items-center justify-center gap-6 py-6">
+        <div className="w-full max-w-4xl space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-4 min-w-0">
               <ArtworkFrame
                 src={currentTrack?.album.coverUrl}
+                fallbackSrcs={currentTrack?.album.coverFallbackUrls}
                 alt={currentTrack?.album.title ?? 'VOKTRA'}
                 sizeClass="w-16 h-16 md:w-20 md:h-20"
-                roundedClass="rounded-[12px]"
-                className="shadow-xl"
+                roundedClass="rounded-lg"
+                width={80}
+                height={80}
               />
               <div className="min-w-0">
                 <p className="text-xs font-medium text-[#A1A1AA] truncate">
-                  {currentTrack?.album.title ?? 'VOKTRA Listening Room'}
+                  {currentTrack?.album.title ?? 'Ruang Dengar VOKTRA'}
                 </p>
-                <h2 className="text-xl md:text-3xl font-semibold tracking-[-0.025em] text-[#F4F4F5] mt-0.5 truncate">
+                <p className="text-xl md:text-3xl font-semibold tracking-[-0.025em] text-[#F4F4F5] mt-0.5 truncate">
                   {currentTrack?.title ?? 'Tidak Ada Trek Aktif'}
-                </h2>
+                </p>
                 <p className="text-sm text-[#A1A1AA] mt-0.5 truncate">
                   {currentTrack?.artist.name ?? '-'}
                 </p>
@@ -187,17 +180,17 @@ export function TheaterVisualizerOverlay({
             width={800}
             height={220}
             data-testid="visualizer-canvas"
-            className="w-full h-48 md:h-56 rounded-[10px] border border-white/[0.08] bg-[#09090B] block"
+            className="w-full h-48 md:h-56 rounded-lg border border-white/[0.08] bg-[#121216] block"
           />
-        </SurfaceCard>
+        </div>
       </div>
 
-      <div className="relative border-t border-white/[0.08] pt-4 flex items-center justify-center gap-4">
+      <div className="border-t border-white/[0.08] pt-4 flex items-center justify-center gap-3">
         <button
           type="button"
           onClick={() => void previousTrack()}
           aria-label="Trek sebelumnya"
-          className="rounded-full border border-white/[0.1] bg-[#18181D] text-[#F4F4F5] p-3 cursor-pointer transition-colors hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+          className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] transition-colors hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
         >
           <SkipBack className="w-5 h-5" aria-hidden="true" />
         </button>
@@ -205,7 +198,7 @@ export function TheaterVisualizerOverlay({
           type="button"
           onClick={() => void togglePlayPause()}
           aria-label={isPlaying ? 'Jeda pemutaran' : 'Putar trek'}
-          className="rounded-full px-7 py-3 font-semibold cursor-pointer transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+          className="min-h-12 min-w-12 inline-flex items-center justify-center rounded-full px-7 py-3 font-semibold transition-transform duration-150 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
           style={{
             backgroundColor: 'var(--voktra-accent)',
             color: 'var(--voktra-on-accent)',
@@ -221,7 +214,7 @@ export function TheaterVisualizerOverlay({
           type="button"
           onClick={() => void nextTrack()}
           aria-label="Trek berikutnya"
-          className="rounded-full border border-white/[0.1] bg-[#18181D] text-[#F4F4F5] p-3 cursor-pointer transition-colors hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+          className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] transition-colors hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
         >
           <SkipForward className="w-5 h-5" aria-hidden="true" />
         </button>

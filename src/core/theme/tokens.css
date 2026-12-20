@@ -4,9 +4,10 @@
   --bg-base: #09090B;
   --bg-elevated: #121216;
   --bg-surface: #18181D;
-  --bg-glass: rgba(18, 18, 22, 0.78);
+  --bg-glass: rgba(18, 18, 22, 0.88);
   --border-subtle: rgba(255, 255, 255, 0.08);
   --border-hover: rgba(255, 255, 255, 0.16);
+  --border-control: #6B6B76;
   --text-primary: #F4F4F5;
   --text-secondary: #A1A1AA;
 
@@ -16,12 +17,30 @@
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 10px;
-  --radius-xl: 16px;
+  --radius-xl: 14px;
   --radius-pill: 9999px;
 
-  --shadow-card: 0 8px 24px -8px rgba(0, 0, 0, 0.55);
-  --shadow-modal: 0 24px 64px -12px rgba(0, 0, 0, 0.78);
   --ease-out-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]),
+  [role="menuitem"]:not([aria-disabled="true"]),
+  [role="option"]:not([aria-disabled="true"]),
+  summary,
+  select,
+  a[href] {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [aria-disabled="true"],
+  input:disabled,
+  select:disabled {
+    cursor: not-allowed;
+  }
 }
 
 body {
@@ -33,8 +52,8 @@ body {
 
 .voktra-glass {
   background-color: var(--bg-glass);
-  backdrop-filter: blur(20px) saturate(160%);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
 }
 
 .voktra-heading {

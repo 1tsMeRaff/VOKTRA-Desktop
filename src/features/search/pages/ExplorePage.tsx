@@ -9,7 +9,6 @@ import {
   formatDurationMs,
   SectionHeader,
   StatusBanner,
-  StatusPill,
   SurfaceCard,
 } from '../../../core/theme/uiPrimitives';
 import { AddToPlaylistButton } from '../../library/components/AddToPlaylistButton';
@@ -24,11 +23,11 @@ import { useCatalogSearch } from '../hooks/useCatalogSearch';
 type ExploreFilter = 'all' | 'tracks' | 'albums' | 'artists' | 'playlists';
 
 const FILTER_TABS: readonly { readonly id: ExploreFilter; readonly label: string }[] = [
-  { id: 'all', label: 'All' },
-  { id: 'tracks', label: 'Tracks' },
-  { id: 'albums', label: 'Albums' },
-  { id: 'artists', label: 'Artists' },
-  { id: 'playlists', label: 'Playlists' },
+  { id: 'all', label: 'Semua' },
+  { id: 'tracks', label: 'Trek' },
+  { id: 'albums', label: 'Album' },
+  { id: 'artists', label: 'Artist' },
+  { id: 'playlists', label: 'Playlist' },
 ];
 
 interface ExplorePageProps {
@@ -90,17 +89,12 @@ export function ExplorePage({
 
   return (
     <div className="space-y-6">
-      <SurfaceCard className="p-6 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <StatusPill variant="accent">Catalog Explorer</StatusPill>
-            <h1 className="mt-2 text-2xl md:text-3xl font-semibold tracking-[-0.025em] text-[#F4F4F5]">
-              Explore &amp; Search
-            </h1>
-          </div>
-        </div>
+      <div className="space-y-4 pb-4 border-b border-white/[0.08]">
+        <h1 className="text-2xl md:text-3xl font-semibold tracking-[-0.025em] text-[#F4F4F5]">
+          Jelajah &amp; Pencarian
+        </h1>
 
-        <div className="rounded-[10px] border border-white/[0.1] bg-[#18181D] px-3.5 py-2.5 flex items-center gap-3 focus-within:border-white/[0.24] transition-colors">
+        <div className="min-h-11 rounded-md border border-[#6B6B76] bg-[#18181D] px-3.5 py-2 flex items-center gap-3 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#F4F4F5]">
           <Search className="w-4 h-4 text-[#A1A1AA] shrink-0" aria-hidden="true" />
           <label htmlFor="explore-search-input" className="sr-only">
             Cari di katalog VOKTRA
@@ -124,10 +118,10 @@ export function ExplorePage({
                 type="button"
                 aria-pressed={isSelected}
                 onClick={() => setActiveFilter(tab.id)}
-                className={`rounded-full border px-3.5 py-1.5 text-xs font-medium cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5] ${
+                className={`min-h-11 rounded-md border px-4 py-2 text-xs font-medium cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5] ${
                   isSelected
                     ? 'border-transparent'
-                    : 'border-white/[0.1] bg-[#18181D] text-[#A1A1AA] hover:text-[#F4F4F5] hover:border-white/[0.2]'
+                    : 'border-[#6B6B76] bg-[#18181D] text-[#A1A1AA] hover:text-[#F4F4F5] hover:bg-white/[0.06]'
                 }`}
                 style={
                   isSelected
@@ -143,7 +137,7 @@ export function ExplorePage({
             );
           })}
         </div>
-      </SurfaceCard>
+      </div>
 
       {query.trim().length < 2 ? (
         <SurfaceCard className="p-6">
@@ -154,9 +148,16 @@ export function ExplorePage({
       ) : null}
 
       {isFetching ? (
-        <div data-testid="explore-loading" className="space-y-2.5">
-          <div className="h-14 rounded-[8px] border border-white/[0.06] bg-[#121216] animate-pulse" />
-          <div className="h-14 rounded-[8px] border border-white/[0.06] bg-[#121216] animate-pulse" />
+        <div
+          data-testid="explore-loading"
+          role="status"
+          aria-busy="true"
+          aria-label="Mencari katalog"
+          className="space-y-2.5"
+        >
+          <span className="sr-only">Mencari katalog...</span>
+          <div className="h-14 rounded-md border border-white/[0.06] bg-[#121216] animate-pulse" />
+          <div className="h-14 rounded-md border border-white/[0.06] bg-[#121216] animate-pulse" />
         </div>
       ) : null}
 
@@ -180,16 +181,16 @@ export function ExplorePage({
 
       {showTracks && tracks.length > 0 ? (
         <section aria-label="Hasil trek" className="space-y-3">
-          <SectionHeader title={`Tracks (${tracks.length})`} />
+          <SectionHeader title={`Trek (${tracks.length})`} />
           <div className="space-y-1">
             {tracks.map((track) => {
               const isSelected = (currentTrack?.id ?? selectedTrack?.id) === track.id;
               return (
                 <div
                   key={track.id}
-                  className={`rounded-[8px] border px-3.5 py-2.5 flex items-center justify-between gap-4 transition-colors ${
+                  className={`rounded-md border px-3.5 py-2 flex items-center justify-between gap-4 transition-colors ${
                     isSelected
-                      ? 'border-white/[0.16] bg-white/[0.08]'
+                      ? 'border-[#6B6B76] bg-white/[0.08]'
                       : 'border-transparent hover:bg-white/[0.04]'
                   }`}
                 >
@@ -200,7 +201,7 @@ export function ExplorePage({
                       selectTrack(track);
                       void playTrack(track, tracks);
                     }}
-                    className="flex-1 min-w-0 text-left flex items-center justify-between gap-4 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+                    className="flex-1 min-w-0 min-h-11 rounded-md text-left flex items-center justify-between gap-4 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <ArtworkFrame
@@ -208,7 +209,9 @@ export function ExplorePage({
                         fallbackSrcs={track.album.coverFallbackUrls}
                         alt={track.album.title}
                         sizeClass="w-10 h-10"
-                        roundedClass="rounded-[6px]"
+                        roundedClass="rounded-md"
+                        width={40}
+                        height={40}
                       />
                       <div className="min-w-0">
                         <p className="text-sm font-medium text-[#F4F4F5] truncate">
@@ -223,7 +226,7 @@ export function ExplorePage({
                       {formatDurationMs(track.durationMs)}
                     </span>
                   </button>
-                  <div className="flex items-center gap-1 shrink-0">
+                  <div className="flex items-center gap-1.5 shrink-0">
                     <AddToPlaylistButton track={track} />
                     <LikeButton track={track} likedRepository={likedRepository} />
                   </div>
@@ -236,14 +239,14 @@ export function ExplorePage({
 
       {showAlbums && albums.length > 0 ? (
         <section aria-label="Hasil album" className="space-y-3">
-          <SectionHeader title={`Albums (${albums.length})`} />
+          <SectionHeader title={`Album (${albums.length})`} />
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {albums.map((album) => (
               <Link
                 key={album.id}
                 to="/albums/$albumId"
                 params={{ albumId: album.id }}
-                className="block rounded-[10px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+                className="block rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
               >
                 <SurfaceCard interactive className="p-4 flex items-center gap-3.5">
                   <ArtworkFrame
@@ -251,7 +254,9 @@ export function ExplorePage({
                     fallbackSrcs={album.coverFallbackUrls}
                     alt={album.title}
                     sizeClass="w-12 h-12"
-                    roundedClass="rounded-[8px]"
+                    roundedClass="rounded-md"
+                    width={48}
+                    height={48}
                   />
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-[#F4F4F5] truncate">
@@ -270,14 +275,14 @@ export function ExplorePage({
 
       {showArtists && artists.length > 0 ? (
         <section aria-label="Hasil artis" className="space-y-3">
-          <SectionHeader title={`Artists (${artists.length})`} />
+          <SectionHeader title={`Artist (${artists.length})`} />
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {artists.map((artist) => (
               <Link
                 key={artist.id}
                 to="/artists/$artistId"
                 params={{ artistId: artist.id }}
-                className="block rounded-[10px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+                className="block rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
               >
                 <SurfaceCard interactive className="p-4 flex items-center gap-3.5">
                   <ArtworkFrame
@@ -285,6 +290,8 @@ export function ExplorePage({
                     alt={artist.name}
                     sizeClass="w-12 h-12"
                     roundedClass="rounded-full"
+                    width={48}
+                    height={48}
                   />
                   <p className="text-sm font-semibold text-[#F4F4F5] truncate">
                     {artist.name}
@@ -298,21 +305,23 @@ export function ExplorePage({
 
       {showPlaylists && playlists.length > 0 ? (
         <section aria-label="Hasil playlist" className="space-y-3">
-          <SectionHeader title={`Playlists (${playlists.length})`} />
+          <SectionHeader title={`Playlist (${playlists.length})`} />
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {playlists.map((playlist) => (
               <Link
                 key={playlist.id}
                 to="/playlists/$playlistId"
                 params={{ playlistId: playlist.id }}
-                className="block rounded-[10px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+                className="block rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
               >
                 <SurfaceCard interactive className="p-4 flex items-center gap-3.5">
                   <ArtworkFrame
                     src={playlist.coverUrl}
                     alt={playlist.title}
                     sizeClass="w-12 h-12"
-                    roundedClass="rounded-[8px]"
+                    roundedClass="rounded-md"
+                    width={48}
+                    height={48}
                   />
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-[#F4F4F5] truncate">

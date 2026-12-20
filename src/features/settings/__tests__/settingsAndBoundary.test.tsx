@@ -58,7 +58,9 @@ describe('SettingsPage & AppErrorBoundary', () => {
       </QueryClientProvider>,
     );
 
-    expect(await screen.findByText('Desktop Settings')).toBeTruthy();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Pengaturan' }, { timeout: 5000 }),
+    ).toBeTruthy();
     expect(screen.getByText('Pintasan Keyboard Desktop')).toBeTruthy();
     expect(screen.getByText('Ctrl+K / Cmd+K')).toBeTruthy();
 

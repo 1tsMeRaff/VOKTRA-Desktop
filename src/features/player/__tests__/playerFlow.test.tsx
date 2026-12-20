@@ -142,7 +142,7 @@ describe('Web Audio Player Flow, Queue, Theater Visualizer & Shortcuts', () => {
     const dockElement = screen.getByTestId('bottom-player-dock');
     await user.click(screen.getByRole('link', { name: 'Shibuya Frequency Vol. 4' }));
     await waitFor(() => {
-      expect(screen.getByText('Tracklist')).toBeTruthy();
+      expect(screen.getByText('Daftar Trek')).toBeTruthy();
     });
     expect(screen.getByTestId('bottom-player-dock')).toBe(dockElement);
     expect(playerStore.getState().isPlaying).toBe(true);

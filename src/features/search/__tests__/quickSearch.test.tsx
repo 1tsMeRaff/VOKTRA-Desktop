@@ -99,11 +99,45 @@ describe('Quick Search (Ctrl+K) & ExplorePage', () => {
     const input = await screen.findByLabelText(/cari di katalog voktra/i);
     await user.type(input, 'obsidian');
 
-    expect(await screen.findByText('Tracks (1)')).toBeTruthy();
-    expect(screen.getByText('Albums (1)')).toBeTruthy();
+    expect(await screen.findByText('Trek (1)')).toBeTruthy();
+    expect(screen.getByText('Album (1)')).toBeTruthy();
 
-    await user.click(screen.getByRole('button', { name: 'Albums' }));
-    expect(screen.queryByText('Tracks (1)')).toBeNull();
-    expect(screen.getByText('Albums (1)')).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Album' }));
+    expect(screen.queryByText('Trek (1)')).toBeNull();
+    expect(screen.getByText('Album (1)')).toBeTruthy();
+  });
+
+  it('traps Tab focus inside QuickSearchModal, closes on window Escape, and restores opener focus', async () => {
+    await setupSearchApp('/');
+    const user = userEvent.setup();
+
+    const opener = await screen.findByRole('button', {
+      name: /buka pencarian cepat/i,
+    });
+    opener.focus();
+    await user.click(opener);
+
+    const dialog = await screen.findByRole('dialog', {
+      name: /pencarian cepat katalog/i,
+    });
+    const input = screen.getByLabelText(/cari trek, album, artis, atau playlist/i);
+    expect(document.activeElement).toBe(input);
+
+    // Shift+Tab from first element wraps inside dialog
+    await user.tab({ shift: true });
+    expect(dialog.contains(document.activeElement)).toBe(true);
+
+    // Tab wraps back inside dialog
+    await user.tab();
+    expect(dialog.contains(document.activeElement)).toBe(true);
+
+    // Escape dispatched directly on window closes modal and restores opener focus
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+    await waitFor(() => {
+      expect(document.activeElement).toBe(opener);
+    });
   });
 });

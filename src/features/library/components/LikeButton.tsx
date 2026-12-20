@@ -48,14 +48,14 @@ export function LikeButton({
             },
           );
         }}
-        className="rounded-full p-1.5 cursor-pointer transition-colors hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+        className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-md transition-colors hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
         style={{
-          color: isLiked ? '#FB7185' : '#A1A1AA',
+          color: isLiked ? 'var(--voktra-accent)' : '#A1A1AA',
         }}
       >
         <Heart
           className="w-4 h-4"
-          fill={isLiked ? '#FB7185' : 'none'}
+          fill={isLiked ? 'var(--voktra-accent)' : 'none'}
           aria-hidden="true"
         />
       </button>
@@ -63,7 +63,7 @@ export function LikeButton({
         <span
           role="alert"
           title={errorMsg}
-          className="text-[10px] font-medium text-[#FB7185] max-w-[100px] truncate"
+          className="text-[11px] font-medium text-[#FB7185] max-w-[100px] truncate"
         >
           Gagal
         </span>

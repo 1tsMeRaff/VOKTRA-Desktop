@@ -71,7 +71,6 @@ export class ThemeRegistry {
   }
 
   register(theme: IAccentThemeStrategy): void {
-    // Menjamin kepatuhan WCAG 2.1 AA (NFR-03) setiap kali varian tema didaftarkan.
     const ratio = contrastRatio(theme.onAccentHex, theme.accentHex);
     if (!Number.isFinite(ratio) || ratio < 4.5) {
       throw new DomainValidationError(

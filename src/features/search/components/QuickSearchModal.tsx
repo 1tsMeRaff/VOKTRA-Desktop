@@ -8,6 +8,7 @@ import {
   type KeyboardEvent,
 } from 'react';
 import type { StoreApi, UseBoundStore } from 'zustand';
+import { useFocusTrap } from '../../../core/a11y/useFocusTrap';
 import type {
   AlbumBrief,
   ArtistBrief,
@@ -28,7 +29,7 @@ import type { ShellState } from '../../shell/store/useShellStore';
 import { useCatalogSearch } from '../hooks/useCatalogSearch';
 
 type NavigableSearchItem =
-  | { readonly kind: 'track'; readonly id: string; readonly label: string; readonly sublabel: string; readonly data: Track }
+  | { readonly kind: 'trek'; readonly id: string; readonly label: string; readonly sublabel: string; readonly data: Track }
   | { readonly kind: 'album'; readonly id: string; readonly label: string; readonly sublabel: string; readonly data: AlbumBrief }
   | { readonly kind: 'artist'; readonly id: string; readonly label: string; readonly sublabel: string; readonly data: ArtistBrief }
   | { readonly kind: 'playlist'; readonly id: string; readonly label: string; readonly sublabel: string; readonly data: PlaylistSummary };
@@ -56,6 +57,14 @@ export function QuickSearchModal({
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+
+  useFocusTrap({
+    isOpen,
+    containerRef: dialogRef,
+    onClose,
+    initialFocusRef: inputRef,
+  });
 
   const { debouncedQuery, data, isFetching, isError, error, refetch } =
     useCatalogSearch(query, { searchRepository, debounceMs });
@@ -65,7 +74,7 @@ export function QuickSearchModal({
       return [];
     }
     const tracks: NavigableSearchItem[] = data.tracks.map((track) => ({
-      kind: 'track',
+      kind: 'trek',
       id: `track-${track.id}`,
       label: track.title,
       sublabel: `${track.artist.name} (${formatDurationMs(track.durationMs)})`,
@@ -82,7 +91,7 @@ export function QuickSearchModal({
       kind: 'artist',
       id: `artist-${artist.id}`,
       label: artist.name,
-      sublabel: 'Artis',
+      sublabel: 'Artist',
       data: artist,
     }));
     const playlists: NavigableSearchItem[] = data.playlists.map((playlist) => ({
@@ -98,14 +107,10 @@ export function QuickSearchModal({
   useEffect(() => {
     if (isOpen) {
       setActiveIndex(0);
-      const timer = globalThis.setTimeout(() => {
-        inputRef.current?.focus();
-      }, 0);
-      return () => globalThis.clearTimeout(timer);
+      return;
     }
     setQuery('');
     setActiveIndex(0);
-    return undefined;
   }, [isOpen]);
 
   useEffect(() => {
@@ -117,7 +122,7 @@ export function QuickSearchModal({
   }
 
   const executeItem = async (item: NavigableSearchItem): Promise<void> => {
-    if (item.kind === 'track') {
+    if (item.kind === 'trek') {
       selectTrack(item.data);
       void playTrack(item.data, data?.tracks ?? [item.data]);
       onClose();
@@ -138,11 +143,6 @@ export function QuickSearchModal({
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      onClose();
-      return;
-    }
     if (flatItems.length === 0) {
       return;
     }
@@ -167,7 +167,7 @@ export function QuickSearchModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#09090B]/80 backdrop-blur-md flex items-start justify-center p-4 md:pt-20"
+      className="fixed inset-0 z-50 bg-[#09090B]/80 flex items-start justify-center p-4 md:pt-20"
       data-testid="quick-search-backdrop"
       onClick={(event) => {
         if (event.target === event.currentTarget) {
@@ -176,13 +176,14 @@ export function QuickSearchModal({
       }}
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label="Pencarian cepat katalog"
         onKeyDown={handleKeyDown}
-        className="w-full max-w-2xl rounded-[16px] border border-white/[0.12] voktra-glass shadow-2xl overflow-hidden"
+        className="w-full max-w-2xl rounded-lg border border-[#6B6B76] voktra-glass shadow-lg overflow-hidden"
       >
-        <div className="px-4 py-3.5 border-b border-white/[0.08] flex items-center gap-3">
+        <div className="px-4 py-3 border-b border-white/[0.08] flex items-center gap-3">
           <Search className="w-4 h-4 shrink-0 text-[#A1A1AA]" aria-hidden="true" />
           <label htmlFor="quick-search-input" className="sr-only">
             Cari trek, album, artis, atau playlist
@@ -193,14 +194,14 @@ export function QuickSearchModal({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Ketik minimal 2 karakter (lagu, artis, album, playlist)..."
-            className="flex-1 bg-transparent text-[#F4F4F5] text-sm placeholder:text-[#A1A1AA] focus:outline-none"
+            placeholder="Ketik minimal 2 karakter (trek, Artist, Album, Playlist)..."
+            className="flex-1 min-w-0 min-h-11 bg-transparent text-[#F4F4F5] text-sm placeholder:text-[#A1A1AA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5] rounded"
           />
           <button
             type="button"
             onClick={onClose}
             aria-label="Tutup pencarian cepat"
-            className="rounded-full border border-white/[0.1] bg-[#18181D] text-[#A1A1AA] p-1.5 cursor-pointer transition-colors hover:text-[#F4F4F5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+            className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] transition-colors hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -214,9 +215,15 @@ export function QuickSearchModal({
           ) : null}
 
           {isFetching ? (
-            <div data-testid="quick-search-loading" className="space-y-2">
-              <div className="h-11 rounded-[8px] border border-white/[0.06] bg-[#18181D] animate-pulse" />
-              <div className="h-11 rounded-[8px] border border-white/[0.06] bg-[#18181D] animate-pulse" />
+            <div
+              data-testid="quick-search-loading"
+              aria-busy="true"
+              role="status"
+              className="space-y-2"
+            >
+              <span className="sr-only">Mencari katalog...</span>
+              <div className="h-11 rounded-md border border-white/[0.08] bg-[#18181D] animate-pulse" />
+              <div className="h-11 rounded-md border border-white/[0.08] bg-[#18181D] animate-pulse" />
             </div>
           ) : null}
 
@@ -231,7 +238,7 @@ export function QuickSearchModal({
           ) : null}
 
           {!isFetching && !isError && debouncedQuery.length >= 2 && flatItems.length === 0 ? (
-            <div className="rounded-[8px] border border-white/[0.08] bg-[#18181D] p-5 text-center">
+            <div className="rounded-md bg-[#18181D] p-5 text-center">
               <p className="text-xs font-medium text-[#A1A1AA]">
                 Tidak ada hasil untuk &quot;{debouncedQuery}&quot;
               </p>
@@ -250,9 +257,9 @@ export function QuickSearchModal({
                       aria-selected={isActive}
                       onMouseEnter={() => setActiveIndex(index)}
                       onClick={() => void executeItem(item)}
-                      className={`w-full text-left rounded-[8px] border px-3.5 py-2.5 flex items-center justify-between gap-3 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5] ${
+                      className={`w-full min-h-11 text-left rounded-md border px-3.5 py-2.5 flex items-center justify-between gap-3 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5] ${
                         isActive
-                          ? 'border-white/[0.16] bg-white/[0.08]'
+                          ? 'border-[#6B6B76] bg-white/[0.08]'
                           : 'border-transparent hover:bg-white/[0.04]'
                       }`}
                     >
@@ -275,9 +282,9 @@ export function QuickSearchModal({
           ) : null}
         </div>
 
-        <div className="px-4 py-3 border-t border-white/[0.08] bg-[#121216]/80 flex items-center justify-between gap-3">
+        <div className="px-4 py-3 border-t border-white/[0.08] bg-[#121216] flex items-center justify-between gap-3">
           <span className="text-[11px] text-[#A1A1AA]">
-            Shortcut: Ctrl+K / Esc
+            Pintasan: Ctrl+K / Esc
           </span>
           <button
             type="button"
@@ -289,9 +296,9 @@ export function QuickSearchModal({
                 search: targetQuery ? { q: targetQuery } : {},
               });
             }}
-            className="rounded-full border border-white/[0.1] bg-[#18181D] text-[#F4F4F5] px-3.5 py-1.5 text-xs font-medium cursor-pointer transition-colors hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+            className="min-h-11 rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] px-4 py-1.5 text-xs font-medium transition-colors hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
           >
-            Buka Halaman Explore
+            Buka Halaman Jelajah
           </button>
         </div>
       </div>

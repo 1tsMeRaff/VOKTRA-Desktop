@@ -47,22 +47,19 @@ export function SettingsPage({
 
   return (
     <div className="max-w-4xl space-y-6">
-      <SurfaceCard className="p-6 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <StatusPill variant="accent">System &amp; Preferences</StatusPill>
-          <h1 className="mt-2 text-2xl md:text-3xl font-semibold tracking-[-0.025em] text-[#F4F4F5]">
-            Desktop Settings
-          </h1>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-4 pb-2 border-b border-white/[0.08]">
+        <h1 className="text-2xl md:text-3xl font-semibold tracking-[-0.025em] text-[#F4F4F5]">
+          Pengaturan
+        </h1>
         <div className="flex flex-wrap items-center gap-2">
           <StatusPill variant={catalogBadge.variant}>
             Catalog: {catalogBadge.label}
           </StatusPill>
           <StatusPill variant={appContainer.env.useMockApi ? 'neutral' : 'accent'}>
-            Auth: {appContainer.env.useMockApi ? 'Local Session' : 'Remote API'}
+            Auth: {appContainer.env.useMockApi ? 'Sesi Lokal' : 'Remote API'}
           </StatusPill>
         </div>
-      </SurfaceCard>
+      </div>
 
       <SurfaceCard className="p-6 space-y-4">
         <div className="border-b border-white/[0.08] pb-3">
@@ -88,17 +85,19 @@ export function SettingsPage({
                 type="button"
                 aria-pressed={isSelected}
                 onClick={() => setActiveThemeId(option.key)}
-                className={`rounded-[10px] border p-4 text-left cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5] ${
+                className={`min-h-11 rounded-md border p-4 text-left cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5] ${
                   isSelected
-                    ? 'border-white/[0.28] bg-white/[0.08]'
-                    : 'border-white/[0.08] bg-[#18181D] hover:border-white/[0.16]'
+                    ? 'border-[#6B6B76] bg-white/[0.08]'
+                    : 'border-white/[0.08] bg-[#18181D] hover:border-[#6B6B76]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="flex items-center gap-2.5 text-sm font-semibold text-[#F4F4F5]">
                     <span
                       className="w-3.5 h-3.5 rounded-full shrink-0"
-                      style={{ backgroundColor: option.accentHex }}
+                      style={{
+                        backgroundColor: isSelected ? option.accentHex : '#52525B',
+                      }}
                       aria-hidden="true"
                     />
                     {option.displayName}
@@ -126,10 +125,10 @@ export function SettingsPage({
           {KEYBOARD_SHORTCUTS.map((item) => (
             <div
               key={item.keyCombo}
-              className="rounded-[8px] border border-white/[0.06] bg-[#18181D] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2"
+              className="rounded-md bg-[#18181D] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2"
             >
               <dt>
-                <kbd className="rounded border border-white/[0.12] bg-[#121216] px-2 py-0.5 text-xs font-medium text-[#F4F4F5]">
+                <kbd className="rounded-md border border-[#6B6B76] bg-[#121216] px-2 py-0.5 text-xs font-medium text-[#F4F4F5]">
                   {item.keyCombo}
                 </kbd>
               </dt>
@@ -142,7 +141,7 @@ export function SettingsPage({
       <SurfaceCard className="p-6 flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-xs font-medium text-[#A1A1AA]">
-            <ShieldCheck className="w-4 h-4 text-[#22D3EE]" aria-hidden="true" />
+            <ShieldCheck className="w-4 h-4 text-[#A1A1AA]" aria-hidden="true" />
             <span>Sesi &amp; Keamanan Token (RAM-Only)</span>
           </div>
           <p className="text-sm font-semibold text-[#F4F4F5]">
@@ -155,10 +154,10 @@ export function SettingsPage({
           type="button"
           disabled={isLoading}
           onClick={() => void handleLogout()}
-          className="inline-flex items-center gap-2 rounded-full border border-[#FB7185]/30 bg-[#FB7185]/15 text-[#FB7185] px-4 py-2 text-xs font-semibold cursor-pointer transition-colors hover:bg-[#FB7185]/25 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+          className="inline-flex items-center gap-2 min-h-11 rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] px-4 py-2 text-xs font-semibold cursor-pointer transition-colors hover:text-[#FB7185] hover:border-[#FB7185]/60 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
         >
           <LogOut className="w-4 h-4" aria-hidden="true" />
-          <span>Logout</span>
+          <span>Keluar</span>
         </button>
       </SurfaceCard>
     </div>

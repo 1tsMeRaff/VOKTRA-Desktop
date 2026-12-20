@@ -69,9 +69,9 @@ describe('Catalog Detail Pages & Persistent Shell Navigation', () => {
     // Navigate to ArtistDetailPage via artist link
     await user.click(screen.getByRole('link', { name: 'Shibuya Pulse' }));
     await waitFor(() => {
-      expect(screen.getByText('Artist')).toBeTruthy();
+      expect(screen.getByRole('heading', { level: 1, name: 'Shibuya Pulse' })).toBeTruthy();
     });
-    expect(screen.getByText('Discography (1)')).toBeTruthy();
+    expect(screen.getByText('Diskografi (1)')).toBeTruthy();
 
     // Dock instance and selectedTrack remain intact
     expect(screen.getByTestId('bottom-player-dock')).toBe(dockElement);
@@ -92,7 +92,7 @@ describe('Catalog Detail Pages & Persistent Shell Navigation', () => {
     await setupDetailApp('/albums/non-existent-id');
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toContain('Album Tidak Ditemukan');
-    expect(screen.getByRole('link', { name: /kembali ke home/i })).toBeTruthy();
+    expect(screen.getByRole('link', { name: /kembali ke beranda/i })).toBeTruthy();
   });
 
   it('renders audius:* playlists in read-only mode via catalogDetailRepository and shows branded 404 on unknown route', async () => {
@@ -174,6 +174,6 @@ describe('Catalog Detail Pages & Persistent Shell Navigation', () => {
     );
 
     expect(await screen.findByText('Frekuensi Tidak Ditemukan')).toBeTruthy();
-    expect(screen.getByRole('link', { name: /kembali ke home/i })).toBeTruthy();
+    expect(screen.getByRole('link', { name: /kembali ke beranda/i })).toBeTruthy();
   });
 });
