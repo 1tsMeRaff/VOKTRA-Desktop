@@ -87,3 +87,18 @@ export function loadAppEnv(
     appName: rawAppName.length > 0 ? rawAppName : 'VOKTRA-Desktop',
   };
 }
+
+export interface AppModeBadge {
+  readonly label: string;
+  readonly variant: 'accent' | 'amber';
+}
+
+export function getAppModeBadge(env: Pick<AppEnv, 'catalogMode' | 'useMockApi'>): AppModeBadge {
+  if (env.catalogMode === 'audius') {
+    return { label: 'Audius Live', variant: 'accent' };
+  }
+  if (env.catalogMode === 'remote' || !env.useMockApi) {
+    return { label: 'Connected API', variant: 'accent' };
+  }
+  return { label: 'Mock Mode', variant: 'amber' };
+}

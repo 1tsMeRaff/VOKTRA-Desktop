@@ -6,6 +6,7 @@ import {
   redirect,
   type RouterHistory,
 } from '@tanstack/react-router';
+import { lazy, Suspense } from 'react';
 import type { StoreApi, UseBoundStore } from 'zustand';
 import type { IFrequencyDataProvider } from '../core/contracts/audio.contracts';
 import type {
@@ -18,19 +19,54 @@ import { appContainer } from '../core/di/container';
 import { LoginPage } from '../features/auth/pages/LoginPage';
 import { RegisterPage } from '../features/auth/pages/RegisterPage';
 import { useAuthStore, type AuthState } from '../features/auth/store/useAuthStore';
-import { AlbumDetailPage } from '../features/catalog/pages/AlbumDetailPage';
-import { ArtistDetailPage } from '../features/catalog/pages/ArtistDetailPage';
-import { PlaylistDetailPage } from '../features/catalog/pages/PlaylistDetailPage';
 import { HomePage } from '../features/home/pages/HomePage';
 import { LibraryPage } from '../features/library/pages/LibraryPage';
 import {
   usePlayerStore,
   type PlayerState,
 } from '../features/player/store/usePlayerStore';
-import { ExplorePage } from '../features/search/pages/ExplorePage';
-import { SettingsPage } from '../features/settings/pages/SettingsPage';
 import { AppShellLayout } from '../features/shell/components/AppShellLayout';
 import { useShellStore, type ShellState } from '../features/shell/store/useShellStore';
+import { NotFoundPage } from './components/NotFoundPage';
+
+const LazyExplorePage = lazy(() =>
+  import('../features/search/pages/ExplorePage').then((mod) => ({
+    default: mod.ExplorePage,
+  })),
+);
+const LazyAlbumDetailPage = lazy(() =>
+  import('../features/catalog/pages/AlbumDetailPage').then((mod) => ({
+    default: mod.AlbumDetailPage,
+  })),
+);
+const LazyArtistDetailPage = lazy(() =>
+  import('../features/catalog/pages/ArtistDetailPage').then((mod) => ({
+    default: mod.ArtistDetailPage,
+  })),
+);
+const LazyPlaylistDetailPage = lazy(() =>
+  import('../features/catalog/pages/PlaylistDetailPage').then((mod) => ({
+    default: mod.PlaylistDetailPage,
+  })),
+);
+const LazySettingsPage = lazy(() =>
+  import('../features/settings/pages/SettingsPage').then((mod) => ({
+    default: mod.SettingsPage,
+  })),
+);
+
+function RouteFallback() {
+  return (
+    <div
+      data-testid="route-lazy-fallback"
+      className="space-y-4 animate-pulse"
+      aria-label="Memuat halaman"
+    >
+      <div className="h-40 rounded-[16px] border border-white/[0.08] bg-[#121216]" />
+      <div className="h-12 rounded-[8px] border border-white/[0.06] bg-[#121216]" />
+    </div>
+  );
+}
 
 export interface CreateAppRouterOptions {
   readonly history?: RouterHistory;
@@ -61,6 +97,7 @@ export function createAppRouter(options: CreateAppRouterOptions = {}) {
 
   const rootRoute = createRootRoute({
     component: () => <Outlet />,
+    notFoundComponent: NotFoundPage,
   });
 
   const authenticatedLayoutRoute = createRoute({
@@ -107,13 +144,15 @@ export function createAppRouter(options: CreateAppRouterOptions = {}) {
         : {};
     },
     component: () => (
-      <ExplorePage
-        shellStore={shellStore}
-        playerStore={playerStore}
-        searchRepository={searchRepository}
-        likedRepository={libraryRepository}
-        debounceMs={options.searchDebounceMs}
-      />
+      <Suspense fallback={<RouteFallback />}>
+        <LazyExplorePage
+          shellStore={shellStore}
+          playerStore={playerStore}
+          searchRepository={searchRepository}
+          likedRepository={libraryRepository}
+          debounceMs={options.searchDebounceMs}
+        />
+      </Suspense>
     ),
   });
 
@@ -121,12 +160,14 @@ export function createAppRouter(options: CreateAppRouterOptions = {}) {
     getParentRoute: () => authenticatedLayoutRoute,
     path: '/albums/$albumId',
     component: () => (
-      <AlbumDetailPage
-        shellStore={shellStore}
-        playerStore={playerStore}
-        detailRepository={catalogDetailRepository}
-        likedRepository={libraryRepository}
-      />
+      <Suspense fallback={<RouteFallback />}>
+        <LazyAlbumDetailPage
+          shellStore={shellStore}
+          playerStore={playerStore}
+          detailRepository={catalogDetailRepository}
+          likedRepository={libraryRepository}
+        />
+      </Suspense>
     ),
   });
 
@@ -134,12 +175,14 @@ export function createAppRouter(options: CreateAppRouterOptions = {}) {
     getParentRoute: () => authenticatedLayoutRoute,
     path: '/artists/$artistId',
     component: () => (
-      <ArtistDetailPage
-        shellStore={shellStore}
-        playerStore={playerStore}
-        detailRepository={catalogDetailRepository}
-        likedRepository={libraryRepository}
-      />
+      <Suspense fallback={<RouteFallback />}>
+        <LazyArtistDetailPage
+          shellStore={shellStore}
+          playerStore={playerStore}
+          detailRepository={catalogDetailRepository}
+          likedRepository={libraryRepository}
+        />
+      </Suspense>
     ),
   });
 
@@ -147,11 +190,14 @@ export function createAppRouter(options: CreateAppRouterOptions = {}) {
     getParentRoute: () => authenticatedLayoutRoute,
     path: '/playlists/$playlistId',
     component: () => (
-      <PlaylistDetailPage
-        shellStore={shellStore}
-        playerStore={playerStore}
-        libraryRepository={libraryRepository}
-      />
+      <Suspense fallback={<RouteFallback />}>
+        <LazyPlaylistDetailPage
+          shellStore={shellStore}
+          playerStore={playerStore}
+          catalogDetailRepository={catalogDetailRepository}
+          libraryRepository={libraryRepository}
+        />
+      </Suspense>
     ),
   });
 
@@ -171,7 +217,9 @@ export function createAppRouter(options: CreateAppRouterOptions = {}) {
     getParentRoute: () => authenticatedLayoutRoute,
     path: '/settings',
     component: () => (
-      <SettingsPage authStore={authStore} shellStore={shellStore} />
+      <Suspense fallback={<RouteFallback />}>
+        <LazySettingsPage authStore={authStore} shellStore={shellStore} />
+      </Suspense>
     ),
   });
 
@@ -217,4 +265,10 @@ export function createAppRouter(options: CreateAppRouterOptions = {}) {
     routeTree,
     history: options.history,
   });
+}
+
+declare module '@tanstack/react-router' {
+  interface Register {
+    router: ReturnType<typeof createAppRouter>;
+  }
 }

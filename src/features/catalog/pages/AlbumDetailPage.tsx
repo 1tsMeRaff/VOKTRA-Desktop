@@ -14,6 +14,7 @@ import {
   StatusPill,
   SurfaceCard,
 } from '../../../core/theme/uiPrimitives';
+import { AddToPlaylistButton } from '../../library/components/AddToPlaylistButton';
 import { LikeButton } from '../../library/components/LikeButton';
 import {
   usePlayerStore,
@@ -99,7 +100,10 @@ export function DetailTrackList({
                 {formatDurationMs(track.durationMs)}
               </span>
             </button>
-            <LikeButton track={track} likedRepository={likedRepository} />
+            <div className="flex items-center gap-1 shrink-0">
+              <AddToPlaylistButton track={track} />
+              <LikeButton track={track} likedRepository={likedRepository} />
+            </div>
           </div>
         );
       })}
@@ -156,6 +160,7 @@ export function AlbumDetailPage({
         <div className="flex flex-wrap items-center gap-6">
           <ArtworkFrame
             src={data.coverUrl}
+            fallbackSrcs={data.coverFallbackUrls}
             alt={data.title}
             sizeClass="w-28 h-28 md:w-36 md:h-36"
             roundedClass="rounded-[12px]"

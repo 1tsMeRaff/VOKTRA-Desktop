@@ -27,6 +27,7 @@ import {
 export interface MockLibraryOptions {
   readonly shouldFail?: boolean;
   readonly delayMs?: number;
+  readonly seedDemoData?: boolean;
 }
 
 interface InternalPlaylist {
@@ -41,27 +42,32 @@ interface InternalPlaylist {
 export class MockLibraryRepository implements ILibraryRepository {
   private shouldFail: boolean;
   private readonly delayMs: number;
-  private readonly trackSnapshots = new Map<string, Track>(
-    MOCK_DEMO_TRACKS.map((track) => [track.id, track]),
-  );
-  private readonly likedTrackIds = new Set<string>(
-    MOCK_DEMO_TRACKS.filter((t) => t.isLiked).map((t) => t.id),
-  );
+  private readonly trackSnapshots: Map<string, Track>;
+  private readonly likedTrackIds: Set<string>;
   private playlists: InternalPlaylist[];
   private readonly recordedPlayEvents: PlayEventPayload[] = [];
   private sequence = 10;
 
   constructor(options: MockLibraryOptions = {}) {
+    const seedDemoData = options.seedDemoData ?? true;
     this.shouldFail = options.shouldFail ?? false;
     this.delayMs = options.delayMs ?? 0;
-    this.playlists = MOCK_DEMO_PLAYLISTS.map((p) => ({
-      id: p.id,
-      title: p.title,
-      description: p.description,
-      coverUrl: p.coverUrl,
-      createdAt: p.createdAt,
-      trackIds: [...p.trackIds],
-    }));
+    this.trackSnapshots = seedDemoData
+      ? new Map<string, Track>(MOCK_DEMO_TRACKS.map((track) => [track.id, track]))
+      : new Map<string, Track>();
+    this.likedTrackIds = seedDemoData
+      ? new Set<string>(MOCK_DEMO_TRACKS.filter((t) => t.isLiked).map((t) => t.id))
+      : new Set<string>();
+    this.playlists = seedDemoData
+      ? MOCK_DEMO_PLAYLISTS.map((p) => ({
+          id: p.id,
+          title: p.title,
+          description: p.description,
+          coverUrl: p.coverUrl,
+          createdAt: p.createdAt,
+          trackIds: [...p.trackIds],
+        }))
+      : [];
   }
 
   setShouldFail(shouldFail: boolean): void {

@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import type { StoreApi, UseBoundStore } from 'zustand';
+import type { ICatalogDetailRepository } from '../../../core/contracts/catalog.contracts';
 import type { ILibraryRepository } from '../../../core/contracts/library.contracts';
 import { appContainer } from '../../../core/di/container';
 import { DomainValidationError } from '../../../core/domain/errors';
@@ -37,27 +38,39 @@ import {
   type PlayerState,
 } from '../../player/store/usePlayerStore';
 import type { ShellState } from '../../shell/store/useShellStore';
+import { usePlaylistDetail } from '../hooks/useCatalogDetail';
 import { DetailLoadingSkeleton } from './AlbumDetailPage';
 
 interface PlaylistDetailPageProps {
   readonly shellStore: UseBoundStore<StoreApi<ShellState>>;
   readonly playerStore?: UseBoundStore<StoreApi<PlayerState>>;
+  readonly catalogDetailRepository?: ICatalogDetailRepository;
   readonly libraryRepository?: ILibraryRepository;
 }
 
 export function PlaylistDetailPage({
   shellStore,
   playerStore = usePlayerStore,
+  catalogDetailRepository = appContainer.catalogDetailRepository,
   libraryRepository = appContainer.libraryRepository,
 }: PlaylistDetailPageProps) {
   const navigate = useNavigate();
   const params = useParams({ strict: false }) as { playlistId?: string };
   const playlistId = params.playlistId ?? '';
+  const isExternalPlaylist = playlistId.startsWith('audius:');
 
-  const { data, isLoading, isError, error, refetch } = useLibraryPlaylistDetail(
-    playlistId,
+  const localQuery = useLibraryPlaylistDetail(
+    isExternalPlaylist ? '' : playlistId,
     libraryRepository,
   );
+  const externalQuery = usePlaylistDetail(
+    isExternalPlaylist ? playlistId : '',
+    catalogDetailRepository,
+  );
+  const { data, isLoading, isError, error, refetch } = isExternalPlaylist
+    ? externalQuery
+    : localQuery;
+
   const updatePlaylist = useUpdatePlaylist(libraryRepository);
   const deletePlaylist = useDeletePlaylist(libraryRepository);
   const removeTrack = useRemoveTrackFromPlaylist(libraryRepository);
@@ -74,6 +87,7 @@ export function PlaylistDetailPage({
   const [editError, setEditError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [removeError, setRemoveError] = useState<string | null>(null);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [dropTargetIndex, setDropTargetIndex] = useState<number | null>(null);
 
@@ -162,14 +176,15 @@ export function PlaylistDetailPage({
         <div className="flex flex-wrap items-center gap-6 max-w-2xl">
           <ArtworkFrame
             src={data.coverUrl}
+            fallbackSrcs={data.coverFallbackUrls}
             alt={data.title}
             sizeClass="w-28 h-28 md:w-36 md:h-36"
             roundedClass="rounded-[12px]"
             className="shadow-xl"
           />
           <div className="space-y-2">
-            <StatusPill variant="amber">
-              Playlist · {data.tracks.length} Trek
+            <StatusPill variant={isExternalPlaylist ? 'accent' : 'amber'}>
+              {isExternalPlaylist ? 'Audius Playlist' : 'Playlist'} · {data.tracks.length} Trek
             </StatusPill>
             <h1 className="text-2xl md:text-4xl font-semibold tracking-[-0.025em] text-[#F4F4F5]">
               {data.title}
@@ -199,53 +214,67 @@ export function PlaylistDetailPage({
             </button>
           ) : null}
 
-          <button
-            type="button"
-            onClick={() => {
-              setEditTitle(data.title);
-              setEditDesc(data.description ?? '');
-              setEditError(null);
-              setIsEditing((prev) => !prev);
-            }}
-            aria-label="Edit playlist"
-            className="rounded-full border border-white/[0.1] bg-[#18181D] text-[#A1A1AA] p-2.5 cursor-pointer transition-colors hover:text-[#F4F4F5] hover:border-white/[0.2]"
-          >
-            <Pencil className="w-4 h-4" aria-hidden="true" />
-          </button>
+          {!isExternalPlaylist ? (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  setEditTitle(data.title);
+                  setEditDesc(data.description ?? '');
+                  setEditError(null);
+                  setIsEditing((prev) => !prev);
+                }}
+                aria-label="Edit playlist"
+                className="rounded-full border border-white/[0.1] bg-[#18181D] text-[#A1A1AA] p-2.5 cursor-pointer transition-colors hover:text-[#F4F4F5] hover:border-white/[0.2]"
+              >
+                <Pencil className="w-4 h-4" aria-hidden="true" />
+              </button>
 
-          {confirmDelete ? (
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                disabled={deletePlaylist.isPending}
-                onClick={() => void handleDeletePlaylist()}
-                className="rounded-full bg-[#FB7185] text-[#09090B] px-3.5 py-2 text-xs font-semibold cursor-pointer disabled:cursor-not-allowed"
-              >
-                {deletePlaylist.isPending ? 'Menghapus...' : 'Konfirmasi Hapus'}
-              </button>
-              <button
-                type="button"
-                onClick={() => setConfirmDelete(false)}
-                className="rounded-full border border-white/[0.1] bg-[#18181D] text-[#F4F4F5] px-3.5 py-2 text-xs font-medium cursor-pointer"
-              >
-                Batal
-              </button>
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => {
-                setDeleteError(null);
-                setConfirmDelete(true);
-              }}
-              aria-label="Hapus playlist"
-              className="rounded-full border border-white/[0.1] bg-[#18181D] text-[#A1A1AA] p-2.5 cursor-pointer transition-colors hover:text-[#FB7185] hover:border-[#FB7185]/30"
-            >
-              <Trash2 className="w-4 h-4" aria-hidden="true" />
-            </button>
-          )}
+              {confirmDelete ? (
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={deletePlaylist.isPending}
+                    onClick={() => void handleDeletePlaylist()}
+                    className="rounded-full bg-[#FB7185] text-[#09090B] px-3.5 py-2 text-xs font-semibold cursor-pointer disabled:cursor-not-allowed"
+                  >
+                    {deletePlaylist.isPending ? 'Menghapus...' : 'Konfirmasi Hapus'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDelete(false)}
+                    className="rounded-full border border-white/[0.1] bg-[#18181D] text-[#F4F4F5] px-3.5 py-2 text-xs font-medium cursor-pointer"
+                  >
+                    Batal
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDeleteError(null);
+                    setConfirmDelete(true);
+                  }}
+                  aria-label="Hapus playlist"
+                  className="rounded-full border border-white/[0.1] bg-[#18181D] text-[#A1A1AA] p-2.5 cursor-pointer transition-colors hover:text-[#FB7185] hover:border-[#FB7185]/30"
+                >
+                  <Trash2 className="w-4 h-4" aria-hidden="true" />
+                </button>
+              )}
+            </>
+          ) : null}
         </div>
       </SurfaceCard>
+
+      {removeError ? (
+        <StatusBanner
+          title="Gagal Menghapus Trek"
+          message={removeError}
+          tone="error"
+          actionLabel="Tutup"
+          onAction={() => setRemoveError(null)}
+        />
+      ) : null}
 
       {deleteError ? (
         <StatusBanner
@@ -255,7 +284,7 @@ export function PlaylistDetailPage({
         />
       ) : null}
 
-      {isEditing ? (
+      {!isExternalPlaylist && isEditing ? (
         <SurfaceCard className="p-6">
           <form onSubmit={(e) => void handleSaveEdit(e)} noValidate className="space-y-3">
             <h2 className="text-sm font-semibold text-[#F4F4F5]">Edit Detail Playlist</h2>
@@ -307,7 +336,11 @@ export function PlaylistDetailPage({
       <section aria-label="Daftar lagu playlist" className="space-y-3">
         <SectionHeader
           title="Tracks"
-          subtitle="Seret atau gunakan tombol panah untuk ubah urutan"
+          subtitle={
+            isExternalPlaylist
+              ? 'Playlist publik Audius (read-only)'
+              : 'Seret atau gunakan tombol panah untuk ubah urutan'
+          }
         />
 
         {data.tracks.length === 0 ? (
@@ -318,18 +351,32 @@ export function PlaylistDetailPage({
           <ul className="space-y-1" aria-label="Urutan trek playlist">
             {data.tracks.map((track, index) => {
               const isSelected = (currentTrack?.id ?? selectedTrack?.id) === track.id;
-              const isDropTarget = dropTargetIndex === index;
+              const isDropTarget = !isExternalPlaylist && dropTargetIndex === index;
               return (
                 <li
                   key={track.id}
-                  draggable
-                  onDragStart={() => setDragIndex(index)}
+                  draggable={!isExternalPlaylist}
+                  onDragStart={() => {
+                    if (!isExternalPlaylist) {
+                      setDragIndex(index);
+                    }
+                  }}
                   onDragOver={(event) => {
+                    if (isExternalPlaylist) {
+                      return;
+                    }
                     event.preventDefault();
                     setDropTargetIndex(index);
                   }}
-                  onDragLeave={() => setDropTargetIndex(null)}
+                  onDragLeave={() => {
+                    if (!isExternalPlaylist) {
+                      setDropTargetIndex(null);
+                    }
+                  }}
                   onDrop={(event) => {
+                    if (isExternalPlaylist) {
+                      return;
+                    }
                     event.preventDefault();
                     if (dragIndex !== null) {
                       moveTrackOrder(dragIndex, index);
@@ -353,10 +400,12 @@ export function PlaylistDetailPage({
                   }
                 >
                   <div className="flex items-center gap-3 min-w-0 flex-1">
-                    <GripVertical
-                      className="w-4 h-4 shrink-0 cursor-grab text-[#A1A1AA]"
-                      aria-hidden="true"
-                    />
+                    {!isExternalPlaylist ? (
+                      <GripVertical
+                        className="w-4 h-4 shrink-0 cursor-grab text-[#A1A1AA]"
+                        aria-hidden="true"
+                      />
+                    ) : null}
                     <span
                       className="text-xs font-medium tabular-nums w-5 shrink-0 text-right"
                       style={{
@@ -383,35 +432,53 @@ export function PlaylistDetailPage({
                   </div>
 
                   <div className="flex items-center gap-1.5 shrink-0">
-                    <button
-                      type="button"
-                      disabled={index === 0}
-                      onClick={() => moveTrackOrder(index, index - 1)}
-                      aria-label={`Pindah ${track.title} ke atas`}
-                      className="rounded-md border border-white/[0.08] bg-[#18181D] text-[#A1A1AA] p-1.5 cursor-pointer hover:text-[#F4F4F5] disabled:opacity-35 disabled:cursor-not-allowed"
-                    >
-                      <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      disabled={index === data.tracks.length - 1}
-                      onClick={() => moveTrackOrder(index, index + 1)}
-                      aria-label={`Pindah ${track.title} ke bawah`}
-                      className="rounded-md border border-white/[0.08] bg-[#18181D] text-[#A1A1AA] p-1.5 cursor-pointer hover:text-[#F4F4F5] disabled:opacity-35 disabled:cursor-not-allowed"
-                    >
-                      <ArrowDown className="w-3.5 h-3.5" aria-hidden="true" />
-                    </button>
+                    {!isExternalPlaylist ? (
+                      <>
+                        <button
+                          type="button"
+                          disabled={index === 0}
+                          onClick={() => moveTrackOrder(index, index - 1)}
+                          aria-label={`Pindah ${track.title} ke atas`}
+                          className="rounded-md border border-white/[0.08] bg-[#18181D] text-[#A1A1AA] p-1.5 cursor-pointer hover:text-[#F4F4F5] disabled:opacity-35 disabled:cursor-not-allowed"
+                        >
+                          <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={index === data.tracks.length - 1}
+                          onClick={() => moveTrackOrder(index, index + 1)}
+                          aria-label={`Pindah ${track.title} ke bawah`}
+                          className="rounded-md border border-white/[0.08] bg-[#18181D] text-[#A1A1AA] p-1.5 cursor-pointer hover:text-[#F4F4F5] disabled:opacity-35 disabled:cursor-not-allowed"
+                        >
+                          <ArrowDown className="w-3.5 h-3.5" aria-hidden="true" />
+                        </button>
+                      </>
+                    ) : null}
                     <LikeButton track={track} likedRepository={libraryRepository} />
-                    <button
-                      type="button"
-                      onClick={() =>
-                        removeTrack.mutate({ playlistId: data.id, trackId: track.id })
-                      }
-                      aria-label={`Hapus ${track.title} dari playlist`}
-                      className="rounded-md border border-white/[0.08] bg-[#18181D] text-[#A1A1AA] p-1.5 cursor-pointer transition-colors hover:text-[#FB7185] hover:border-[#FB7185]/30"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                    </button>
+                    {!isExternalPlaylist ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setRemoveError(null);
+                          removeTrack.mutate(
+                            { playlistId: data.id, trackId: track.id },
+                            {
+                              onError: (err) => {
+                                setRemoveError(
+                                  err.message.trim().length > 0
+                                    ? err.message
+                                    : 'Gagal menghapus trek dari playlist.',
+                                );
+                              },
+                            },
+                          );
+                        }}
+                        aria-label={`Hapus ${track.title} dari playlist`}
+                        className="rounded-md border border-white/[0.08] bg-[#18181D] text-[#A1A1AA] p-1.5 cursor-pointer transition-colors hover:text-[#FB7185] hover:border-[#FB7185]/30"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                      </button>
+                    ) : null}
                   </div>
                 </li>
               );

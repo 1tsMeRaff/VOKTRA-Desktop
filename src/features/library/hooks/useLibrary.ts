@@ -169,10 +169,18 @@ export function useAddTrackToPlaylist(
   return useMutation<
     PlaylistDetail,
     Error,
-    { readonly playlistId: string; readonly trackId: string }
+    { readonly playlistId: string; readonly trackId: string; readonly track?: Track }
   >({
-    mutationFn: ({ playlistId, trackId }) =>
-      repository.addTrackToPlaylist(playlistId, trackId),
+    mutationFn: ({ playlistId, trackId, track }) => {
+      if (
+        track &&
+        'registerTrackSnapshot' in repository &&
+        typeof repository.registerTrackSnapshot === 'function'
+      ) {
+        (repository.registerTrackSnapshot as (t: Track) => void)(track);
+      }
+      return repository.addTrackToPlaylist(playlistId, trackId);
+    },
     onSuccess: (_data, variables) => {
       void queryClient.invalidateQueries({
         queryKey: PLAYLIST_DETAIL_QUERY_KEY(variables.playlistId),

@@ -152,6 +152,13 @@ export function createPlayerStore(deps: PlayerStoreDependencies) {
           mediaSessionBridge.updatePlaybackState('paused');
           return;
         }
+        if (state.isBuffering) {
+          return;
+        }
+        if (state.error !== null) {
+          await loadAndStartTrack(state.currentTrack, Math.max(0, state.currentIndex));
+          return;
+        }
         try {
           await audioEngine.play();
           set({ isPlaying: true, error: null });

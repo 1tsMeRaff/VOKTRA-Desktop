@@ -110,6 +110,7 @@ export function ArtistDetailPage({
               <SurfaceCard interactive className="p-4 flex items-center gap-3.5">
                 <ArtworkFrame
                   src={album.coverUrl}
+                  fallbackSrcs={album.coverFallbackUrls}
                   alt={album.title}
                   sizeClass="w-12 h-12"
                   roundedClass="rounded-[8px]"

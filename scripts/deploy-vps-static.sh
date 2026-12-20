@@ -30,7 +30,7 @@ npm run build
 echo "[deploy-static] Syncing dist/ to ${WEB_ROOT} ..."
 sudo mkdir -p "${WEB_ROOT}"
 if command -v rsync >/dev/null 2>&1; then
-  sudo rsync -a --delete "${REPO_DIR}/dist/" "${WEB_ROOT}/"
+  sudo rsync -a --delete --exclude '.well-known' "${REPO_DIR}/dist/" "${WEB_ROOT}/"
 else
   sudo rm -rf "${WEB_ROOT:?}"/*
   sudo cp -a "${REPO_DIR}/dist/." "${WEB_ROOT}/"

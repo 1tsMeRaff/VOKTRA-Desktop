@@ -8,6 +8,7 @@ export interface AlbumBrief {
   readonly id: string;
   readonly title: string;
   readonly coverUrl: string | null;
+  readonly coverFallbackUrls?: readonly string[];
   readonly releaseYear: number | null;
 }
 
@@ -26,6 +27,7 @@ export interface Track {
   readonly audioUrl: string;
   readonly audioUrlExpiresAt: string;
   readonly coverUrl: string | null;
+  readonly coverFallbackUrls?: readonly string[];
   readonly playCount: number;
   readonly isLiked: boolean;
   readonly artist: ArtistBrief;
@@ -39,6 +41,7 @@ export interface PlaylistSummary {
   readonly title: string;
   readonly description: string | null;
   readonly coverUrl: string | null;
+  readonly coverFallbackUrls?: readonly string[];
   readonly trackCount: number;
   readonly createdAt: string;
 }

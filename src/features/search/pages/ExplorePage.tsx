@@ -12,6 +12,7 @@ import {
   StatusPill,
   SurfaceCard,
 } from '../../../core/theme/uiPrimitives';
+import { AddToPlaylistButton } from '../../library/components/AddToPlaylistButton';
 import { LikeButton } from '../../library/components/LikeButton';
 import {
   usePlayerStore,
@@ -58,8 +59,9 @@ export function ExplorePage({
   const playTrack = playerStore((state) => state.playTrack);
 
   useEffect(() => {
-    if (typeof searchParams?.q === 'string' && searchParams.q !== query) {
-      setQuery(searchParams.q);
+    const paramQuery = typeof searchParams?.q === 'string' ? searchParams.q : '';
+    if (paramQuery !== query) {
+      setQuery(paramQuery);
     }
   }, [searchParams?.q]);
 
@@ -203,6 +205,7 @@ export function ExplorePage({
                     <div className="flex items-center gap-3 min-w-0">
                       <ArtworkFrame
                         src={track.album.coverUrl}
+                        fallbackSrcs={track.album.coverFallbackUrls}
                         alt={track.album.title}
                         sizeClass="w-10 h-10"
                         roundedClass="rounded-[6px]"
@@ -220,7 +223,10 @@ export function ExplorePage({
                       {formatDurationMs(track.durationMs)}
                     </span>
                   </button>
-                  <LikeButton track={track} likedRepository={likedRepository} />
+                  <div className="flex items-center gap-1 shrink-0">
+                    <AddToPlaylistButton track={track} />
+                    <LikeButton track={track} likedRepository={likedRepository} />
+                  </div>
                 </div>
               );
             })}
@@ -242,6 +248,7 @@ export function ExplorePage({
                 <SurfaceCard interactive className="p-4 flex items-center gap-3.5">
                   <ArtworkFrame
                     src={album.coverUrl}
+                    fallbackSrcs={album.coverFallbackUrls}
                     alt={album.title}
                     sizeClass="w-12 h-12"
                     roundedClass="rounded-[8px]"

@@ -3,11 +3,31 @@
 # 2. Salin file ini ke /etc/nginx/sites-available/voktra.conf dan sesuaikan server_name + root
 # 3. Aktifkan symlink di /etc/nginx/sites-enabled/, jalankan sudo nginx -t && sudo systemctl reload nginx
 # 4. Setelah DNS A record aktif, jalankan: sudo certbot --nginx -d voktra.1tsmeraffstudio.my.id
+#    Catatan: blok loopback 127.0.0.1:8080 terpisah agar redirect Certbot port 80 tidak memutus /healthz.
+# 5. Pada blok server HTTPS (443) hasil Certbot, tambahkan HSTS:
+#    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+
+server {
+    listen 127.0.0.1:8080;
+    server_name _;
+    server_tokens off;
+
+    location = /healthz {
+        access_log off;
+        default_type text/plain;
+        include /etc/nginx/snippets/voktra-security-headers.conf;
+        return 200 "ok\n";
+    }
+
+    location / {
+        include /etc/nginx/snippets/voktra-security-headers.conf;
+        return 404;
+    }
+}
 
 server {
     listen 80;
     listen [::]:80;
-    listen 127.0.0.1:8080;
     server_name voktra.1tsmeraffstudio.my.id;
 
     server_tokens off;

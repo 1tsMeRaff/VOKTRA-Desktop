@@ -15,6 +15,7 @@ import {
   StatusPill,
   SurfaceCard,
 } from '../../../core/theme/uiPrimitives';
+import { AddToPlaylistButton } from '../../library/components/AddToPlaylistButton';
 import { LikeButton } from '../../library/components/LikeButton';
 import {
   usePlayerStore,
@@ -107,6 +108,7 @@ export function HomePage({
             <div className="relative flex flex-wrap items-center gap-6 max-w-2xl">
               <ArtworkFrame
                 src={featured.album.coverUrl}
+                fallbackSrcs={featured.album.coverFallbackUrls}
                 alt={featured.album.title}
                 sizeClass="w-24 h-24 md:w-28 md:h-28"
                 roundedClass="rounded-[12px]"
@@ -190,6 +192,7 @@ export function HomePage({
                     </span>
                     <ArtworkFrame
                       src={track.album.coverUrl}
+                      fallbackSrcs={track.album.coverFallbackUrls}
                       alt={track.album.title}
                       sizeClass="w-10 h-10"
                       roundedClass="rounded-[6px]"
@@ -213,7 +216,10 @@ export function HomePage({
                     </span>
                   </div>
                 </button>
-                <LikeButton track={track} likedRepository={likedRepository} />
+                <div className="flex items-center gap-1 shrink-0">
+                  <AddToPlaylistButton track={track} />
+                  <LikeButton track={track} likedRepository={likedRepository} />
+                </div>
               </div>
             );
           })}
@@ -239,6 +245,7 @@ export function HomePage({
                   <div className="relative">
                     <ArtworkFrame
                       src={playlist.coverUrl}
+                      fallbackSrcs={playlist.coverFallbackUrls}
                       alt={playlist.title}
                       sizeClass="w-full aspect-square"
                       roundedClass="rounded-[8px]"

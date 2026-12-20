@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
+import { getAppModeBadge } from '../../../core/config/env';
 import type { AccentThemeKey } from '../../../core/contracts/theme.contracts';
 import { appContainer } from '../../../core/di/container';
 import { StatusPill } from '../../../core/theme/uiPrimitives';
@@ -19,6 +20,7 @@ export function AuthLayout({
   children,
 }: AuthLayoutProps) {
   const activeTheme = appContainer.themeRegistry.resolve(accentTheme);
+  const modeBadge = getAppModeBadge(appContainer.env);
   const themeVars = {
     '--voktra-accent': activeTheme.accentHex,
     '--voktra-on-accent': activeTheme.onAccentHex,
@@ -38,8 +40,8 @@ export function AuthLayout({
       <div className="relative w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 rounded-[16px] border border-white/[0.1] bg-[#121216] shadow-2xl overflow-hidden">
         <aside className="lg:col-span-5 p-6 md:p-8 border-b lg:border-b-0 lg:border-r border-white/[0.08] bg-[#18181D] flex flex-col justify-between gap-6">
           <div>
-            <StatusPill variant={appContainer.env.useMockApi ? 'amber' : 'accent'}>
-              {appContainer.env.useMockApi ? 'Mock Mode' : 'Connected API'}
+            <StatusPill variant={modeBadge.variant}>
+              {modeBadge.label}
             </StatusPill>
             <h1 className="mt-5 text-3xl font-semibold tracking-[-0.03em] text-[#F4F4F5]">
               {appContainer.env.appName}

@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AudiusCatalogRepository } from '../catalog/audiusCatalogRepository';
+import {
+  parseAudiusTracksResponse,
+  pickAudiusArtworkMirrors,
+  safeParseList,
+} from '../catalog/audiusDtoParsers';
+import { getAppModeBadge, loadAppEnv } from '../config/env';
 import { ApiDomainError, NetworkError } from '../domain/errors';
 import { MockLibraryRepository } from '../library/mockLibraryRepository';
 
@@ -221,5 +227,106 @@ describe('MockLibraryRepository — Dynamic Audius Track Snapshot', () => {
     const created = await repo.createPlaylist({ title: 'Audius Favorites' });
     const detail = await repo.addTrackToPlaylist(created.id, audiusTrack.id);
     expect(detail.tracks.some((t) => t.id === 'audius:D7KyD')).toBe(true);
+  });
+
+  it('starts empty when seedDemoData is false (no cdn.voktra.demo tracks)', async () => {
+    const emptyRepo = new MockLibraryRepository({ seedDemoData: false });
+    expect(await emptyRepo.getLikedTracks()).toHaveLength(0);
+    expect(await emptyRepo.getUserPlaylists()).toHaveLength(0);
+  });
+});
+
+describe('Remediation Regressions — Album Fallback, Tolerant List Parsing, Mirrors & Mode Badge', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('falls back from /playlists/:id 404 to /tracks/:id single-track AlbumDetail', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response('Not found', { status: 404 }))
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ data: createAudiusTrackDto({ id: 'TRK99', title: 'Solo Cut' }) }), {
+          status: 200,
+        }),
+      );
+
+    const repo = new AudiusCatalogRepository({
+      baseUrl: 'https://api.audius.co/v1',
+      fetchImpl: fetchMock as unknown as typeof fetch,
+    });
+
+    const album = await repo.getAlbumById('audius:TRK99');
+    expect(album.tracks).toHaveLength(1);
+    expect(album.tracks[0]?.title).toBe('Solo Cut');
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain('/playlists/TRK99?');
+    expect(String(fetchMock.mock.calls[1]?.[0])).toContain('/tracks/TRK99?');
+  });
+
+  it('prefers is_album === true entries for HomeFeed newReleases and Search albums', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ data: [createAudiusTrackDto()] }), { status: 200 }),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            data: [
+              createAudiusPlaylistDto({ id: 'pl1', playlist_name: 'Regular Playlist', is_album: false }),
+              createAudiusPlaylistDto({ id: 'alb1', playlist_name: 'True Album', is_album: true }),
+            ],
+          }),
+          { status: 200 },
+        ),
+      );
+
+    const repo = new AudiusCatalogRepository({
+      fetchImpl: fetchMock as unknown as typeof fetch,
+    });
+    const feed = await repo.getHomeFeed();
+    expect(feed.newReleases).toHaveLength(1);
+    expect(feed.newReleases[0]?.id).toBe('audius:alb1');
+    expect(feed.newReleases[0]?.title).toBe('True Album');
+  });
+
+  it('skips malformed items in safeParseList and list parsers without throwing', () => {
+    const parsed = safeParseList([1, 'bad', 2], (item) => {
+      if (typeof item !== 'number') {
+        throw new NetworkError('MALFORMED_RESPONSE', 'not a number');
+      }
+      return item * 10;
+    });
+    expect(parsed).toEqual([10, 20]);
+
+    const tracks = parseAudiusTracksResponse(
+      { data: [createAudiusTrackDto({ id: 'good1' }), { broken: true }, createAudiusTrackDto({ id: 'good2' })] },
+      'https://api.audius.co/v1',
+    );
+    expect(tracks.map((t) => t.id)).toEqual(['audius:good1', 'audius:good2']);
+
+    expect(() =>
+      parseAudiusTracksResponse({ data: 'not-an-array' }, 'https://api.audius.co/v1'),
+    ).toThrow(NetworkError);
+  });
+
+  it('derives HTTPS mirror fallback artwork URLs from artwork.mirrors', () => {
+    const mirrors = pickAudiusArtworkMirrors(
+      {
+        '480x480': 'https://node-a.audius.test/content/cid123/480x480.jpg',
+        '1000x1000': 'https://node-a.audius.test/content/cid123/1000x1000.jpg',
+        mirrors: ['https://node-b.audius.test', 'http://insecure.test'],
+      },
+      'https://node-a.audius.test/content/cid123/480x480.jpg',
+    );
+    expect(mirrors).toContain('https://node-b.audius.test/content/cid123/480x480.jpg');
+    expect(mirrors).toContain('https://node-a.audius.test/content/cid123/1000x1000.jpg');
+    expect(mirrors.some((url) => url.startsWith('http://'))).toBe(false);
+  });
+
+  it('maps AppModeBadge cleanly for audius, remote, and mock modes', () => {
+    expect(getAppModeBadge(loadAppEnv({ VITE_CATALOG_MODE: 'audius', VITE_USE_MOCK_API: 'true' })).label).toBe('Audius Live');
+    expect(getAppModeBadge(loadAppEnv({ VITE_CATALOG_MODE: 'remote', VITE_USE_MOCK_API: 'false', VITE_API_BASE_URL: 'https://api.voktra.app' })).label).toBe('Connected API');
+    expect(getAppModeBadge(loadAppEnv({ VITE_CATALOG_MODE: 'mock', VITE_USE_MOCK_API: 'true' })).label).toBe('Mock Mode');
   });
 });

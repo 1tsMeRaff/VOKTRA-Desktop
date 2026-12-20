@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { Disc3 } from 'lucide-react';
 
 export type StatusPillVariant = 'accent' | 'amber' | 'yellow' | 'crimson' | 'neutral';
@@ -76,6 +76,7 @@ export function SurfaceCard({
 
 interface ArtworkFrameProps {
   readonly src?: string | null;
+  readonly fallbackSrcs?: readonly string[];
   readonly alt: string;
   readonly sizeClass?: string;
   readonly roundedClass?: string;
@@ -84,21 +85,38 @@ interface ArtworkFrameProps {
 
 export function ArtworkFrame({
   src,
+  fallbackSrcs,
   alt,
   sizeClass = 'w-12 h-12',
   roundedClass = 'rounded-[10px]',
   className = '',
 }: ArtworkFrameProps) {
+  const candidates = [
+    ...(src ? [src] : []),
+    ...(fallbackSrcs ?? []),
+  ].filter((url, index, arr) => url.length > 0 && arr.indexOf(url) === index);
+  const candidatesKey = candidates.join('|');
+  const [candidateIndex, setCandidateIndex] = useState(0);
+
+  useEffect(() => {
+    setCandidateIndex(0);
+  }, [candidatesKey]);
+
+  const activeSrc = candidates[candidateIndex] ?? null;
+
   return (
     <div
       className={`relative shrink-0 overflow-hidden border border-white/[0.08] bg-[#18181D] flex items-center justify-center ${sizeClass} ${roundedClass} ${className}`.trim()}
     >
-      {src ? (
+      {activeSrc ? (
         <img
-          src={src}
+          src={activeSrc}
           alt={alt}
           className="h-full w-full object-cover"
           loading="lazy"
+          onError={() => {
+            setCandidateIndex((prev) => prev + 1);
+          }}
         />
       ) : (
         <Disc3 className="h-1/2 w-1/2 text-[#A1A1AA]" aria-hidden="true" />

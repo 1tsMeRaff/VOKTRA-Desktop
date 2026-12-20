@@ -3,6 +3,7 @@ import { Component, type ErrorInfo, type ReactNode } from 'react';
 interface AppErrorBoundaryProps {
   readonly children: ReactNode;
   readonly onReset?: () => void;
+  readonly onError?: (error: Error, info: ErrorInfo) => void;
 }
 
 interface AppErrorBoundaryState {
@@ -35,8 +36,15 @@ export class AppErrorBoundary extends Component<
     };
   }
 
-  override componentDidCatch(_error: Error, _info: ErrorInfo): void {
-    // Error boundary isolates rendering failures cleanly without leaking sensitive state.
+  override componentDidCatch(error: Error, info: ErrorInfo): void {
+    this.props.onError?.(error, info);
+    if (!import.meta.env.PROD) {
+      console.error('[AppErrorBoundary]', {
+        name: error.name,
+        message: error.message,
+        componentStack: info.componentStack,
+      });
+    }
   }
 
   private readonly handleReset = (): void => {

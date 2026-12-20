@@ -109,7 +109,7 @@ export function createCoreContainer(env: AppEnv = loadAppEnv()): CoreContainer {
   }
 
   const libraryRepository: ILibraryRepository = env.useMockApi
-    ? new MockLibraryRepository()
+    ? new MockLibraryRepository({ seedDemoData: env.catalogMode === 'mock' })
     : new RemoteLibraryRepository(httpClient);
 
   const mediaSessionBridge: IMediaSessionBridge = new BrowserMediaSessionBridge();

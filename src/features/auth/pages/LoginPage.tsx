@@ -73,6 +73,20 @@ export function LoginPage({ authStore = useAuthStore }: LoginPageProps) {
     setFieldErrors({});
   };
 
+  const handleGuestLogin = async (): Promise<void> => {
+    clearError();
+    setFieldErrors({});
+    const ok = await login({
+      identifier: 'rafi_voktra',
+      password: 'Voktra2026',
+      deviceInfo:
+        typeof navigator !== 'undefined' ? navigator.userAgent : 'VOKTRA-Desktop',
+    });
+    if (ok) {
+      await navigate({ to: '/' });
+    }
+  };
+
   return (
     <AuthLayout
       title="Masuk ke Sinyal"
@@ -162,6 +176,17 @@ export function LoginPage({ authStore = useAuthStore }: LoginPageProps) {
           >
             {isLoading ? 'Memproses...' : 'Masuk Sekarang'}
           </button>
+
+          {appContainer.env.useMockApi && appContainer.env.catalogMode === 'audius' ? (
+            <button
+              type="button"
+              disabled={isLoading}
+              onClick={() => void handleGuestLogin()}
+              className="rounded-full border border-white/[0.14] bg-[#18181D] text-[#F4F4F5] px-4 py-2.5 text-xs font-medium cursor-pointer hover:bg-white/[0.08] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+            >
+              Masuk sebagai Tamu
+            </button>
+          ) : null}
 
           {appContainer.env.useMockApi && import.meta.env.DEV ? (
             <button

@@ -54,7 +54,9 @@ describe('Catalog Detail Pages & Persistent Shell Navigation', () => {
     const { shellStore } = await setupDetailApp('/albums/alb-001');
     const user = userEvent.setup();
 
-    expect(await screen.findByText('Shibuya Frequency Vol. 4')).toBeTruthy();
+    expect(
+      await screen.findByText('Shibuya Frequency Vol. 4', {}, { timeout: 5000 }),
+    ).toBeTruthy();
     const dockElement = screen.getByTestId('bottom-player-dock');
 
     // Select a track from AlbumDetailPage
@@ -90,6 +92,88 @@ describe('Catalog Detail Pages & Persistent Shell Navigation', () => {
     await setupDetailApp('/albums/non-existent-id');
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toContain('Album Tidak Ditemukan');
+    expect(screen.getByRole('link', { name: /kembali ke home/i })).toBeTruthy();
+  });
+
+  it('renders audius:* playlists in read-only mode via catalogDetailRepository and shows branded 404 on unknown route', async () => {
+    const tokenStore = new InMemoryTokenStore();
+    const authRepo = new MockAuthRepository(tokenStore);
+    const authStore = createAuthStore(authRepo, tokenStore);
+    await authStore.getState().login({
+      identifier: 'rafi_voktra',
+      password: 'Voktra2026',
+      deviceInfo: 'vitest',
+    });
+
+    const mockCatalog = new MockCatalogRepository();
+    const externalDetailRepo = {
+      getAlbumById: mockCatalog.getAlbumById.bind(mockCatalog),
+      getArtistById: mockCatalog.getArtistById.bind(mockCatalog),
+      getPlaylistById: async (playlistId: string) => ({
+        id: playlistId,
+        title: 'Audius External Mix',
+        description: 'Live read-only playlist',
+        coverUrl: null,
+        trackCount: 1,
+        createdAt: '2026-12-01T00:00:00.000Z',
+        tracks: [
+          {
+            id: 'audius:ext1',
+            title: 'Live Signal Track',
+            genre: 'Electronic',
+            durationMs: 180_000,
+            audioUrl: 'https://api.audius.co/v1/tracks/ext1/stream',
+            audioUrlExpiresAt: '2026-12-31T00:00:00.000Z',
+            coverUrl: null,
+            playCount: 500,
+            isLiked: false,
+            artist: { id: 'audius:a1', name: 'DJ Signal', imageUrl: null },
+            album: { id: 'audius:ext1', title: 'Electronic', coverUrl: null, releaseYear: 2026 },
+          },
+        ],
+      }),
+    };
+
+    const router = createAppRouter({
+      history: createMemoryHistory({ initialEntries: ['/playlists/audius:ext-pl'] }),
+      authStore,
+      shellStore: createShellStore(),
+      catalogRepository: mockCatalog,
+      searchRepository: mockCatalog,
+      catalogDetailRepository: externalDetailRepo,
+    });
+
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>,
+    );
+
+    expect(
+      await screen.findByText('Audius External Mix', {}, { timeout: 5000 }),
+    ).toBeTruthy();
+    expect(screen.getByText('Playlist publik Audius (read-only)')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /edit playlist/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /hapus playlist/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /hapus live signal track dari playlist/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /pindah live signal track ke bawah/i })).toBeNull();
+
+    cleanup();
+
+    const notFoundRouter = createAppRouter({
+      history: createMemoryHistory({ initialEntries: ['/tidak-ada-404'] }),
+      authStore,
+      shellStore: createShellStore(),
+      catalogRepository: mockCatalog,
+    });
+
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <RouterProvider router={notFoundRouter} />
+      </QueryClientProvider>,
+    );
+
+    expect(await screen.findByText('Frekuensi Tidak Ditemukan')).toBeTruthy();
     expect(screen.getByRole('link', { name: /kembali ke home/i })).toBeTruthy();
   });
 });

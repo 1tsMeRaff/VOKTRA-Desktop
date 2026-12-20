@@ -8,13 +8,18 @@ import type {
 } from '../contracts/catalog.contracts';
 import { ApiDomainError, NetworkError } from '../domain/errors';
 import {
+  isAudiusAlbumRecord,
+  parseAudiusAlbumBrief,
   parseAudiusAlbumDetailResponse,
   parseAudiusArtistDetailResponse,
   parseAudiusPlaylistDetailResponse,
   parseAudiusPlaylistsResponse,
+  parseAudiusSingleTrackAlbumDetailResponse,
   parseAudiusTracksResponse,
   parseAudiusUsersResponse,
+  safeParseList,
   stripAudiusPrefix,
+  unwrapAudiusData,
 } from './audiusDtoParsers';
 
 const DEFAULT_TIMEOUT_MS = 8_000;
@@ -137,6 +142,21 @@ export class AudiusCatalogRepository implements IFullCatalogRepository {
     }
   }
 
+  private extractAlbumsFromPlaylists(raw: unknown) {
+    try {
+      const data = unwrapAudiusData(raw);
+      if (!Array.isArray(data)) {
+        return [];
+      }
+      return safeParseList(
+        data.filter(isAudiusAlbumRecord),
+        parseAudiusAlbumBrief,
+      );
+    } catch {
+      return [];
+    }
+  }
+
   async getHomeFeed(): Promise<HomeFeedData> {
     const now = Date.now();
     if (this.homeFeedCache && now < this.homeFeedCache.expiresAt) {
@@ -145,16 +165,21 @@ export class AudiusCatalogRepository implements IFullCatalogRepository {
 
     const [tracksRaw, playlistsRaw] = await Promise.all([
       this.fetchPublicJson('/tracks/trending?limit=15'),
-      this.fetchPublicJson('/playlists/trending?limit=8').catch(() => ({ data: [] })),
+      this.fetchPublicJson('/playlists/trending?limit=12').catch(() => ({ data: [] })),
     ]);
 
     const tracks = parseAudiusTracksResponse(tracksRaw, this.baseUrl);
     const playlists = parseAudiusPlaylistsResponse(playlistsRaw);
+    const realAlbums = this.extractAlbumsFromPlaylists(playlistsRaw);
+    const newReleases =
+      realAlbums.length > 0
+        ? realAlbums.slice(0, 6)
+        : tracks.slice(0, 6).map((track) => track.album);
 
     const data: HomeFeedData = {
       featured: tracks[0] ?? null,
       trendingTracks: tracks,
-      newReleases: tracks.slice(0, 6).map((track) => track.album),
+      newReleases,
       recentSignals: tracks.slice(0, 6),
       playlists,
     };
@@ -183,17 +208,22 @@ export class AudiusCatalogRepository implements IFullCatalogRepository {
     const [tracksRaw, usersRaw, playlistsRaw] = await Promise.all([
       this.fetchPublicJson(`/tracks/search?query=${encoded}&limit=15`, signal),
       this.fetchPublicJson(`/users/search?query=${encoded}&limit=10`, signal),
-      this.fetchPublicJson(`/playlists/search?query=${encoded}&limit=10`, signal),
+      this.fetchPublicJson(`/playlists/search?query=${encoded}&limit=15`, signal),
     ]);
 
     const tracks = parseAudiusTracksResponse(tracksRaw, this.baseUrl);
     const artists = parseAudiusUsersResponse(usersRaw);
     const playlists = parseAudiusPlaylistsResponse(playlistsRaw);
+    const realAlbums = this.extractAlbumsFromPlaylists(playlistsRaw);
+    const albums =
+      realAlbums.length > 0
+        ? realAlbums.slice(0, 6)
+        : tracks.slice(0, 6).map((track) => track.album);
 
     return {
       query: trimmed,
       tracks,
-      albums: tracks.slice(0, 6).map((track) => track.album),
+      albums,
       artists,
       playlists,
     };
@@ -210,11 +240,21 @@ export class AudiusCatalogRepository implements IFullCatalogRepository {
 
   async getAlbumById(albumId: string, signal?: AbortSignal): Promise<AlbumDetail> {
     const rawId = stripAudiusPrefix(albumId);
-    const raw = await this.fetchPublicJson(
-      `/playlists/${encodeURIComponent(rawId)}`,
-      signal,
-    );
-    return parseAudiusAlbumDetailResponse(raw, this.baseUrl);
+    const encodedId = encodeURIComponent(rawId);
+
+    try {
+      const raw = await this.fetchPublicJson(`/playlists/${encodedId}`, signal);
+      return parseAudiusAlbumDetailResponse(raw, this.baseUrl);
+    } catch (error) {
+      if (
+        error instanceof ApiDomainError &&
+        (error.status === 404 || error.status === 410)
+      ) {
+        const trackRaw = await this.fetchPublicJson(`/tracks/${encodedId}`, signal);
+        return parseAudiusSingleTrackAlbumDetailResponse(trackRaw, this.baseUrl);
+      }
+      throw error;
+    }
   }
 
   async getArtistById(artistId: string, signal?: AbortSignal): Promise<ArtistDetail> {

@@ -1,14 +1,14 @@
 import { Outlet, useNavigate } from '@tanstack/react-router';
 import { PanelRightOpen, Search } from 'lucide-react';
-import { useEffect, type CSSProperties } from 'react';
+import { lazy, Suspense, useEffect, type CSSProperties } from 'react';
 import type { StoreApi, UseBoundStore } from 'zustand';
+import { getAppModeBadge } from '../../../core/config/env';
 import type { IFrequencyDataProvider } from '../../../core/contracts/audio.contracts';
 import type { ISearchRepository } from '../../../core/contracts/catalog.contracts';
 import type { ILikedTracksRepository } from '../../../core/contracts/library.contracts';
 import { appContainer } from '../../../core/di/container';
 import { StatusPill } from '../../../core/theme/uiPrimitives';
 import type { AuthState } from '../../auth/store/useAuthStore';
-import { TheaterVisualizerOverlay } from '../../player/components/TheaterVisualizerOverlay';
 import { useMediaShortcuts } from '../../player/hooks/useMediaShortcuts';
 import {
   usePlayerStore,
@@ -19,6 +19,12 @@ import { useShellStore, type ShellState } from '../store/useShellStore';
 import { BottomPlayerDock } from './BottomPlayerDock';
 import { LeftSidebar } from './LeftSidebar';
 import { RightContextPane } from './RightContextPane';
+
+const LazyTheaterVisualizerOverlay = lazy(() =>
+  import('../../player/components/TheaterVisualizerOverlay').then((mod) => ({
+    default: mod.TheaterVisualizerOverlay,
+  })),
+);
 
 interface AppShellLayoutProps {
   readonly authStore: UseBoundStore<StoreApi<AuthState>>;
@@ -72,6 +78,7 @@ export function AppShellLayout({
   }, [setQuickSearchOpen]);
 
   const activeTheme = appContainer.themeRegistry.resolve(activeThemeId);
+  const modeBadge = getAppModeBadge(appContainer.env);
   const themeVars = {
     '--voktra-accent': activeTheme.accentHex,
     '--voktra-on-accent': activeTheme.onAccentHex,
@@ -100,8 +107,8 @@ export function AppShellLayout({
         <div className="flex-1 min-w-0 flex flex-col bg-[#09090B]">
           <header className="h-14 shrink-0 border-b border-white/[0.08] voktra-glass px-5 md:px-8 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <StatusPill variant={appContainer.env.useMockApi ? 'amber' : 'accent'}>
-                {appContainer.env.useMockApi ? 'Mock Mode' : 'Connected API'}
+              <StatusPill variant={modeBadge.variant}>
+                {modeBadge.label}
               </StatusPill>
               <span className="hidden sm:inline text-xs text-[#A1A1AA]">
                 Tema: <span className="text-[#F4F4F5] font-medium">{activeTheme.displayName}</span>
@@ -161,13 +168,17 @@ export function AppShellLayout({
         debounceMs={searchDebounceMs}
       />
 
-      <TheaterVisualizerOverlay
-        isOpen={isTheaterOpen}
-        onClose={() => setTheaterOpen(false)}
-        playerStore={playerStore}
-        frequencyProvider={frequencyProvider}
-        accentHex={activeTheme.accentHex}
-      />
+      {isTheaterOpen ? (
+        <Suspense fallback={null}>
+          <LazyTheaterVisualizerOverlay
+            isOpen={isTheaterOpen}
+            onClose={() => setTheaterOpen(false)}
+            playerStore={playerStore}
+            frequencyProvider={frequencyProvider}
+            accentHex={activeTheme.accentHex}
+          />
+        </Suspense>
+      ) : null}
     </div>
   );
 }

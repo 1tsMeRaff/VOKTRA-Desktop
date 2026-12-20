@@ -1,4 +1,5 @@
 import {
+  Loader2,
   Maximize2,
   PanelRightOpen,
   Pause,
@@ -10,6 +11,7 @@ import {
   SkipForward,
   Volume2,
   VolumeX,
+  X,
 } from 'lucide-react';
 import type { StoreApi, UseBoundStore } from 'zustand';
 import type { ILikedTracksRepository } from '../../../core/contracts/library.contracts';
@@ -38,6 +40,9 @@ export function BottomPlayerDock({
 
   const currentTrack = playerStore((state) => state.currentTrack);
   const isPlaying = playerStore((state) => state.isPlaying);
+  const isBuffering = playerStore((state) => state.isBuffering);
+  const error = playerStore((state) => state.error);
+  const clearError = playerStore((state) => state.clearError);
   const currentTimeMs = playerStore((state) => state.currentTimeMs);
   const durationMs = playerStore((state) => state.durationMs);
   const volume = playerStore((state) => state.volume);
@@ -62,11 +67,29 @@ export function BottomPlayerDock({
     <footer
       aria-label="Dock pemutar audio persisten"
       data-testid="bottom-player-dock"
-      className="min-h-[84px] shrink-0 border-t border-white/[0.08] voktra-glass px-4 md:px-6 py-2.5 flex flex-wrap items-center justify-between gap-4"
+      className="relative min-h-[84px] shrink-0 border-t border-white/[0.08] voktra-glass px-4 md:px-6 py-2.5 flex flex-wrap items-center justify-between gap-4"
     >
+      {error ? (
+        <div
+          role="alert"
+          className="absolute bottom-full left-4 right-4 mb-2 rounded-[10px] border border-[#FB7185]/40 bg-[#18181D] px-4 py-2.5 text-xs text-[#F4F4F5] shadow-xl flex items-center justify-between gap-3"
+        >
+          <span className="truncate">{error}</span>
+          <button
+            type="button"
+            onClick={clearError}
+            aria-label="Tutup pesan error pemutar"
+            className="rounded-full p-1 text-[#A1A1AA] hover:text-[#F4F4F5] hover:bg-white/[0.08] cursor-pointer shrink-0"
+          >
+            <X className="w-3.5 h-3.5" aria-hidden="true" />
+          </button>
+        </div>
+      ) : null}
+
       <div className="flex items-center gap-3 min-w-0 w-full sm:w-[260px]">
         <ArtworkFrame
           src={activeTrack?.album.coverUrl}
+          fallbackSrcs={activeTrack?.album.coverFallbackUrls}
           alt={activeTrack ? activeTrack.album.title : 'VOKTRA Dock'}
           sizeClass="w-11 h-11"
           roundedClass="rounded-[8px]"
@@ -139,7 +162,9 @@ export function BottomPlayerDock({
               color: 'var(--voktra-on-accent)',
             }}
           >
-            {isPlaying ? (
+            {isBuffering ? (
+              <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+            ) : isPlaying ? (
               <Pause className="w-4 h-4" aria-hidden="true" />
             ) : (
               <Play className="w-4 h-4" aria-hidden="true" />

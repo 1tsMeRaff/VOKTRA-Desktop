@@ -30,7 +30,7 @@ async function setupSearchApp(initialPath = '/') {
     catalogRepository: catalogRepo,
     searchRepository: catalogRepo,
     catalogDetailRepository: catalogRepo,
-    searchDebounceMs: 30,
+    searchDebounceMs: 0,
   });
 
   const queryClient = new QueryClient({

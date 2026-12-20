@@ -62,6 +62,7 @@ export function RightContextPane({
           <SurfaceCard className="p-4 space-y-3.5 bg-[#18181D]">
             <ArtworkFrame
               src={activeTrack.album.coverUrl}
+              fallbackSrcs={activeTrack.album.coverFallbackUrls}
               alt={activeTrack.album.title}
               sizeClass="w-full aspect-square"
               roundedClass="rounded-[10px]"

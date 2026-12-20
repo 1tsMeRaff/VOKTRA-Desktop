@@ -58,8 +58,8 @@ export function SettingsPage({
           <StatusPill variant={catalogBadge.variant}>
             Catalog: {catalogBadge.label}
           </StatusPill>
-          <StatusPill variant={appContainer.env.useMockApi ? 'amber' : 'accent'}>
-            {appContainer.env.useMockApi ? 'Mock Auth' : 'Connected API'}
+          <StatusPill variant={appContainer.env.useMockApi ? 'neutral' : 'accent'}>
+            Auth: {appContainer.env.useMockApi ? 'Local Session' : 'Remote API'}
           </StatusPill>
         </div>
       </SurfaceCard>

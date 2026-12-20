@@ -15,6 +15,7 @@ export class WebAudioEngine implements IAudioEngine {
   private gainNode: GainNode | null = null;
   private sourceNode: MediaElementAudioSourceNode | null = null;
   private fallbackDurationMs = 0;
+  private activeSourceUrl: string | null = null;
   private volume = 0.8;
   private isMuted = false;
 
@@ -52,6 +53,13 @@ export class WebAudioEngine implements IAudioEngine {
   };
 
   private readonly handleError = (): void => {
+    if (!this.audio || !this.activeSourceUrl) {
+      return;
+    }
+    const currentSrc = this.audio.getAttribute('src') ?? this.audio.src;
+    if (currentSrc !== this.activeSourceUrl) {
+      return;
+    }
     for (const listener of this.listeners) {
       listener.onBufferingChange?.(false);
       listener.onError?.('Gagal memutar aliran audio dari server.');
@@ -61,6 +69,7 @@ export class WebAudioEngine implements IAudioEngine {
   async load(source: AudioEngineTrackSource): Promise<void> {
     const audio = this.ensureAudioElement();
     this.fallbackDurationMs = Math.max(0, source.durationMs);
+    this.activeSourceUrl = source.url;
     audio.pause();
     audio.crossOrigin = 'anonymous';
     audio.src = source.url;
@@ -184,6 +193,7 @@ export class WebAudioEngine implements IAudioEngine {
     this.sourceNode = null;
     this.analyser = null;
     this.gainNode = null;
+    this.activeSourceUrl = null;
 
     if (this.audioContext) {
       void this.audioContext.close();

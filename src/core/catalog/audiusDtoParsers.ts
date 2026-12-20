@@ -25,6 +25,31 @@ function requireNonEmptyString(value: unknown, fieldName: string): string {
   return value.trim();
 }
 
+export function safeParseList<T>(
+  items: readonly unknown[],
+  parser: (item: unknown) => T,
+): T[] {
+  const results: T[] = [];
+  for (const item of items) {
+    try {
+      results.push(parser(item));
+    } catch (error) {
+      if (
+        error instanceof NetworkError ||
+        error instanceof DomainValidationError
+      ) {
+        continue;
+      }
+      throw error;
+    }
+  }
+  return results;
+}
+
+export function isAudiusAlbumRecord(raw: unknown): boolean {
+  return isRecord(raw) && raw.is_album === true;
+}
+
 export function toAudiusId(rawId: string): string {
   const trimmed = rawId.trim();
   if (trimmed.length === 0) {
@@ -61,6 +86,51 @@ export function pickAudiusArtworkUrl(rawArtwork: unknown): string | null {
     }
   }
   return null;
+}
+
+export function pickAudiusArtworkMirrors(
+  rawArtwork: unknown,
+  primaryUrl: string | null,
+): readonly string[] {
+  if (!isRecord(rawArtwork) || !primaryUrl) {
+    return [];
+  }
+  const fallbacks = new Set<string>();
+
+  if (Array.isArray(rawArtwork.mirrors)) {
+    try {
+      const parsedPrimary = new URL(primaryUrl);
+      const pathWithSearch = `${parsedPrimary.pathname}${parsedPrimary.search}`;
+      for (const rawMirror of rawArtwork.mirrors) {
+        if (typeof rawMirror !== 'string' || rawMirror.trim().length === 0) {
+          continue;
+        }
+        const mirrorOrigin = rawMirror.trim().replace(/\/+$/, '');
+        if (!mirrorOrigin.startsWith('https://')) {
+          continue;
+        }
+        const candidate = `${mirrorOrigin}${pathWithSearch}`;
+        if (candidate !== primaryUrl) {
+          fallbacks.add(candidate);
+        }
+      }
+    } catch {
+      // Ignore malformed primary URL when deriving mirror candidates.
+    }
+  }
+
+  for (const sizeKey of ['1000x1000', '150x150'] as const) {
+    const candidate = rawArtwork[sizeKey];
+    if (
+      typeof candidate === 'string' &&
+      candidate.trim().startsWith('https://') &&
+      candidate.trim() !== primaryUrl
+    ) {
+      fallbacks.add(candidate.trim());
+    }
+  }
+
+  return [...fallbacks];
 }
 
 function parseReleaseYear(rawDate: unknown): number | null {
@@ -120,6 +190,7 @@ export function parseAudiusTrack(raw: unknown, audiusApiBaseUrl: string): Track 
   const title = requireNonEmptyString(raw.title, 'track.title');
   const artist = parseAudiusArtistBrief(raw.user);
   const coverUrl = pickAudiusArtworkUrl(raw.artwork);
+  const coverFallbackUrls = pickAudiusArtworkMirrors(raw.artwork, coverUrl);
   const genre =
     typeof raw.genre === 'string' && raw.genre.trim().length > 0
       ? raw.genre.trim()
@@ -158,6 +229,7 @@ export function parseAudiusTrack(raw: unknown, audiusApiBaseUrl: string): Track 
     audioUrl,
     audioUrlExpiresAt,
     coverUrl,
+    coverFallbackUrls,
     playCount,
     isLiked: false,
     artist,
@@ -165,6 +237,7 @@ export function parseAudiusTrack(raw: unknown, audiusApiBaseUrl: string): Track 
       id: toAudiusId(rawId),
       title: albumTitle,
       coverUrl,
+      coverFallbackUrls,
       releaseYear: parseReleaseYear(raw.release_date),
     },
     provider: 'audius',
@@ -206,11 +279,15 @@ export function parseAudiusPlaylistSummary(raw: unknown): PlaylistSummary {
       ? raw.created_at.trim()
       : new Date().toISOString();
 
+  const coverUrl = pickAudiusArtworkUrl(raw.artwork);
+  const coverFallbackUrls = pickAudiusArtworkMirrors(raw.artwork, coverUrl);
+
   return {
     id: toAudiusId(rawId),
     title,
     description,
-    coverUrl: pickAudiusArtworkUrl(raw.artwork),
+    coverUrl,
+    coverFallbackUrls,
     trackCount,
     createdAt,
   };
@@ -226,6 +303,7 @@ export function parseAudiusAlbumBrief(raw: unknown): AlbumBrief {
     id: summary.id,
     title: summary.title,
     coverUrl: summary.coverUrl,
+    coverFallbackUrls: summary.coverFallbackUrls,
     releaseYear,
   };
 }
@@ -241,7 +319,7 @@ export function parseAudiusTracksResponse(
       'Daftar track Audius harus berupa array.',
     );
   }
-  return data.map((item) => parseAudiusTrack(item, audiusApiBaseUrl));
+  return safeParseList(data, (item) => parseAudiusTrack(item, audiusApiBaseUrl));
 }
 
 export function parseAudiusUsersResponse(raw: unknown): readonly ArtistBrief[] {
@@ -252,7 +330,7 @@ export function parseAudiusUsersResponse(raw: unknown): readonly ArtistBrief[] {
       'Daftar artis Audius harus berupa array.',
     );
   }
-  return data.map(parseAudiusArtistBrief);
+  return safeParseList(data, parseAudiusArtistBrief);
 }
 
 export function parseAudiusPlaylistsResponse(raw: unknown): readonly PlaylistSummary[] {
@@ -263,7 +341,7 @@ export function parseAudiusPlaylistsResponse(raw: unknown): readonly PlaylistSum
       'Daftar playlist Audius harus berupa array.',
     );
   }
-  return data.map(parseAudiusPlaylistSummary);
+  return safeParseList(data, parseAudiusPlaylistSummary);
 }
 
 export function parseAudiusAlbumsResponse(raw: unknown): readonly AlbumBrief[] {
@@ -274,7 +352,7 @@ export function parseAudiusAlbumsResponse(raw: unknown): readonly AlbumBrief[] {
       'Daftar album Audius harus berupa array.',
     );
   }
-  return data.map(parseAudiusAlbumBrief);
+  return safeParseList(data, parseAudiusAlbumBrief);
 }
 
 export function parseAudiusPlaylistDetailResponse(
@@ -284,7 +362,9 @@ export function parseAudiusPlaylistDetailResponse(
   const record = unwrapSingleRecord(raw, 'playlist');
   const summary = parseAudiusPlaylistSummary(record);
   const rawTracks = Array.isArray(record.tracks) ? record.tracks : [];
-  const tracks = rawTracks.map((item) => parseAudiusTrack(item, audiusApiBaseUrl));
+  const tracks = safeParseList(rawTracks, (item) =>
+    parseAudiusTrack(item, audiusApiBaseUrl),
+  );
 
   return {
     ...summary,
@@ -304,7 +384,9 @@ export function parseAudiusAlbumDetailResponse(
     : { id: 'audius:unknown', name: 'Audius Artist', imageUrl: null };
 
   const rawTracks = Array.isArray(record.tracks) ? record.tracks : [];
-  const tracks = rawTracks.map((item) => parseAudiusTrack(item, audiusApiBaseUrl));
+  const tracks = safeParseList(rawTracks, (item) =>
+    parseAudiusTrack(item, audiusApiBaseUrl),
+  );
   const releaseDate =
     typeof record.release_date === 'string' && record.release_date.trim().length > 0
       ? record.release_date.trim()
@@ -317,6 +399,29 @@ export function parseAudiusAlbumDetailResponse(
     artist,
     releaseDate,
     tracks,
+  };
+}
+
+export function parseAudiusSingleTrackAlbumDetailResponse(
+  raw: unknown,
+  audiusApiBaseUrl: string,
+): AlbumDetail {
+  const record = unwrapSingleRecord(raw, 'track');
+  const track = parseAudiusTrack(record, audiusApiBaseUrl);
+  const releaseDate =
+    typeof record.release_date === 'string' && record.release_date.trim().length > 0
+      ? record.release_date.trim()
+      : null;
+
+  return {
+    id: track.album.id,
+    title: track.album.title,
+    coverUrl: track.album.coverUrl,
+    coverFallbackUrls: track.album.coverFallbackUrls,
+    releaseYear: track.album.releaseYear,
+    artist: track.artist,
+    releaseDate,
+    tracks: [track],
   };
 }
 
