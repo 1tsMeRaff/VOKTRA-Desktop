@@ -343,7 +343,9 @@ export function PlaylistDetailPage({
           subtitle={
             isExternalPlaylist
               ? 'Playlist publik Audius (read-only)'
-              : 'Seret atau gunakan tombol panah untuk ubah urutan'
+              : data.tracks.length > 1
+                ? 'Seret atau gunakan tombol panah untuk ubah urutan'
+                : undefined
           }
         />
 

@@ -62,6 +62,7 @@ describe('SettingsPage & AppErrorBoundary', () => {
       await screen.findByRole('heading', { level: 1, name: 'Pengaturan' }, { timeout: 5000 }),
     ).toBeTruthy();
     expect(screen.getByText('Pintasan Keyboard Desktop')).toBeTruthy();
+    expect(screen.getByText('Akun & Sesi')).toBeTruthy();
     expect(screen.getByText('Ctrl+K / Cmd+K')).toBeTruthy();
 
     const user = userEvent.setup();

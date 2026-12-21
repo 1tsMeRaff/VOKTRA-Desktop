@@ -62,9 +62,8 @@ describe('3-Pane Persistent App Shell (AppShellLayout)', () => {
     await user.click(screen.getByRole('button', { name: /buka sidebar kiri/i }));
     expect(shellStore.getState().isSidebarCollapsed).toBe(false);
 
-    // Switch theme via ThemeRegistry
-    await user.click(screen.getByRole('button', { name: /rose crimson/i }));
-    expect(shellStore.getState().activeThemeId).toBe('crimson');
+    // Theme picker is centralized in /settings, not duplicated in LeftSidebar
+    expect(screen.queryByRole('group', { name: /pilih tema aksen/i })).toBeNull();
 
     // Toggle right pane closed and reopened
     await user.click(screen.getByRole('button', { name: /tutup panel konteks/i }));

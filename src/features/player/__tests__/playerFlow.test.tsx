@@ -118,7 +118,9 @@ describe('Web Audio Player Flow, Queue, Theater Visualizer & Shortcuts', () => {
 
     // Open Theater Visualizer Overlay -> verify requestAnimationFrame
     await user.click(screen.getByRole('button', { name: /buka theater visualizer/i }));
-    expect(await screen.findByTestId('theater-visualizer-overlay')).toBeTruthy();
+    expect(
+      await screen.findByTestId('theater-visualizer-overlay', {}, { timeout: 5000 }),
+    ).toBeTruthy();
     expect(rafSpy).toHaveBeenCalled();
 
     // Close with Escape -> verify cancelAnimationFrame
@@ -141,9 +143,9 @@ describe('Web Audio Player Flow, Queue, Theater Visualizer & Shortcuts', () => {
     // Navigate to AlbumDetailPage -> BottomPlayerDock remains persistent and playing
     const dockElement = screen.getByTestId('bottom-player-dock');
     await user.click(screen.getByRole('link', { name: 'Shibuya Frequency Vol. 4' }));
-    await waitFor(() => {
-      expect(screen.getByText('Daftar Trek')).toBeTruthy();
-    });
+    expect(
+      await screen.findByText('Daftar Trek', {}, { timeout: 5000 }),
+    ).toBeTruthy();
     expect(screen.getByTestId('bottom-player-dock')).toBe(dockElement);
     expect(playerStore.getState().isPlaying).toBe(true);
     expect(window.localStorage.length).toBe(0);

@@ -50,6 +50,17 @@ body {
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:autofill {
+  -webkit-box-shadow: 0 0 0 1000px #18181D inset;
+  box-shadow: 0 0 0 1000px #18181D inset;
+  -webkit-text-fill-color: #F4F4F5;
+  caret-color: #F4F4F5;
+  transition: background-color 9999s ease-in-out 0s;
+}
+
 .voktra-glass {
   background-color: var(--bg-glass);
   -webkit-backdrop-filter: blur(18px) saturate(150%);

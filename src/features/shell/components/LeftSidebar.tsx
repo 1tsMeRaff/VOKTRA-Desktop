@@ -39,7 +39,6 @@ export function LeftSidebar({ authStore, shellStore }: LeftSidebarProps) {
   const setMobileNavOpen = shellStore((state) => state.setMobileNavOpen);
   const setQuickSearchOpen = shellStore((state) => state.setQuickSearchOpen);
   const activeThemeId = shellStore((state) => state.activeThemeId);
-  const setActiveThemeId = shellStore((state) => state.setActiveThemeId);
   const activeTheme = appContainer.themeRegistry.resolve(activeThemeId);
 
   const handleLogout = async (): Promise<void> => {
@@ -141,64 +140,27 @@ export function LeftSidebar({ authStore, shellStore }: LeftSidebarProps) {
           </nav>
         </div>
 
-        <div className="p-3 border-t border-white/[0.08] space-y-3">
+        <div className="p-3 border-t border-white/[0.08] space-y-2">
           {!collapsed ? (
-            <div className="space-y-2" role="group" aria-label="Pilih tema aksen">
-              <p className="px-1 text-[11px] font-medium text-[#A1A1AA]">
-                Tema Aksen
+            <div className="px-1">
+              <p className="text-xs font-semibold text-[#F4F4F5] truncate">
+                {user?.username ?? 'Tamu'}
               </p>
-              <div className="grid grid-cols-2 gap-1.5">
-                {appContainer.themeRegistry.listAll().map((option) => {
-                  const isSelected = option.key === activeTheme.key;
-                  return (
-                    <button
-                      key={option.key}
-                      type="button"
-                      onClick={() => setActiveThemeId(option.key)}
-                      aria-pressed={isSelected}
-                      className={`min-h-11 flex items-center gap-2 rounded-md border px-2 text-left text-[11px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5] ${
-                        isSelected
-                          ? 'border-[#6B6B76] bg-[#18181D] text-[#F4F4F5]'
-                          : 'border-white/[0.08] bg-transparent text-[#A1A1AA] hover:text-[#F4F4F5] hover:bg-white/[0.04]'
-                      }`}
-                    >
-                      <span
-                        className="w-2.5 h-2.5 rounded-full shrink-0"
-                        style={{
-                          backgroundColor: isSelected ? option.accentHex : '#52525B',
-                        }}
-                        aria-hidden="true"
-                      />
-                      <span className="truncate">{option.displayName}</span>
-                    </button>
-                  );
-                })}
-              </div>
+              <p className="text-[11px] text-[#A1A1AA] truncate">
+                {user?.email ?? '-'}
+              </p>
             </div>
           ) : null}
-
-          <div className="pt-1 space-y-2">
-            {!collapsed ? (
-              <div className="px-1">
-                <p className="text-xs font-semibold text-[#F4F4F5] truncate">
-                  {user?.username ?? 'Tamu'}
-                </p>
-                <p className="text-[11px] text-[#A1A1AA] truncate">
-                  {user?.email ?? '-'}
-                </p>
-              </div>
-            ) : null}
-            <button
-              type="button"
-              disabled={isAuthLoading}
-              onClick={() => void handleLogout()}
-              aria-label="Keluar dari akun"
-              className="w-full min-h-11 flex items-center justify-center gap-2 rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] px-2.5 text-xs font-medium transition-colors hover:border-[#FB7185] hover:text-[#FB7185] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
-            >
-              <LogOut className="w-4 h-4 shrink-0" aria-hidden="true" />
-              {!collapsed ? <span>Keluar</span> : null}
-            </button>
-          </div>
+          <button
+            type="button"
+            disabled={isAuthLoading}
+            onClick={() => void handleLogout()}
+            aria-label="Keluar dari akun"
+            className="w-full min-h-11 flex items-center justify-center gap-2 rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] px-2.5 text-xs font-medium transition-colors hover:border-[#FB7185] hover:text-[#FB7185] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+          >
+            <LogOut className="w-4 h-4 shrink-0" aria-hidden="true" />
+            {!collapsed ? <span>Keluar</span> : null}
+          </button>
         </div>
       </>
     );

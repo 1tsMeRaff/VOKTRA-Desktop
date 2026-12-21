@@ -105,34 +105,50 @@ export function ArtworkFrame({
   ].filter((url, index, arr) => url.length > 0 && arr.indexOf(url) === index);
   const candidatesKey = candidates.join('|');
   const [candidateIndex, setCandidateIndex] = useState(0);
+  const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
     setCandidateIndex(0);
+    setIsLoaded(false);
   }, [candidatesKey]);
 
   const activeSrc = candidates[candidateIndex] ?? null;
+  useEffect(() => {
+    setIsLoaded(false);
+  }, [activeSrc]);
+
   const borderClass = bordered ? 'border border-white/[0.08]' : '';
 
   return (
     <div
       className={`relative shrink-0 overflow-hidden bg-[#18181D] flex items-center justify-center ${borderClass} ${sizeClass} ${roundedClass} ${className}`.trim()}
     >
+      {!activeSrc || !isLoaded ? (
+        <Disc3
+          className="h-1/2 w-1/2 text-[#A1A1AA] pointer-events-none"
+          aria-hidden="true"
+        />
+      ) : null}
       {activeSrc ? (
         <img
           src={activeSrc}
           alt={alt}
           width={width}
           height={height}
-          className="h-full w-full object-cover"
+          className={`h-full w-full object-cover ${
+            isLoaded ? 'opacity-100' : 'absolute inset-0 opacity-0'
+          }`}
           loading={priority ? 'eager' : 'lazy'}
           fetchPriority={priority ? 'high' : 'auto'}
+          onLoad={() => {
+            setIsLoaded(true);
+          }}
           onError={() => {
+            setIsLoaded(false);
             setCandidateIndex((prev) => prev + 1);
           }}
         />
-      ) : (
-        <Disc3 className="h-1/2 w-1/2 text-[#A1A1AA]" aria-hidden="true" />
-      )}
+      ) : null}
     </div>
   );
 }

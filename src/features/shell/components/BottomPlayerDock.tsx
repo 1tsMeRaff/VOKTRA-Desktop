@@ -67,7 +67,7 @@ export function BottomPlayerDock({
     <footer
       aria-label="Dock pemutar audio persisten"
       data-testid="bottom-player-dock"
-      className="relative min-h-[84px] shrink-0 border-t border-white/[0.08] voktra-glass px-3 sm:px-5 md:px-6 py-2 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-2 sm:gap-4"
+      className="relative min-h-[84px] shrink-0 border-t border-white/[0.08] voktra-glass px-3 sm:px-5 md:px-6 py-2 grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[240px_minmax(260px,1fr)_auto] items-center gap-x-2 sm:gap-x-4 gap-y-1"
     >
       {error ? (
         <div
@@ -87,12 +87,12 @@ export function BottomPlayerDock({
         </div>
       ) : null}
 
-      <div className="flex items-center gap-2.5 min-w-0 sm:w-[250px]">
+      <div className="col-start-1 row-start-1 sm:row-span-2 flex items-center gap-2 sm:gap-2.5 min-w-0">
         <ArtworkFrame
           src={activeTrack?.album.coverUrl}
           fallbackSrcs={activeTrack?.album.coverFallbackUrls}
           alt={activeTrack ? activeTrack.album.title : 'VOKTRA Dock'}
-          sizeClass="w-11 h-11"
+          sizeClass="w-10 h-10 sm:w-11 sm:h-11"
           roundedClass="rounded-md"
           width={44}
           height={44}
@@ -123,124 +123,122 @@ export function BottomPlayerDock({
         ) : null}
       </div>
 
-      <div className="flex-1 min-w-0 sm:min-w-[260px] max-w-xl flex flex-col items-center gap-1">
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={toggleShuffle}
-            aria-pressed={isShuffled}
-            aria-label="Acak antrean"
-            className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-md transition-colors hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
-            style={{
-              color: isShuffled ? 'var(--voktra-accent)' : '#A1A1AA',
-            }}
-          >
-            <Shuffle className="w-4 h-4" aria-hidden="true" />
-          </button>
+      <div className="col-start-2 row-start-1 sm:justify-self-center flex items-center justify-end gap-0.5 sm:gap-1.5">
+        <button
+          type="button"
+          onClick={toggleShuffle}
+          aria-pressed={isShuffled}
+          aria-label="Acak antrean"
+          className="hidden sm:inline-flex min-h-11 min-w-11 items-center justify-center rounded-md transition-colors hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+          style={{
+            color: isShuffled ? 'var(--voktra-accent)' : '#A1A1AA',
+          }}
+        >
+          <Shuffle className="w-4 h-4" aria-hidden="true" />
+        </button>
 
-          <button
-            type="button"
-            disabled={!activeTrack}
-            onClick={() => void previousTrack()}
-            aria-label="Trek sebelumnya"
-            className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-md text-[#F4F4F5] transition-colors hover:bg-white/[0.08] disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
-          >
-            <SkipBack className="w-4 h-4" aria-hidden="true" />
-          </button>
+        <button
+          type="button"
+          disabled={!activeTrack}
+          onClick={() => void previousTrack()}
+          aria-label="Trek sebelumnya"
+          className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-md text-[#F4F4F5] transition-colors hover:bg-white/[0.08] disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+        >
+          <SkipBack className="w-4 h-4" aria-hidden="true" />
+        </button>
 
-          <button
-            type="button"
-            disabled={!activeTrack}
-            aria-busy={isBuffering}
-            onClick={() => {
-              if (!currentTrack && selectedTrack) {
-                void playTrack(selectedTrack);
-                return;
-              }
-              void togglePlayPause();
-            }}
-            aria-label={
-              isBuffering
-                ? 'Memuat audio'
-                : isPlaying
-                  ? 'Jeda pemutaran'
-                  : 'Putar trek'
+        <button
+          type="button"
+          disabled={!activeTrack}
+          aria-busy={isBuffering}
+          onClick={() => {
+            if (!currentTrack && selectedTrack) {
+              void playTrack(selectedTrack);
+              return;
             }
-            className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-full px-4 font-semibold transition-transform duration-150 hover:scale-105 disabled:opacity-40 disabled:hover:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
-            style={{
-              backgroundColor: 'var(--voktra-accent)',
-              color: 'var(--voktra-on-accent)',
-            }}
-          >
-            {isBuffering ? (
-              <span role="status" aria-live="polite" className="inline-flex items-center">
-                <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                <span className="sr-only">Memuat audio...</span>
-              </span>
-            ) : isPlaying ? (
-              <Pause className="w-4 h-4" aria-hidden="true" />
-            ) : (
-              <Play className="w-4 h-4" aria-hidden="true" />
-            )}
-          </button>
+            void togglePlayPause();
+          }}
+          aria-label={
+            isBuffering
+              ? 'Memuat audio'
+              : isPlaying
+                ? 'Jeda pemutaran'
+                : 'Putar trek'
+          }
+          className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-full px-0 sm:px-4 font-semibold transition-transform duration-150 hover:scale-105 disabled:opacity-40 disabled:hover:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+          style={{
+            backgroundColor: 'var(--voktra-accent)',
+            color: 'var(--voktra-on-accent)',
+          }}
+        >
+          {isBuffering ? (
+            <span role="status" aria-live="polite" className="inline-flex items-center">
+              <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+              <span className="sr-only">Memuat audio...</span>
+            </span>
+          ) : isPlaying ? (
+            <Pause className="w-4 h-4" aria-hidden="true" />
+          ) : (
+            <Play className="w-4 h-4" aria-hidden="true" />
+          )}
+        </button>
 
-          <button
-            type="button"
-            disabled={!activeTrack}
-            onClick={() => void nextTrack()}
-            aria-label="Trek berikutnya"
-            className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-md text-[#F4F4F5] transition-colors hover:bg-white/[0.08] disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
-          >
-            <SkipForward className="w-4 h-4" aria-hidden="true" />
-          </button>
+        <button
+          type="button"
+          disabled={!activeTrack}
+          onClick={() => void nextTrack()}
+          aria-label="Trek berikutnya"
+          className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-md text-[#F4F4F5] transition-colors hover:bg-white/[0.08] disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+        >
+          <SkipForward className="w-4 h-4" aria-hidden="true" />
+        </button>
 
-          <button
-            type="button"
-            onClick={cycleRepeatMode}
-            aria-label={`Mode ulangi: ${repeatMode}`}
-            className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-md transition-colors hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
-            style={{
-              color: repeatMode !== 'off' ? 'var(--voktra-accent)' : '#A1A1AA',
-            }}
-          >
-            {repeatMode === 'one' ? (
-              <Repeat1 className="w-4 h-4" aria-hidden="true" />
-            ) : (
-              <Repeat className="w-4 h-4" aria-hidden="true" />
-            )}
-          </button>
-        </div>
-
-        <div className="w-full flex items-center gap-2 text-[11px] font-medium tabular-nums">
-          <span className="w-10 text-right text-[#A1A1AA]">
-            {formatDurationMs(currentTimeMs)}
-          </span>
-          <input
-            type="range"
-            aria-label="Posisi pemutaran"
-            min={0}
-            max={Math.max(1, effectiveDurationMs)}
-            value={Math.min(currentTimeMs, Math.max(1, effectiveDurationMs))}
-            aria-valuemin={0}
-            aria-valuemax={Math.max(1, effectiveDurationMs)}
-            aria-valuenow={currentTimeMs}
-            disabled={!activeTrack}
-            onChange={(e) => seek(Number(e.target.value))}
-            className="flex-1 min-w-0 h-2 accent-[var(--voktra-accent)] cursor-pointer disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
-          />
-          <span className="w-10 text-[#A1A1AA]">
-            {formatDurationMs(effectiveDurationMs)}
-          </span>
-        </div>
+        <button
+          type="button"
+          onClick={cycleRepeatMode}
+          aria-label={`Mode ulangi: ${repeatMode}`}
+          className="hidden sm:inline-flex min-h-11 min-w-11 items-center justify-center rounded-md transition-colors hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+          style={{
+            color: repeatMode !== 'off' ? 'var(--voktra-accent)' : '#A1A1AA',
+          }}
+        >
+          {repeatMode === 'one' ? (
+            <Repeat1 className="w-4 h-4" aria-hidden="true" />
+          ) : (
+            <Repeat className="w-4 h-4" aria-hidden="true" />
+          )}
+        </button>
       </div>
 
-      <div className="flex items-center justify-end gap-1.5 shrink-0">
+      <div className="col-start-1 row-start-2 sm:col-start-2 sm:row-start-2 w-full sm:max-w-xl sm:justify-self-center flex items-center gap-1.5 sm:gap-2 text-[11px] font-medium tabular-nums min-w-0">
+        <span className="w-9 sm:w-10 text-right text-[#A1A1AA] shrink-0">
+          {formatDurationMs(currentTimeMs)}
+        </span>
+        <input
+          type="range"
+          aria-label="Posisi pemutaran"
+          min={0}
+          max={Math.max(1, effectiveDurationMs)}
+          value={Math.min(currentTimeMs, Math.max(1, effectiveDurationMs))}
+          aria-valuemin={0}
+          aria-valuemax={Math.max(1, effectiveDurationMs)}
+          aria-valuenow={currentTimeMs}
+          disabled={!activeTrack}
+          onChange={(e) => seek(Number(e.target.value))}
+          className="flex-1 min-w-0 h-2 accent-[var(--voktra-accent)] cursor-pointer disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+        />
+        <span className="w-9 sm:w-10 text-[#A1A1AA] shrink-0">
+          {formatDurationMs(effectiveDurationMs)}
+        </span>
+      </div>
+
+      <div className="col-start-2 row-start-2 sm:col-start-3 sm:row-start-1 sm:row-span-2 flex items-center justify-end gap-1 sm:gap-1.5 shrink-0">
         <button
           type="button"
           onClick={toggleMute}
           aria-pressed={isMuted}
           aria-label={isMuted ? 'Bunyikan audio' : 'Bisukan audio'}
-          className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-md text-[#A1A1AA] transition-colors hover:text-[#F4F4F5] hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+          className="hidden sm:inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-[#A1A1AA] transition-colors hover:text-[#F4F4F5] hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
         >
           {isMuted || volume === 0 ? (
             <VolumeX className="w-4 h-4" aria-hidden="true" />
@@ -277,7 +275,7 @@ export function BottomPlayerDock({
           onClick={toggleRightPane}
           aria-expanded={isRightPaneOpen}
           aria-label={isRightPaneOpen ? 'Tutup Queue' : 'Buka Queue'}
-          className="min-h-11 min-w-11 inline-flex items-center justify-center gap-1.5 rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] px-3 text-xs font-medium transition-colors hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+          className="min-h-11 min-w-11 inline-flex items-center justify-center gap-1.5 rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] px-0 lg:px-3 text-xs font-medium transition-colors hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
         >
           <PanelRightOpen className="w-4 h-4" aria-hidden="true" />
           <span className="hidden lg:inline">

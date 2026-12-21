@@ -20,6 +20,13 @@ interface MockUserRecord {
 }
 
 const DEMO_ACCESS_TTL_SECONDS = 900;
+const GUEST_USER: UserSummary = {
+  id: '00000000-0000-4000-8000-000000000099',
+  username: 'Tamu',
+  email: 'tamu@voktra.local',
+  avatarUrl: null,
+  accentTheme: 'cyan',
+};
 
 export class MockAuthRepository implements IAuthRepository {
   private readonly tokenStore: ITokenStore;
@@ -58,14 +65,31 @@ export class MockAuthRepository implements IAuthRepository {
         record.user.email.toLowerCase() === identifier,
     );
 
-    if (!matched || matched.password !== payload.password) {
-      throw new AuthError('Kredensial tidak valid.', 'INVALID_CREDENTIALS', 401);
+    if (!matched) {
+      throw new AuthError(
+        'Akun tidak ditemukan. Silakan daftar akun terlebih dahulu atau masuk sebagai Tamu.',
+        'USER_NOT_FOUND',
+        401,
+      );
+    }
+
+    if (matched.password !== payload.password) {
+      throw new AuthError('Kata sandi tidak sesuai.', 'INVALID_CREDENTIALS', 401);
     }
 
     const tokens = this.issueTokens(matched.user.id);
     this.activeUser = matched.user;
     return {
       user: matched.user,
+      tokens,
+    };
+  }
+
+  async loginAsGuest(): Promise<AuthResult> {
+    const tokens = this.issueTokens(GUEST_USER.id);
+    this.activeUser = GUEST_USER;
+    return {
+      user: GUEST_USER,
       tokens,
     };
   }

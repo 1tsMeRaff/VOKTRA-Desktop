@@ -44,7 +44,25 @@ describe('MockAuthRepository & In-Memory Token Security', () => {
         deviceInfo: 'vitest',
       }),
     ).rejects.toBeInstanceOf(AuthError);
+    await expect(
+      repo.login({
+        identifier: 'belum.terdaftar@gmail.com',
+        password: 'WrongPassword1',
+        deviceInfo: 'vitest',
+      }),
+    ).rejects.toMatchObject({
+      code: 'USER_NOT_FOUND',
+    });
     expect(tokenStore.getAccessToken()).toBeNull();
+  });
+
+  it('logs in as neutral Tamu profile via loginAsGuest()', async () => {
+    const tokenStore = new InMemoryTokenStore();
+    const repo = new MockAuthRepository(tokenStore);
+    const result = await repo.loginAsGuest();
+    expect(result.user.username).toBe('Tamu');
+    expect(result.user.email).toBe('tamu@voktra.local');
+    expect(tokenStore.getAccessToken()).toBe(result.tokens.accessToken);
   });
 
   it('registers new user and rejects duplicate email or username', async () => {

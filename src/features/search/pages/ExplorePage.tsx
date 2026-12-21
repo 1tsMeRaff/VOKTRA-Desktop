@@ -147,7 +147,7 @@ export function ExplorePage({
         </SurfaceCard>
       ) : null}
 
-      {isFetching ? (
+      {isFetching && totalMatches === 0 ? (
         <div
           data-testid="explore-loading"
           role="status"

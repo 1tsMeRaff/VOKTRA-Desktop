@@ -51,14 +51,16 @@ export function SettingsPage({
         <h1 className="text-2xl md:text-3xl font-semibold tracking-[-0.025em] text-[#F4F4F5]">
           Pengaturan
         </h1>
-        <div className="flex flex-wrap items-center gap-2">
-          <StatusPill variant={catalogBadge.variant}>
-            Catalog: {catalogBadge.label}
-          </StatusPill>
-          <StatusPill variant={appContainer.env.useMockApi ? 'neutral' : 'accent'}>
-            Auth: {appContainer.env.useMockApi ? 'Sesi Lokal' : 'Remote API'}
-          </StatusPill>
-        </div>
+        {!import.meta.env.PROD ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <StatusPill variant={catalogBadge.variant}>
+              Catalog: {catalogBadge.label}
+            </StatusPill>
+            <StatusPill variant={appContainer.env.useMockApi ? 'neutral' : 'accent'}>
+              Auth: {appContainer.env.useMockApi ? 'Sesi Lokal' : 'Remote API'}
+            </StatusPill>
+          </div>
+        ) : null}
       </div>
 
       <SurfaceCard className="p-6 space-y-4">
@@ -142,7 +144,7 @@ export function SettingsPage({
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-xs font-medium text-[#A1A1AA]">
             <ShieldCheck className="w-4 h-4 text-[#A1A1AA]" aria-hidden="true" />
-            <span>Sesi &amp; Keamanan Token (RAM-Only)</span>
+            <span>Akun &amp; Sesi</span>
           </div>
           <p className="text-sm font-semibold text-[#F4F4F5]">
             {user?.username ?? 'Tamu'}

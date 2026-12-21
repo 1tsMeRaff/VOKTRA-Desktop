@@ -170,7 +170,7 @@ export function HomePage({
             return (
               <div
                 key={track.id}
-                className={`group rounded-md border px-2.5 sm:px-3.5 py-1.5 flex items-center justify-between gap-2 sm:gap-4 transition-colors ${
+                className={`group rounded-md border px-2 sm:px-3.5 py-1.5 flex items-center justify-between gap-1.5 sm:gap-4 transition-colors ${
                   isSelected
                     ? 'border-[#6B6B76] bg-white/[0.06]'
                     : 'border-transparent hover:bg-white/[0.04]'
@@ -180,11 +180,11 @@ export function HomePage({
                   type="button"
                   onClick={() => handlePlay(track, tracks)}
                   aria-pressed={isSelected}
-                  className="flex-1 min-w-0 min-h-11 text-left flex items-center justify-between gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5] rounded"
+                  className="flex-1 min-w-0 min-h-11 text-left flex items-center justify-between gap-2 sm:gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5] rounded"
                 >
-                  <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
                     <span
-                      className="text-xs font-medium tabular-nums w-5 shrink-0 text-right"
+                      className="hidden sm:inline text-xs font-medium tabular-nums w-5 shrink-0 text-right"
                       style={{
                         color: isSelected ? 'var(--voktra-accent)' : '#A1A1AA',
                       }}
@@ -200,17 +200,18 @@ export function HomePage({
                       width={40}
                       height={40}
                     />
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium text-[#F4F4F5] truncate">
                         {track.title}
                       </p>
                       <p className="text-xs text-[#A1A1AA] truncate">
-                        {track.artist.name} · {track.album.title}
+                        {track.artist.name}
+                        <span className="hidden sm:inline">{` · ${track.album.title}`}</span>
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-4 shrink-0 text-xs text-[#A1A1AA]">
+                  <div className="hidden sm:flex items-center gap-4 shrink-0 text-xs text-[#A1A1AA]">
                     <span className="hidden md:inline">
                       {track.genre ?? 'Elektronik'}
                     </span>
@@ -219,7 +220,7 @@ export function HomePage({
                     </span>
                   </div>
                 </button>
-                <div className="flex items-center gap-1.5 shrink-0">
+                <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
                   <AddToPlaylistButton track={track} />
                   <LikeButton track={track} likedRepository={likedRepository} />
                 </div>

@@ -24,6 +24,7 @@ export interface AuthState {
   readonly error: string | null;
   readonly accentTheme: AccentThemeKey;
   login(payload: LoginPayload): Promise<boolean>;
+  loginAsGuest(): Promise<boolean>;
   register(payload: RegisterPayload): Promise<boolean>;
   logout(): Promise<void>;
   bootstrapSession(): Promise<void>;
@@ -74,6 +75,39 @@ export function createAuthStore(
       set({ isLoading: true, status: 'authenticating', error: null });
       try {
         const result = await authRepository.login(payload);
+        set({
+          user: result.user,
+          status: 'authenticated',
+          isLoading: false,
+          error: null,
+          accentTheme: result.user.accentTheme,
+        });
+        return true;
+      } catch (error) {
+        tokenStore.clear();
+        set({
+          user: null,
+          status: 'unauthenticated',
+          isLoading: false,
+          error: toUserMessage(error),
+        });
+        return false;
+      }
+    },
+
+    async loginAsGuest(): Promise<boolean> {
+      if (!authRepository.loginAsGuest) {
+        set({
+          user: null,
+          status: 'unauthenticated',
+          isLoading: false,
+          error: 'Mode tamu tidak tersedia pada konfigurasi ini.',
+        });
+        return false;
+      }
+      set({ isLoading: true, status: 'authenticating', error: null });
+      try {
+        const result = await authRepository.loginAsGuest();
         set({
           user: result.user,
           status: 'authenticated',

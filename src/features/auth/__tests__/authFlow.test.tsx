@@ -48,12 +48,28 @@ describe('Auth Flow UI (/login & /register) with TanStack Router Guard', () => {
     renderWithQuery(router);
 
     const submitButton = await screen.findByRole('button', { name: /masuk sekarang/i });
+    expect(screen.queryByRole('group', { name: /pilih tema aksen/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /isi kredensial demo/i })).toBeNull();
+
     await user.click(submitButton);
 
     expect(await screen.findByText('Username atau email wajib diisi.')).toBeTruthy();
     expect(screen.getByText('Kata sandi wajib diisi.')).toBeTruthy();
 
-    await user.click(screen.getByRole('button', { name: /isi kredensial demo/i }));
+    await user.type(
+      screen.getByLabelText(/username atau email/i),
+      'unknown@gmail.com',
+    );
+    await user.type(screen.getByLabelText(/kata sandi/i), 'Secret123');
+    await user.click(submitButton);
+    expect(
+      await screen.findByText(/akun tidak ditemukan/i),
+    ).toBeTruthy();
+
+    await user.clear(screen.getByLabelText(/username atau email/i));
+    await user.clear(screen.getByLabelText(/kata sandi/i));
+    await user.type(screen.getByLabelText(/username atau email/i), 'rafi_voktra');
+    await user.type(screen.getByLabelText(/kata sandi/i), 'Voktra2026');
     await user.click(submitButton);
 
     await waitFor(() => {
@@ -64,6 +80,18 @@ describe('Auth Flow UI (/login & /register) with TanStack Router Guard', () => {
     expect(tokenStore.getAccessToken()).toBeTruthy();
     expect(window.localStorage.length).toBe(0);
     expect(window.sessionStorage.length).toBe(0);
+  });
+
+  it('signs in as neutral Tamu profile via loginAsGuest() without developer account info', async () => {
+    const tokenStore = new InMemoryTokenStore();
+    const authRepo = new MockAuthRepository(tokenStore);
+    const authStore = createAuthStore(authRepo, tokenStore);
+    const ok = await authStore.getState().loginAsGuest();
+    expect(ok).toBe(true);
+    expect(authStore.getState().user?.username).toBe('Tamu');
+    expect(authStore.getState().user?.email).toBe('tamu@voktra.local');
+    expect(authStore.getState().user?.username).not.toBe('rafi_voktra');
+    expect(tokenStore.getAccessToken()).toBeTruthy();
   });
 
   it('validates /register fields via domain validators and authenticates on valid submit', async () => {
@@ -83,6 +111,7 @@ describe('Auth Flow UI (/login & /register) with TanStack Router Guard', () => {
     renderWithQuery(router);
 
     const usernameInput = await screen.findByLabelText(/username/i);
+    expect(screen.queryByRole('group', { name: /pilih tema aksen/i })).toBeNull();
     const emailInput = screen.getByLabelText(/email/i);
     const passwordInput = screen.getByLabelText(/kata sandi/i);
 
@@ -91,7 +120,7 @@ describe('Auth Flow UI (/login & /register) with TanStack Router Guard', () => {
 
     await user.clear(usernameInput);
     await user.type(usernameInput, 'nadia_signal');
-    await user.type(emailInput, 'nadia@voktra.app');
+    await user.type(emailInput, 'nadia@gmail.com');
     await user.type(passwordInput, 'Voktra2026');
 
     await user.click(screen.getByRole('button', { name: /buat akun/i }));
@@ -101,6 +130,7 @@ describe('Auth Flow UI (/login & /register) with TanStack Router Guard', () => {
     });
 
     expect(screen.getByText('nadia_signal')).toBeTruthy();
+    expect(screen.getByText('nadia@gmail.com')).toBeTruthy();
     expect(window.localStorage.length).toBe(0);
   });
 

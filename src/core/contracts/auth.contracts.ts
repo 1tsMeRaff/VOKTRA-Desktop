@@ -38,6 +38,7 @@ export interface ITokenStore {
 
 export interface IAuthRepository {
   login(payload: LoginPayload): Promise<AuthResult>;
+  loginAsGuest?(): Promise<AuthResult>;
   register(payload: RegisterPayload): Promise<AuthResult>;
   refreshSession(): Promise<AuthTokens>;
   getCurrentUser(): Promise<UserSummary>;

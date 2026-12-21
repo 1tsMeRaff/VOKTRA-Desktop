@@ -51,7 +51,6 @@ export function RegisterPage({ authStore = useAuthStore }: RegisterPageProps) {
   const serverError = authStore((state) => state.error);
   const clearError = authStore((state) => state.clearError);
   const accentTheme = authStore((state) => state.accentTheme);
-  const setAccentTheme = authStore((state) => state.setAccentTheme);
 
   useEffect(() => {
     if (authStatus === 'authenticated' && authUser) {
@@ -99,7 +98,6 @@ export function RegisterPage({ authStore = useAuthStore }: RegisterPageProps) {
       title="Buat Akun Baru"
       subtitle="Daftarkan identitas VOKTRA Anda untuk mulai memutar audio."
       accentTheme={accentTheme}
-      onThemeChange={setAccentTheme}
     >
       {serverError ? (
         <div
@@ -132,7 +130,7 @@ export function RegisterPage({ authStore = useAuthStore }: RegisterPageProps) {
                 username: validateFieldValue('username', nextValue),
               }));
             }}
-            placeholder="contoh: rafi_voktra (3-30 karakter)"
+            placeholder="Masukkan username (3–30 karakter)"
             className="w-full min-h-11 rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] px-3.5 py-2.5 text-sm placeholder:text-[#A1A1AA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
             aria-invalid={Boolean(fieldErrors.username)}
           />
@@ -164,7 +162,7 @@ export function RegisterPage({ authStore = useAuthStore }: RegisterPageProps) {
                 email: validateFieldValue('email', nextValue),
               }));
             }}
-            placeholder="nama@domain.app"
+            placeholder="nama@email.com"
             className="w-full min-h-11 rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] px-3.5 py-2.5 text-sm placeholder:text-[#A1A1AA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
             aria-invalid={Boolean(fieldErrors.email)}
           />

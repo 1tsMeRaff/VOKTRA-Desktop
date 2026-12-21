@@ -14,11 +14,11 @@ export function LoginPage({ authStore = useAuthStore }: LoginPageProps) {
   const authStatus = authStore((state) => state.status);
   const authUser = authStore((state) => state.user);
   const login = authStore((state) => state.login);
+  const loginAsGuest = authStore((state) => state.loginAsGuest);
   const isLoading = authStore((state) => state.isLoading);
   const serverError = authStore((state) => state.error);
   const clearError = authStore((state) => state.clearError);
   const accentTheme = authStore((state) => state.accentTheme);
-  const setAccentTheme = authStore((state) => state.setAccentTheme);
 
   useEffect(() => {
     if (authStatus === 'authenticated' && authUser) {
@@ -66,22 +66,10 @@ export function LoginPage({ authStore = useAuthStore }: LoginPageProps) {
     }
   };
 
-  const fillDemoCredentials = (): void => {
-    clearError();
-    setIdentifier('rafi_voktra');
-    setPassword('Voktra2026');
-    setFieldErrors({});
-  };
-
   const handleGuestLogin = async (): Promise<void> => {
     clearError();
     setFieldErrors({});
-    const ok = await login({
-      identifier: 'rafi_voktra',
-      password: 'Voktra2026',
-      deviceInfo:
-        typeof navigator !== 'undefined' ? navigator.userAgent : 'VOKTRA-Desktop',
-    });
+    const ok = await loginAsGuest();
     if (ok) {
       await navigate({ to: '/' });
     }
@@ -92,7 +80,6 @@ export function LoginPage({ authStore = useAuthStore }: LoginPageProps) {
       title="Masuk ke Sinyal"
       subtitle="Gunakan username atau email terdaftar untuk membuka VOKTRA-Desktop."
       accentTheme={accentTheme}
-      onThemeChange={setAccentTheme}
     >
       {serverError ? (
         <div
@@ -123,7 +110,7 @@ export function LoginPage({ authStore = useAuthStore }: LoginPageProps) {
                 setFieldErrors((prev) => ({ ...prev, identifier: undefined }));
               }
             }}
-            placeholder="rafi_voktra atau rafi@voktra.app"
+            placeholder="Masukkan email atau username"
             className="w-full min-h-11 rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] px-3.5 py-2.5 text-sm placeholder:text-[#A1A1AA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
             aria-invalid={Boolean(fieldErrors.identifier)}
           />
@@ -153,7 +140,7 @@ export function LoginPage({ authStore = useAuthStore }: LoginPageProps) {
                 setFieldErrors((prev) => ({ ...prev, password: undefined }));
               }
             }}
-            placeholder="Minimal 8 karakter (huruf dan angka)"
+            placeholder="Masukkan kata sandi"
             className="w-full min-h-11 rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] px-3.5 py-2.5 text-sm placeholder:text-[#A1A1AA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
             aria-invalid={Boolean(fieldErrors.password)}
           />
@@ -185,16 +172,6 @@ export function LoginPage({ authStore = useAuthStore }: LoginPageProps) {
               className="min-h-11 rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] px-4 py-2.5 text-xs font-medium hover:bg-white/[0.08] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
             >
               Masuk sebagai Tamu
-            </button>
-          ) : null}
-
-          {appContainer.env.useMockApi && import.meta.env.DEV ? (
-            <button
-              type="button"
-              onClick={fillDemoCredentials}
-              className="min-h-11 rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] px-4 py-2.5 text-xs font-medium hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
-            >
-              Isi Kredensial Demo
             </button>
           ) : null}
         </div>
