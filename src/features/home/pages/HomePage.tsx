@@ -62,6 +62,9 @@ export function HomePage({
       underground: isUnderground,
       enabled: Boolean(data) || !isDefaultFilter,
       seedTracks: isDefaultFilter && data ? data.trendingTracks : undefined,
+      seedHasMore: isDefaultFilter && data ? data.trendingHasMore : undefined,
+      seedNextOffset:
+        isDefaultFilter && data ? data.trendingNextOffset : undefined,
     },
     catalogRepository,
   );

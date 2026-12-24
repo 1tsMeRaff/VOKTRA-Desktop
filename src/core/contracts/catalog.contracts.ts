@@ -84,6 +84,8 @@ export interface PlaylistSummary {
 export interface HomeFeedData {
   readonly featured: Track | null;
   readonly trendingTracks: readonly Track[];
+  readonly trendingHasMore?: boolean;
+  readonly trendingNextOffset?: number | null;
   readonly newReleases: readonly AlbumBrief[];
   readonly recentSignals: readonly Track[];
   readonly playlists: readonly PlaylistSummary[];

@@ -189,7 +189,11 @@ export class AudiusCatalogRepository implements IFullCatalogRepository {
       this.fetchPublicJson('/playlists/trending?limit=12').catch(() => ({ data: [] })),
     ]);
 
+    const rawTracks = unwrapAudiusData(tracksRaw);
+    const rawTracksCount = Array.isArray(rawTracks) ? rawTracks.length : 0;
     const tracks = parseAudiusTracksResponse(tracksRaw, this.baseUrl);
+    const trendingHasMore =
+      rawTracksCount >= DEFAULT_CATALOG_PAGE_LIMIT && tracks.length > 0;
     const playlists = parseAudiusPlaylistsResponse(playlistsRaw);
     const realAlbums = this.extractAlbumsFromPlaylists(playlistsRaw);
     const newReleases =
@@ -200,6 +204,8 @@ export class AudiusCatalogRepository implements IFullCatalogRepository {
     const data: HomeFeedData = {
       featured: tracks[0] ?? null,
       trendingTracks: tracks,
+      trendingHasMore,
+      trendingNextOffset: trendingHasMore ? rawTracksCount : null,
       newReleases,
       recentSignals: tracks.slice(0, 6),
       playlists,

@@ -202,13 +202,18 @@ export class JamendoCatalogRepository implements IFullCatalogRepository {
       }).catch(() => ({ headers: { status: 'success' }, results: [] })),
     ]);
 
-    const { items: tracks } = parseJamendoTracksResponse(tracksRaw);
+    const { items: tracks, rawCount: rawTracksCount } =
+      parseJamendoTracksResponse(tracksRaw);
+    const trendingHasMore =
+      rawTracksCount >= DEFAULT_PAGE_LIMIT && tracks.length > 0;
     const albums = parseJamendoAlbumsResponse(albumsRaw);
     const playlists = parseJamendoPlaylistsResponse(playlistsRaw);
 
     const data: HomeFeedData = {
       featured: tracks[0] ?? null,
       trendingTracks: tracks,
+      trendingHasMore,
+      trendingNextOffset: trendingHasMore ? rawTracksCount : null,
       newReleases: albums.length > 0 ? albums : tracks.slice(0, 6).map((t) => t.album),
       recentSignals: tracks.slice(0, 6),
       playlists,

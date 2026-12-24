@@ -53,6 +53,8 @@ export interface UseBrowseTracksParams {
   readonly limit?: number;
   readonly enabled?: boolean;
   readonly seedTracks?: readonly Track[];
+  readonly seedHasMore?: boolean;
+  readonly seedNextOffset?: number | null;
 }
 
 export function useBrowseTracks(
@@ -61,6 +63,13 @@ export function useBrowseTracks(
 ) {
   const limit = params.limit ?? DEFAULT_CATALOG_PAGE_LIMIT;
   const seed = params.seedTracks;
+  const seedHasMore =
+    params.seedHasMore !== undefined
+      ? Boolean(catalogRepository.browseTracks) && params.seedHasMore
+      : Boolean(catalogRepository.browseTracks) && (seed?.length ?? 0) >= limit;
+  const seedNextOffset = seedHasMore
+    ? (params.seedNextOffset ?? seed?.length ?? limit)
+    : null;
   const initialData:
     | InfiniteData<CatalogPageResult<Track>, number>
     | undefined = seed
@@ -68,12 +77,8 @@ export function useBrowseTracks(
         pages: [
           {
             items: seed,
-            hasMore:
-              Boolean(catalogRepository.browseTracks) && seed.length >= limit,
-            nextOffset:
-              Boolean(catalogRepository.browseTracks) && seed.length >= limit
-                ? seed.length
-                : null,
+            hasMore: seedHasMore,
+            nextOffset: seedNextOffset,
           },
         ],
         pageParams: [0],

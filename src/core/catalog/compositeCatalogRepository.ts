@@ -92,9 +92,18 @@ export class CompositeCatalogRepository implements IFullCatalogRepository {
     );
     const playlists = interleaveUnique(fulfilled.map((feed) => feed.playlists));
 
+    const trendingHasMore =
+      fulfilled.some(
+        (feed) =>
+          feed.trendingHasMore ??
+          feed.trendingTracks.length >= DEFAULT_PAGE_LIMIT,
+      ) && trendingTracks.length > 0;
+
     return {
       featured: trendingTracks[0] ?? fulfilled[0]!.featured ?? null,
       trendingTracks,
+      trendingHasMore,
+      trendingNextOffset: trendingHasMore ? DEFAULT_PAGE_LIMIT : null,
       newReleases,
       recentSignals: trendingTracks.slice(0, 6),
       playlists,
