@@ -50,6 +50,19 @@ export function isAudiusAlbumRecord(raw: unknown): boolean {
   return isRecord(raw) && raw.is_album === true;
 }
 
+export function isAudiusTrackPlayable(raw: unknown): boolean {
+  if (!isRecord(raw)) {
+    return false;
+  }
+  if (raw.is_streamable === false || raw.is_stream_gated === true) {
+    return false;
+  }
+  if (isRecord(raw.access) && raw.access.stream === false) {
+    return false;
+  }
+  return true;
+}
+
 export function toAudiusId(rawId: string): string {
   const trimmed = rawId.trim();
   if (trimmed.length === 0) {
@@ -319,7 +332,10 @@ export function parseAudiusTracksResponse(
       'Daftar track Audius harus berupa array.',
     );
   }
-  return safeParseList(data, (item) => parseAudiusTrack(item, audiusApiBaseUrl));
+  return safeParseList(
+    data.filter(isAudiusTrackPlayable),
+    (item) => parseAudiusTrack(item, audiusApiBaseUrl),
+  );
 }
 
 export function parseAudiusUsersResponse(raw: unknown): readonly ArtistBrief[] {
@@ -362,7 +378,7 @@ export function parseAudiusPlaylistDetailResponse(
   const record = unwrapSingleRecord(raw, 'playlist');
   const summary = parseAudiusPlaylistSummary(record);
   const rawTracks = Array.isArray(record.tracks) ? record.tracks : [];
-  const tracks = safeParseList(rawTracks, (item) =>
+  const tracks = safeParseList(rawTracks.filter(isAudiusTrackPlayable), (item) =>
     parseAudiusTrack(item, audiusApiBaseUrl),
   );
 
@@ -384,7 +400,7 @@ export function parseAudiusAlbumDetailResponse(
     : { id: 'audius:unknown', name: 'Audius Artist', imageUrl: null };
 
   const rawTracks = Array.isArray(record.tracks) ? record.tracks : [];
-  const tracks = safeParseList(rawTracks, (item) =>
+  const tracks = safeParseList(rawTracks.filter(isAudiusTrackPlayable), (item) =>
     parseAudiusTrack(item, audiusApiBaseUrl),
   );
   const releaseDate =

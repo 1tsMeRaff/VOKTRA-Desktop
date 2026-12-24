@@ -384,6 +384,32 @@ describe('Remediation Regressions — Album Fallback, Tolerant List Parsing, Mir
     );
   });
 
+  it('filters out stream-gated or non-streamable Audius tracks from lists', () => {
+    const tracks = parseAudiusTracksResponse(
+      {
+        data: [
+          createAudiusTrackDto({
+            id: 'gated-1',
+            is_stream_gated: true,
+            access: { stream: false, download: false },
+          }),
+          createAudiusTrackDto({
+            id: 'unstreamable-1',
+            is_streamable: false,
+          }),
+          createAudiusTrackDto({
+            id: 'playable-1',
+            is_streamable: true,
+            is_stream_gated: false,
+            access: { stream: true, download: true },
+          }),
+        ],
+      },
+      'https://api.audius.co/v1',
+    );
+    expect(tracks.map((t) => t.id)).toEqual(['audius:playable-1']);
+  });
+
   it('uses limit=24 for getHomeFeed, offset/limit for searchCatalog, and limit=30 for artist tracks', async () => {
     const fetchMock = vi
       .fn()
