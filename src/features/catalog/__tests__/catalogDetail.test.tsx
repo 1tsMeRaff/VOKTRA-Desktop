@@ -7,6 +7,7 @@ import { createAppRouter } from '../../../app/router';
 import { MockAuthRepository } from '../../../core/auth/mockAuthRepository';
 import { InMemoryTokenStore } from '../../../core/auth/tokenStore';
 import { MockCatalogRepository } from '../../../core/catalog/mockCatalogRepository';
+import type { ICatalogDetailRepository } from '../../../core/contracts/catalog.contracts';
 import { createAuthStore } from '../../auth/store/useAuthStore';
 import { createShellStore } from '../../shell/store/useShellStore';
 
@@ -175,5 +176,51 @@ describe('Catalog Detail Pages & Persistent Shell Navigation', () => {
 
     expect(await screen.findByText('Frekuensi Tidak Ditemukan')).toBeTruthy();
     expect(screen.getByRole('link', { name: /kembali ke beranda/i })).toBeTruthy();
+  });
+
+  it('renders jamendo:* playlists in read-only mode via catalogDetailRepository', async () => {
+    const tokenStore = new InMemoryTokenStore();
+    const authRepo = new MockAuthRepository(tokenStore);
+    const authStore = createAuthStore(authRepo, tokenStore);
+    await authStore.getState().login({
+      identifier: 'rafi_voktra',
+      password: 'Voktra2026',
+      deviceInfo: 'vitest',
+    });
+
+    const mockCatalog = new MockCatalogRepository();
+    const jamendoDetailRepo: ICatalogDetailRepository = {
+      getAlbumById: (albumId, signal) => mockCatalog.getAlbumById(albumId, signal),
+      getArtistById: (artistId, signal) => mockCatalog.getArtistById(artistId, signal),
+      getPlaylistById: async (playlistId) => ({
+        id: playlistId,
+        title: 'Jamendo Creative Mix',
+        description: 'Kurasi CC Jamendo',
+        coverUrl: null,
+        trackCount: 1,
+        createdAt: '2026-12-24T00:00:00.000Z',
+        tracks: [],
+      }),
+    };
+
+    const router = createAppRouter({
+      history: createMemoryHistory({ initialEntries: ['/playlists/jamendo:jpl1'] }),
+      authStore,
+      shellStore: createShellStore(),
+      catalogRepository: mockCatalog,
+      searchRepository: mockCatalog,
+      catalogDetailRepository: jamendoDetailRepo,
+    });
+
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>,
+    );
+
+    expect(await screen.findByText('Jamendo Creative Mix', {}, { timeout: 5000 })).toBeTruthy();
+    expect(screen.getByText('Playlist publik Jamendo (read-only)')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /edit playlist/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /hapus playlist/i })).toBeNull();
   });
 });

@@ -35,6 +35,13 @@ export const trackSnapshotSchema = z.object({
     cover_url: nullableSafeHttpUrlSchema,
     release_year: z.number().int().min(1900).max(2100).nullable().optional(),
   }),
+  provider: z.enum(['audius', 'jamendo', 'mock', 'remote']).optional(),
+  attribution: z
+    .object({
+      source: z.string().trim().min(1).max(80),
+      source_url: safeHttpUrlSchema.optional(),
+    })
+    .optional(),
 });
 
 export type TrackSnapshotDto = z.infer<typeof trackSnapshotSchema>;

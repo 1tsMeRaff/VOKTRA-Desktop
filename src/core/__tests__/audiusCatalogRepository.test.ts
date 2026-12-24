@@ -329,4 +329,85 @@ describe('Remediation Regressions — Album Fallback, Tolerant List Parsing, Mir
     expect(getAppModeBadge(loadAppEnv({ VITE_CATALOG_MODE: 'remote', VITE_USE_MOCK_API: 'false', VITE_API_BASE_URL: 'https://api.voktra.app' })).label).toBe('Connected API');
     expect(getAppModeBadge(loadAppEnv({ VITE_CATALOG_MODE: 'mock', VITE_USE_MOCK_API: 'true' })).label).toBe('Mock Mode');
   });
+
+  it('supports browseTracks with genre, time, underground, limit, and offset', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            data: Array.from({ length: 24 }, (_, idx) =>
+              createAudiusTrackDto({ id: `t-${idx}` }),
+            ),
+          }),
+          { status: 200 },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ data: [createAudiusTrackDto({ id: 'ug-1' })] }),
+          { status: 200 },
+        ),
+      );
+
+    const repo = new AudiusCatalogRepository({
+      baseUrl: 'https://api.audius.co/v1',
+      fetchImpl: fetchMock as unknown as typeof fetch,
+    });
+
+    const page = await repo.browseTracks({
+      genre: 'indie',
+      time: 'month',
+      limit: 24,
+      offset: 24,
+    });
+    expect(page.items).toHaveLength(24);
+    expect(page.hasMore).toBe(true);
+    expect(page.nextOffset).toBe(48);
+
+    const trendingUrl = String(fetchMock.mock.calls[0]?.[0]);
+    expect(trendingUrl).toContain('/tracks/trending?');
+    expect(trendingUrl).toContain('genre=Alternative');
+    expect(trendingUrl).toContain('time=month');
+    expect(trendingUrl).toContain('limit=24');
+    expect(trendingUrl).toContain('offset=24');
+
+    const underground = await repo.browseTracks({
+      underground: true,
+      limit: 12,
+      offset: 0,
+    });
+    expect(underground.items).toHaveLength(1);
+    expect(underground.hasMore).toBe(false);
+    expect(String(fetchMock.mock.calls[1]?.[0])).toContain(
+      '/tracks/trending/underground?',
+    );
+  });
+
+  it('uses limit=24 for getHomeFeed, offset/limit for searchCatalog, and limit=30 for artist tracks', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ data: [createAudiusTrackDto()] }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ data: [] }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ data: [createAudiusTrackDto()] }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ data: [] }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ data: [] }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ data: createAudiusTrackDto().user }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ data: [createAudiusTrackDto()] }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ data: [] }), { status: 200 }));
+
+    const repo = new AudiusCatalogRepository({
+      baseUrl: 'https://api.audius.co/v1',
+      fetchImpl: fetchMock as unknown as typeof fetch,
+    });
+
+    await repo.getHomeFeed();
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain('/tracks/trending?limit=24');
+
+    await repo.searchCatalog('pulse', undefined, { limit: 24, offset: 24 });
+    expect(String(fetchMock.mock.calls[2]?.[0])).toContain('limit=24&offset=24');
+
+    await repo.getArtistById('audius:usr99');
+    expect(String(fetchMock.mock.calls[6]?.[0])).toContain('/users/usr99/tracks?limit=30');
+  });
 });

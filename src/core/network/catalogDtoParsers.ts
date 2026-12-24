@@ -1,3 +1,4 @@
+import { getExternalProviderName } from '../catalog/catalogProviders';
 import type {
   AlbumBrief,
   AlbumDetail,
@@ -8,6 +9,8 @@ import type {
   PlaylistSummary,
   SearchResults,
   Track,
+  TrackAttribution,
+  TrackProvider,
 } from '../contracts/catalog.contracts';
 import { NetworkError } from '../domain/errors';
 
@@ -131,12 +134,46 @@ export function parseAlbumBriefDto(raw: unknown): AlbumBrief {
   };
 }
 
+const VALID_PROVIDERS = new Set<TrackProvider>(['audius', 'jamendo', 'mock', 'remote']);
+
+function parseOptionalProvider(rawProvider: unknown, id: string): TrackProvider | undefined {
+  if (typeof rawProvider === 'string' && VALID_PROVIDERS.has(rawProvider as TrackProvider)) {
+    return rawProvider as TrackProvider;
+  }
+  const externalName = getExternalProviderName(id);
+  if (externalName === 'Audius') {
+    return 'audius';
+  }
+  if (externalName === 'Jamendo') {
+    return 'jamendo';
+  }
+  return undefined;
+}
+
+function parseOptionalAttribution(rawAttribution: unknown, id: string): TrackAttribution | undefined {
+  if (isRecord(rawAttribution) && typeof rawAttribution.source === 'string' && rawAttribution.source.trim().length > 0) {
+    const sourceUrl =
+      typeof rawAttribution.source_url === 'string' && /^https?:\/\//i.test(rawAttribution.source_url)
+        ? rawAttribution.source_url
+        : undefined;
+    return {
+      source: rawAttribution.source.trim(),
+      ...(sourceUrl ? { sourceUrl } : {}),
+    };
+  }
+  const externalName = getExternalProviderName(id);
+  return externalName ? { source: externalName } : undefined;
+}
+
 export function parseTrackDto(raw: unknown): Track {
   if (!isRecord(raw)) {
     malformed('Payload track dari server tidak valid.');
   }
+  const id = readNonEmptyString(raw, 'id', 'track');
+  const provider = parseOptionalProvider(raw.provider, id);
+  const attribution = parseOptionalAttribution(raw.attribution, id);
   return {
-    id: readNonEmptyString(raw, 'id', 'track'),
+    id,
     title: readNonEmptyString(raw, 'title', 'track'),
     genre: readNullableString(raw, 'genre', 'track'),
     durationMs: readFiniteNumber(raw, 'duration_ms', 'track'),
@@ -147,6 +184,8 @@ export function parseTrackDto(raw: unknown): Track {
     isLiked: readBoolean(raw, 'is_liked', 'track'),
     artist: parseArtistBriefDto(raw.artist),
     album: parseAlbumBriefDto(raw.album),
+    ...(provider ? { provider } : {}),
+    ...(attribution ? { attribution } : {}),
   };
 }
 

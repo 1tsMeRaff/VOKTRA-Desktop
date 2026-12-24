@@ -18,6 +18,12 @@ import { MockAuthRepository } from '../auth/mockAuthRepository';
 import { RemoteAuthRepository } from '../auth/remoteAuthRepository';
 import { InMemoryTokenStore } from '../auth/tokenStore';
 import { AudiusCatalogRepository } from '../catalog/audiusCatalogRepository';
+import {
+  AUDIUS_ID_PREFIX,
+  JAMENDO_ID_PREFIX,
+} from '../catalog/catalogProviders';
+import { CompositeCatalogRepository } from '../catalog/compositeCatalogRepository';
+import { JamendoCatalogRepository } from '../catalog/jamendoCatalogRepository';
 import { MockCatalogRepository } from '../catalog/mockCatalogRepository';
 import { RemoteCatalogRepository } from '../catalog/remoteCatalogRepository';
 import { loadAppEnv, type AppEnv } from '../config/env';
@@ -96,10 +102,22 @@ export function createCoreContainer(env: AppEnv = loadAppEnv()): CoreContainer {
   let fullCatalogRepository: IFullCatalogRepository;
   let audioEngine: IAudioEngine;
 
-  if (env.catalogMode === 'audius') {
-    fullCatalogRepository = new AudiusCatalogRepository({
+  if (env.catalogMode === 'audius' || env.catalogMode === 'multi') {
+    const audiusRepo = new AudiusCatalogRepository({
       baseUrl: env.audiusApiBaseUrl,
     });
+    if (env.jamendoClientId.length > 0) {
+      const jamendoRepo = new JamendoCatalogRepository({
+        baseUrl: env.jamendoApiBaseUrl,
+        clientId: env.jamendoClientId,
+      });
+      fullCatalogRepository = new CompositeCatalogRepository([
+        { idPrefix: AUDIUS_ID_PREFIX, repository: audiusRepo },
+        { idPrefix: JAMENDO_ID_PREFIX, repository: jamendoRepo },
+      ]);
+    } else {
+      fullCatalogRepository = audiusRepo;
+    }
     audioEngine = new WebAudioEngine();
   } else if (env.catalogMode === 'remote') {
     fullCatalogRepository = new RemoteCatalogRepository(httpClient);

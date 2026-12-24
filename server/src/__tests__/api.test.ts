@@ -415,4 +415,59 @@ describe('VOKTRA-API Phase 2 Integration', () => {
       ).status,
     ).toBe(204);
   });
+
+  it('persists jamendo: track snapshots with provider and attribution metadata', async () => {
+    const regRes = await app.request('/api/v1/auth/register', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Origin: TEST_ORIGIN,
+        'X-Real-IP': '10.0.0.9',
+      },
+      body: JSON.stringify({
+        username: 'jamendo_user',
+        email: 'jamendo@example.com',
+        password: 'Password123',
+      }),
+    });
+    expect(regRes.status).toBe(201);
+    const regBody = (await regRes.json()) as { data: { tokens: { access_token: string } } };
+    const token = regBody.data.tokens.access_token;
+
+    const jamendoTrack = {
+      ...SAMPLE_TRACK,
+      id: 'jamendo:987654',
+      title: 'Creative Commons Horizon',
+      audio_url: 'https://prod-1.storage.jamendo.com/?trackid=987654&format=mp32',
+      artist: { id: 'jamendo:111', name: 'Jamendo Artist', image_url: null },
+      album: { id: 'jamendo:222', title: 'CC Horizons', cover_url: null, release_year: 2026 },
+      provider: 'jamendo',
+      attribution: {
+        source: 'Jamendo',
+        source_url: 'https://www.jamendo.com/track/987654',
+      },
+    };
+
+    const likeRes = await app.request(`/api/v1/tracks/${encodeURIComponent(jamendoTrack.id)}/like`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Origin: TEST_ORIGIN,
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ track_snapshot: jamendoTrack }),
+    });
+    expect(likeRes.status).toBe(200);
+
+    const likesListRes = await app.request('/api/v1/me/likes', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    expect(likesListRes.status).toBe(200);
+    const likesBody = (await likesListRes.json()) as {
+      data: Array<{ id: string; provider?: string; attribution?: { source: string } }>;
+    };
+    expect(likesBody.data[0]?.id).toBe('jamendo:987654');
+    expect(likesBody.data[0]?.provider).toBe('jamendo');
+    expect(likesBody.data[0]?.attribution?.source).toBe('Jamendo');
+  });
 });

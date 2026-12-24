@@ -3,6 +3,9 @@ import type {
   AlbumDetail,
   ArtistBrief,
   ArtistDetail,
+  CatalogBrowseOptions,
+  CatalogPageResult,
+  CatalogSearchOptions,
   HomeFeedData,
   IFullCatalogRepository,
   PlaylistDetail,
@@ -250,7 +253,52 @@ export class MockCatalogRepository implements IFullCatalogRepository {
     };
   }
 
-  async searchCatalog(query: string, signal?: AbortSignal): Promise<SearchResults> {
+  async browseTracks(
+    options: CatalogBrowseOptions = {},
+  ): Promise<CatalogPageResult<Track>> {
+    await this.simulateLatency(options.signal);
+    if (this.empty) {
+      return { items: [], hasMore: false, nextOffset: null };
+    }
+
+    let pool = [...DEMO_TRACKS];
+    if (options.genre && options.genre !== 'all') {
+      const normalized = options.genre.toLowerCase();
+      pool = pool.filter((track) => {
+        const g = (track.genre ?? '').toLowerCase();
+        if (normalized === 'electronic') {
+          return g.includes('synth') || g.includes('electro') || g.includes('break') || g.includes('industrial');
+        }
+        if (normalized === 'rock') {
+          return g.includes('rock') || g.includes('industrial');
+        }
+        return g.includes(normalized);
+      });
+    }
+
+    if (options.time === 'allTime') {
+      pool.sort((a, b) => b.playCount - a.playCount);
+    } else if (options.underground) {
+      pool.sort((a, b) => a.playCount - b.playCount);
+    }
+
+    const offset = Math.max(0, options.offset ?? 0);
+    const limit = Math.max(1, options.limit ?? 24);
+    const items = pool.slice(offset, offset + limit);
+    const hasMore = offset + items.length < pool.length;
+
+    return {
+      items,
+      hasMore,
+      nextOffset: hasMore ? offset + items.length : null,
+    };
+  }
+
+  async searchCatalog(
+    query: string,
+    signal?: AbortSignal,
+    options: CatalogSearchOptions = {},
+  ): Promise<SearchResults> {
     await this.simulateLatency(signal);
     const normalized = query.trim().toLowerCase();
 
@@ -264,15 +312,19 @@ export class MockCatalogRepository implements IFullCatalogRepository {
       };
     }
 
+    const matchedTracks = DEMO_TRACKS.filter(
+      (t) =>
+        t.title.toLowerCase().includes(normalized) ||
+        (t.genre?.toLowerCase().includes(normalized) ?? false) ||
+        t.artist.name.toLowerCase().includes(normalized) ||
+        t.album.title.toLowerCase().includes(normalized),
+    );
+    const offset = Math.max(0, options.offset ?? 0);
+    const limit = Math.max(1, options.limit ?? 24);
+
     return {
       query,
-      tracks: DEMO_TRACKS.filter(
-        (t) =>
-          t.title.toLowerCase().includes(normalized) ||
-          (t.genre?.toLowerCase().includes(normalized) ?? false) ||
-          t.artist.name.toLowerCase().includes(normalized) ||
-          t.album.title.toLowerCase().includes(normalized),
-      ),
+      tracks: matchedTracks.slice(offset, offset + limit),
       albums: DEMO_ALBUMS.filter((a) => a.title.toLowerCase().includes(normalized)).map(
         ({ id, title, coverUrl, releaseYear }) => ({
           id,

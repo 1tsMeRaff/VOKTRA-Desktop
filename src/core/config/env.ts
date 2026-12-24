@@ -1,17 +1,20 @@
 import { DomainValidationError } from '../domain/errors';
 
-export type CatalogMode = 'mock' | 'audius' | 'remote';
+export type CatalogMode = 'mock' | 'audius' | 'multi' | 'remote';
 
 export interface AppEnv {
   readonly apiBaseUrl: string;
   readonly useMockApi: boolean;
   readonly catalogMode: CatalogMode;
   readonly audiusApiBaseUrl: string;
+  readonly jamendoApiBaseUrl: string;
+  readonly jamendoClientId: string;
   readonly appName: string;
 }
 
 const ALLOWED_PROTOCOLS = new Set(['http:', 'https:']);
 const DEFAULT_AUDIUS_API_BASE_URL = 'https://api.audius.co/v1';
+const DEFAULT_JAMENDO_API_BASE_URL = 'https://api.jamendo.com/v3.0';
 
 function validateHttpUrl(fieldName: string, rawUrl: string): string {
   if (/^\/(?!\/)/.test(rawUrl)) {
@@ -36,7 +39,12 @@ function validateHttpUrl(fieldName: string, rawUrl: string): string {
 }
 
 function resolveCatalogMode(rawMode: string, useMockApi: boolean): CatalogMode {
-  if (rawMode === 'audius' || rawMode === 'mock' || rawMode === 'remote') {
+  if (
+    rawMode === 'audius' ||
+    rawMode === 'multi' ||
+    rawMode === 'mock' ||
+    rawMode === 'remote'
+  ) {
     return rawMode;
   }
   return useMockApi ? 'mock' : 'remote';
@@ -56,6 +64,12 @@ export function loadAppEnv(
     : '';
   const rawAudiusUrl = typeof rawEnv.VITE_AUDIUS_API_BASE_URL === 'string'
     ? rawEnv.VITE_AUDIUS_API_BASE_URL.trim()
+    : '';
+  const rawJamendoUrl = typeof rawEnv.VITE_JAMENDO_API_BASE_URL === 'string'
+    ? rawEnv.VITE_JAMENDO_API_BASE_URL.trim()
+    : '';
+  const rawJamendoClientId = typeof rawEnv.VITE_JAMENDO_CLIENT_ID === 'string'
+    ? rawEnv.VITE_JAMENDO_CLIENT_ID.trim()
     : '';
   const rawAppName = typeof rawEnv.VITE_APP_NAME === 'string'
     ? rawEnv.VITE_APP_NAME.trim()
@@ -81,12 +95,17 @@ export function loadAppEnv(
   const audiusApiBaseUrl = rawAudiusUrl.length > 0
     ? validateHttpUrl('VITE_AUDIUS_API_BASE_URL', rawAudiusUrl)
     : DEFAULT_AUDIUS_API_BASE_URL;
+  const jamendoApiBaseUrl = rawJamendoUrl.length > 0
+    ? validateHttpUrl('VITE_JAMENDO_API_BASE_URL', rawJamendoUrl)
+    : DEFAULT_JAMENDO_API_BASE_URL;
 
   return {
     apiBaseUrl,
     useMockApi,
     catalogMode,
     audiusApiBaseUrl,
+    jamendoApiBaseUrl,
+    jamendoClientId: rawJamendoClientId,
     appName: rawAppName.length > 0 ? rawAppName : 'VOKTRA-Desktop',
   };
 }
@@ -96,7 +115,15 @@ export interface AppModeBadge {
   readonly variant: 'accent' | 'amber';
 }
 
-export function getAppModeBadge(env: Pick<AppEnv, 'catalogMode' | 'useMockApi'>): AppModeBadge {
+export function getAppModeBadge(
+  env: Pick<AppEnv, 'catalogMode' | 'useMockApi'> & {
+    readonly jamendoClientId?: string;
+  },
+): AppModeBadge {
+  const hasJamendo = Boolean(env.jamendoClientId && env.jamendoClientId.length > 0);
+  if (env.catalogMode === 'multi' || (env.catalogMode === 'audius' && hasJamendo)) {
+    return { label: 'Audius + Jamendo Live', variant: 'accent' };
+  }
   if (env.catalogMode === 'audius') {
     return { label: 'Audius Live', variant: 'accent' };
   }

@@ -8,8 +8,10 @@ import {
 } from '@tanstack/react-router';
 import { lazy, Suspense } from 'react';
 import type { StoreApi, UseBoundStore } from 'zustand';
+import { normalizeCatalogGenre } from '../core/catalog/genreMapping';
 import type { IFrequencyDataProvider } from '../core/contracts/audio.contracts';
 import type {
+  CatalogGenre,
   ICatalogDetailRepository,
   ICatalogRepository,
   ISearchRepository,
@@ -141,16 +143,27 @@ export function createAppRouter(options: CreateAppRouterOptions = {}) {
   const exploreRoute = createRoute({
     getParentRoute: () => authenticatedLayoutRoute,
     path: '/explore',
-    validateSearch: (search: Record<string, unknown>): { q?: string } => {
-      return typeof search.q === 'string' && search.q.length > 0
-        ? { q: search.q }
-        : {};
+    validateSearch: (
+      search: Record<string, unknown>,
+    ): { q?: string; genre?: CatalogGenre } => {
+      const result: { q?: string; genre?: CatalogGenre } = {};
+      if (typeof search.q === 'string' && search.q.length > 0) {
+        result.q = search.q;
+      }
+      if (typeof search.genre === 'string' && search.genre.length > 0) {
+        const normalized = normalizeCatalogGenre(search.genre);
+        if (normalized !== 'all') {
+          result.genre = normalized;
+        }
+      }
+      return result;
     },
     component: () => (
       <Suspense fallback={<RouteFallback />}>
         <LazyExplorePage
           shellStore={shellStore}
           playerStore={playerStore}
+          catalogRepository={catalogRepository}
           searchRepository={searchRepository}
           likedRepository={libraryRepository}
           debounceMs={options.searchDebounceMs}

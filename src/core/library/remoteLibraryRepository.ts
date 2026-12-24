@@ -38,6 +38,10 @@ function toTrackSnapshotDto(track: Track) {
   const safeAlbumCover = isSafeHttpUrl(track.album.coverUrl) ? track.album.coverUrl : safeCover;
   const safeArtistImage = isSafeHttpUrl(track.artist.imageUrl) ? track.artist.imageUrl : null;
 
+  const safeSourceUrl = isSafeHttpUrl(track.attribution?.sourceUrl)
+    ? track.attribution?.sourceUrl
+    : undefined;
+
   return {
     id: track.id,
     title: track.title,
@@ -59,6 +63,15 @@ function toTrackSnapshotDto(track: Track) {
       cover_url: safeAlbumCover,
       release_year: track.album.releaseYear,
     },
+    ...(track.provider ? { provider: track.provider } : {}),
+    ...(track.attribution
+      ? {
+          attribution: {
+            source: track.attribution.source,
+            ...(safeSourceUrl ? { source_url: safeSourceUrl } : {}),
+          },
+        }
+      : {}),
   };
 }
 

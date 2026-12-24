@@ -91,10 +91,12 @@ export function RightContextPane({
               </dd>
             </div>
             {activeTrack.attribution ? (
-              <div className="flex justify-between gap-2">
+              <div className="flex items-center justify-between gap-2 pt-0.5">
                 <dt className="text-[#B3B3B3]">Sumber</dt>
-                <dd className="font-semibold text-[#FFFFFF] text-right">
-                  {activeTrack.attribution.source}
+                <dd className="text-right">
+                  <span className="inline-flex items-center rounded-full border border-[#7C7C7C] bg-[#121212] px-2.5 py-0.5 text-[11px] font-semibold text-[#FFFFFF]">
+                    {activeTrack.attribution.source}
+                  </span>
                 </dd>
               </div>
             ) : null}

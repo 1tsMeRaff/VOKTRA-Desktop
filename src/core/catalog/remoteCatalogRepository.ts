@@ -1,6 +1,7 @@
 import type {
   AlbumDetail,
   ArtistDetail,
+  CatalogSearchOptions,
   HomeFeedData,
   IFullCatalogRepository,
   PlaylistDetail,
@@ -28,10 +29,20 @@ export class RemoteCatalogRepository implements IFullCatalogRepository {
     return parseHomeFeedDto(raw);
   }
 
-  async searchCatalog(query: string, signal?: AbortSignal): Promise<SearchResults> {
-    const encoded = encodeURIComponent(query.trim());
+  async searchCatalog(
+    query: string,
+    signal?: AbortSignal,
+    options: CatalogSearchOptions = {},
+  ): Promise<SearchResults> {
+    const params = new URLSearchParams({ q: query.trim() });
+    if (options.limit !== undefined) {
+      params.set('limit', String(options.limit));
+    }
+    if (options.offset !== undefined) {
+      params.set('offset', String(options.offset));
+    }
     const raw = await this.httpClient.get<unknown>(
-      `${CATALOG_ENDPOINTS.search}?q=${encoded}`,
+      `${CATALOG_ENDPOINTS.search}?${params.toString()}`,
       { signal },
     );
     return parseSearchResultsDto(raw);

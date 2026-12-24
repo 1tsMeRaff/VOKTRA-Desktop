@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createAppRouter } from '../../../app/router';
@@ -139,5 +139,20 @@ describe('Quick Search (Ctrl+K) & ExplorePage', () => {
     await waitFor(() => {
       expect(document.activeElement).toBe(opener);
     });
+  });
+
+  it('renders genre browse and playable popular tracks on /explore when query is empty', async () => {
+    await setupSearchApp('/explore');
+    const user = userEvent.setup();
+
+    expect(await screen.findByText('Jelajah Genre')).toBeTruthy();
+    const chartSection = await screen.findByRole('region', {
+      name: /chart trek berdasarkan genre/i,
+    });
+    expect(await within(chartSection).findByText('Neon Velvet Overdrive')).toBeTruthy();
+
+    await user.click(screen.getByRole('button', { name: 'Rock' }));
+    expect(await within(chartSection).findByText('Trek Populer · Rock')).toBeTruthy();
+    expect(await within(chartSection).findByText('Last Train to Shibuya')).toBeTruthy();
   });
 });

@@ -9,6 +9,10 @@ import {
 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import type { StoreApi, UseBoundStore } from 'zustand';
+import {
+  getExternalProviderName,
+  isExternalCatalogId,
+} from '../../../core/catalog/catalogProviders';
 import type { ICatalogDetailRepository } from '../../../core/contracts/catalog.contracts';
 import type { ILibraryRepository } from '../../../core/contracts/library.contracts';
 import { appContainer } from '../../../core/di/container';
@@ -57,7 +61,8 @@ export function PlaylistDetailPage({
   const navigate = useNavigate();
   const params = useParams({ strict: false }) as { playlistId?: string };
   const playlistId = params.playlistId ?? '';
-  const isExternalPlaylist = playlistId.startsWith('audius:');
+  const isExternalPlaylist = isExternalCatalogId(playlistId);
+  const externalProviderName = getExternalProviderName(playlistId) ?? 'Eksternal';
 
   const localQuery = useLibraryPlaylistDetail(
     isExternalPlaylist ? '' : playlistId,
@@ -186,7 +191,7 @@ export function PlaylistDetailPage({
           />
           <div className="space-y-2">
             <StatusPill variant={isExternalPlaylist ? 'accent' : 'neutral'}>
-              {isExternalPlaylist ? 'Audius Playlist' : 'Playlist'} · {data.tracks.length} Trek
+              {isExternalPlaylist ? `${externalProviderName} Playlist` : 'Playlist'} · {data.tracks.length} Trek
             </StatusPill>
             <h1 className="text-[clamp(1.5rem,3vw,2.375rem)] font-bold tracking-[-0.025em] leading-tight text-[#FFFFFF]">
               {data.title}
@@ -342,7 +347,7 @@ export function PlaylistDetailPage({
           title="Daftar Trek"
           subtitle={
             isExternalPlaylist
-              ? 'Playlist publik Audius (read-only)'
+              ? `Playlist publik ${externalProviderName} (read-only)`
               : data.tracks.length > 1
                 ? 'Seret atau gunakan tombol panah untuk ubah urutan'
                 : undefined

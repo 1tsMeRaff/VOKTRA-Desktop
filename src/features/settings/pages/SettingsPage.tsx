@@ -24,6 +24,7 @@ const KEYBOARD_SHORTCUTS = [
 
 const CATALOG_MODE_LABELS = {
   audius: { label: 'AUDIUS LIVE', variant: 'accent' as const },
+  multi: { label: 'MULTI-PROVIDER LIVE', variant: 'accent' as const },
   mock: { label: 'MOCK', variant: 'amber' as const },
   remote: { label: 'REMOTE', variant: 'accent' as const },
 };

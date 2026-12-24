@@ -1,4 +1,9 @@
 import {
+  AUDIUS_ID_PREFIX,
+  getExternalProviderName,
+  JAMENDO_ID_PREFIX,
+} from '../catalog/catalogProviders';
+import {
   MOCK_DEMO_PLAYLISTS,
   MOCK_DEMO_TRACKS,
 } from '../catalog/mockCatalogRepository';
@@ -83,10 +88,13 @@ export class MockLibraryRepository implements ILibraryRepository {
     if (existing) {
       return existing;
     }
-    if (trackId.startsWith('audius:')) {
+    const providerName = getExternalProviderName(trackId);
+    if (providerName) {
+      const isJamendo = providerName === 'Jamendo';
+      const prefix = isJamendo ? JAMENDO_ID_PREFIX : AUDIUS_ID_PREFIX;
       const fallback: Track = {
         id: trackId,
-        title: `Audius Track (${trackId.slice('audius:'.length)})`,
+        title: `${providerName} Track (${trackId.slice(prefix.length)})`,
         genre: null,
         durationMs: 0,
         audioUrl: '',
@@ -94,10 +102,19 @@ export class MockLibraryRepository implements ILibraryRepository {
         coverUrl: null,
         playCount: 0,
         isLiked: false,
-        artist: { id: 'audius:unknown', name: 'Audius Artist', imageUrl: null },
-        album: { id: trackId, title: 'Audius Stream', coverUrl: null, releaseYear: null },
-        provider: 'audius',
-        attribution: { source: 'Audius' },
+        artist: {
+          id: `${prefix}unknown`,
+          name: `${providerName} Artist`,
+          imageUrl: null,
+        },
+        album: {
+          id: trackId,
+          title: `${providerName} Stream`,
+          coverUrl: null,
+          releaseYear: null,
+        },
+        provider: isJamendo ? 'jamendo' : 'audius',
+        attribution: { source: providerName },
       };
       this.trackSnapshots.set(trackId, fallback);
       return fallback;

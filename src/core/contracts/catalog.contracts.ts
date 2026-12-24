@@ -12,7 +12,42 @@ export interface AlbumBrief {
   readonly releaseYear: number | null;
 }
 
-export type TrackProvider = 'audius' | 'mock' | 'remote';
+export type TrackProvider = 'audius' | 'jamendo' | 'mock' | 'remote';
+
+export type CatalogGenre =
+  | 'all'
+  | 'electronic'
+  | 'pop'
+  | 'rock'
+  | 'hiphop'
+  | 'lofi'
+  | 'jazz'
+  | 'acoustic'
+  | 'classical'
+  | 'soundtrack'
+  | 'indie';
+
+export type CatalogTimeRange = 'week' | 'month' | 'allTime';
+
+export interface CatalogBrowseOptions {
+  readonly genre?: CatalogGenre;
+  readonly time?: CatalogTimeRange;
+  readonly underground?: boolean;
+  readonly limit?: number;
+  readonly offset?: number;
+  readonly signal?: AbortSignal;
+}
+
+export interface CatalogSearchOptions {
+  readonly limit?: number;
+  readonly offset?: number;
+}
+
+export interface CatalogPageResult<T> {
+  readonly items: readonly T[];
+  readonly hasMore: boolean;
+  readonly nextOffset: number | null;
+}
 
 export interface TrackAttribution {
   readonly source: string;
@@ -80,10 +115,15 @@ export interface PlaylistDetail extends PlaylistSummary {
 
 export interface ICatalogRepository {
   getHomeFeed(): Promise<HomeFeedData>;
+  browseTracks?(options: CatalogBrowseOptions): Promise<CatalogPageResult<Track>>;
 }
 
 export interface ISearchRepository {
-  searchCatalog(query: string, signal?: AbortSignal): Promise<SearchResults>;
+  searchCatalog(
+    query: string,
+    signal?: AbortSignal,
+    options?: CatalogSearchOptions,
+  ): Promise<SearchResults>;
 }
 
 export interface ICatalogDetailRepository {

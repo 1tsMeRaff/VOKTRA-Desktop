@@ -1,10 +1,14 @@
 import type {
   AlbumDetail,
   ArtistDetail,
+  CatalogBrowseOptions,
+  CatalogPageResult,
+  CatalogSearchOptions,
   HomeFeedData,
   IFullCatalogRepository,
   PlaylistDetail,
   SearchResults,
+  Track,
 } from '../contracts/catalog.contracts';
 import { ApiDomainError, NetworkError } from '../domain/errors';
 import {
@@ -21,10 +25,27 @@ import {
   stripAudiusPrefix,
   unwrapAudiusData,
 } from './audiusDtoParsers';
+import { mapGenreToAudius } from './genreMapping';
 
 const DEFAULT_TIMEOUT_MS = 8_000;
 const HOME_FEED_TTL_MS = 5 * 60 * 1_000;
 const APP_NAME_PARAM = 'app_name=VOKTRA-Desktop';
+export const DEFAULT_CATALOG_PAGE_LIMIT = 24;
+const MAX_CATALOG_PAGE_LIMIT = 50;
+
+function clampLimit(limit?: number): number {
+  if (typeof limit !== 'number' || !Number.isFinite(limit)) {
+    return DEFAULT_CATALOG_PAGE_LIMIT;
+  }
+  return Math.min(MAX_CATALOG_PAGE_LIMIT, Math.max(1, Math.floor(limit)));
+}
+
+function clampOffset(offset?: number): number {
+  if (typeof offset !== 'number' || !Number.isFinite(offset)) {
+    return 0;
+  }
+  return Math.max(0, Math.floor(offset));
+}
 
 export interface AudiusCatalogRepositoryOptions {
   readonly baseUrl?: string;
@@ -164,7 +185,7 @@ export class AudiusCatalogRepository implements IFullCatalogRepository {
     }
 
     const [tracksRaw, playlistsRaw] = await Promise.all([
-      this.fetchPublicJson('/tracks/trending?limit=15'),
+      this.fetchPublicJson(`/tracks/trending?limit=${DEFAULT_CATALOG_PAGE_LIMIT}`),
       this.fetchPublicJson('/playlists/trending?limit=12').catch(() => ({ data: [] })),
     ]);
 
@@ -192,7 +213,45 @@ export class AudiusCatalogRepository implements IFullCatalogRepository {
     return data;
   }
 
-  async searchCatalog(query: string, signal?: AbortSignal): Promise<SearchResults> {
+  async browseTracks(
+    options: CatalogBrowseOptions = {},
+  ): Promise<CatalogPageResult<Track>> {
+    const limit = clampLimit(options.limit);
+    const offset = clampOffset(options.offset);
+    const params = new URLSearchParams();
+    params.set('limit', String(limit));
+    params.set('offset', String(offset));
+
+    let path: string;
+    if (options.underground) {
+      path = `/tracks/trending/underground?${params.toString()}`;
+    } else {
+      params.set('time', options.time ?? 'week');
+      const audiusGenre = mapGenreToAudius(options.genre);
+      if (audiusGenre) {
+        params.set('genre', audiusGenre);
+      }
+      path = `/tracks/trending?${params.toString()}`;
+    }
+
+    const raw = await this.fetchPublicJson(path, options.signal);
+    const unwrapped = unwrapAudiusData(raw);
+    const rawCount = Array.isArray(unwrapped) ? unwrapped.length : 0;
+    const items = parseAudiusTracksResponse(raw, this.baseUrl);
+    const hasMore = rawCount >= limit && items.length > 0;
+
+    return {
+      items,
+      hasMore,
+      nextOffset: hasMore ? offset + rawCount : null,
+    };
+  }
+
+  async searchCatalog(
+    query: string,
+    signal?: AbortSignal,
+    options: CatalogSearchOptions = {},
+  ): Promise<SearchResults> {
     const trimmed = query.trim();
     if (trimmed.length === 0) {
       return {
@@ -204,11 +263,22 @@ export class AudiusCatalogRepository implements IFullCatalogRepository {
       };
     }
 
+    const limit = clampLimit(options.limit);
+    const offset = clampOffset(options.offset);
     const encoded = encodeURIComponent(trimmed);
     const [tracksRaw, usersRaw, playlistsRaw] = await Promise.all([
-      this.fetchPublicJson(`/tracks/search?query=${encoded}&limit=15`, signal),
-      this.fetchPublicJson(`/users/search?query=${encoded}&limit=10`, signal),
-      this.fetchPublicJson(`/playlists/search?query=${encoded}&limit=15`, signal),
+      this.fetchPublicJson(
+        `/tracks/search?query=${encoded}&limit=${limit}&offset=${offset}`,
+        signal,
+      ),
+      this.fetchPublicJson(
+        `/users/search?query=${encoded}&limit=10&offset=${offset}`,
+        signal,
+      ),
+      this.fetchPublicJson(
+        `/playlists/search?query=${encoded}&limit=15&offset=${offset}`,
+        signal,
+      ),
     ]);
 
     const tracks = parseAudiusTracksResponse(tracksRaw, this.baseUrl);
@@ -263,8 +333,8 @@ export class AudiusCatalogRepository implements IFullCatalogRepository {
 
     const [userRaw, tracksRaw, playlistsRaw] = await Promise.all([
       this.fetchPublicJson(`/users/${encodedId}`, signal),
-      this.fetchPublicJson(`/users/${encodedId}/tracks?limit=15`, signal),
-      this.fetchPublicJson(`/users/${encodedId}/playlists?limit=10`, signal).catch(
+      this.fetchPublicJson(`/users/${encodedId}/tracks?limit=30`, signal),
+      this.fetchPublicJson(`/users/${encodedId}/playlists?limit=12`, signal).catch(
         () => ({ data: [] }),
       ),
     ]);

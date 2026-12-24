@@ -85,7 +85,10 @@ export function ArtistDetailPage({
       </SurfaceCard>
 
       <section aria-label="Lagu populer artis" className="space-y-3">
-        <SectionHeader title="Trek Teratas" />
+        <SectionHeader
+          title="Trek Teratas"
+          subtitle={`${data.topTracks.length} trek`}
+        />
         <DetailTrackList
           tracks={data.topTracks}
           selectedTrackId={currentTrack?.id ?? selectedTrack?.id}
