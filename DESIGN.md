@@ -9,6 +9,7 @@ Kontrak arah visual resmi untuk **VOKTRA**, disusun dari spesifikasi alpha Spoti
   - `ENERGY`: **1 (Calm)**: atmosfer ruang dengar redup dan tenang tanpa kilau neon atau ornamen berlebih, agar metadata dan cover artwork tetap menjadi fokus utama.
   - `RHYTHM`: **2 (Balanced)**: tata letak 3-pane pada desktop (`>= 1024px`), pergeseran grid mulai `600px`, satu kolom dengan slide-over drawer pada layar sempit (`< 1024px`), serta variasi komposisi antar bagian (banner unggulan, baris trek bernomor tanpa kotak berlapis, dan grid kartu playlist).
   - `MOTION`: **2 (Balanced)**: transisi responsif berbasis satu kurva `cubic-bezier(0.3, 0, 0, 1)` dengan tiga durasi (`100ms`, `220ms`, `500ms`), tanpa animasi dekoratif berulang, dan dihentikan saat `prefers-reduced-motion: reduce`.
+- **Logo & Ikon Final ("Signal-V"):** Placeholder favicon sebelumnya sudah diganti aset vektor geometris final `"Signal-V"` (`viewBox="0 0 64 64"`, 3 poligon paralel bersudut `±4/9`, latar solid `#000000` untuk `public/favicon.svg`, `apple-touch-icon.png` `180×180`, `icon-192.png` `192×192`, `icon-512.png` `512×512`, dan `site.webmanifest`). Di dalam antarmuka, komponen `<VoktraLogo />` (`src/core/theme/VoktraLogo.tsx`) merender inline SVG transparan (`viewBox="8 12 48 40"`) tanpa `dangerouslySetInnerHTML`, dengan dua batang utama `#FFFFFF` dan batang sinyal kanan reaktif terhadap `var(--voktra-accent, #0000EE)`.
 
 ## 2. Spesifikasi Sumber (Alpha)
 

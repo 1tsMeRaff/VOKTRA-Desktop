@@ -16,6 +16,7 @@ import { useFocusTrap } from '../../../core/a11y/useFocusTrap';
 import { VOKTRA_COLORS } from '../../../core/contracts/theme.contracts';
 import { appContainer } from '../../../core/di/container';
 import { resolveReadableOnDark } from '../../../core/theme/themeStrategies';
+import { VoktraLogo } from '../../../core/theme/VoktraLogo';
 import type { AuthState } from '../../auth/store/useAuthStore';
 import type { ShellState } from '../store/useShellStore';
 
@@ -69,12 +70,12 @@ export function LeftSidebar({ authStore, shellStore }: LeftSidebarProps) {
     return (
       <>
         <div>
-          <div className="min-h-14 px-3.5 py-2 border-b border-[#292929] flex items-center justify-between gap-2">
-            {!collapsed ? (
-              <span className="text-sm font-bold tracking-[-0.02em] text-[#FFFFFF] truncate">
-                {appContainer.env.appName}
-              </span>
-            ) : null}
+          <div className={`min-h-14 px-3.5 py-2 border-b border-[#292929] flex items-center gap-2 ${collapsed ? 'flex-col justify-center py-3' : 'justify-between'}`}>
+            {collapsed ? (
+              <VoktraLogo variant="mark" size="sm" />
+            ) : (
+              <VoktraLogo variant="lockup" size="sm" className="min-w-0 truncate" />
+            )}
             {mobileMode ? (
               <button
                 ref={mobileCloseBtnRef}
