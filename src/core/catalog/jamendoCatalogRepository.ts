@@ -85,6 +85,7 @@ export class JamendoCatalogRepository implements IFullCatalogRepository {
     path: string,
     params: Record<string, string | number>,
     signal?: AbortSignal,
+    options: { readonly includeImageSize?: boolean } = {},
   ): Promise<unknown> {
     if (signal?.aborted) {
       throw new DOMException('Aborted', 'AbortError');
@@ -94,7 +95,9 @@ export class JamendoCatalogRepository implements IFullCatalogRepository {
     searchParams.set('client_id', this.clientId);
     searchParams.set('format', 'json');
     searchParams.set('audioformat', 'mp32');
-    searchParams.set('imagesize', '500');
+    if (options.includeImageSize !== false) {
+      searchParams.set('imagesize', '500');
+    }
     for (const [key, value] of Object.entries(params)) {
       searchParams.set(key, String(value));
     }
@@ -196,10 +199,15 @@ export class JamendoCatalogRepository implements IFullCatalogRepository {
         order: 'popularity_week',
         limit: 6,
       }).catch(() => ({ headers: { status: 'success' }, results: [] })),
-      this.fetchPublicJson('/playlists/', {
-        order: 'creationdate_desc',
-        limit: 12,
-      }).catch(() => ({ headers: { status: 'success' }, results: [] })),
+      this.fetchPublicJson(
+        '/playlists/',
+        {
+          order: 'creationdate_desc',
+          limit: 12,
+        },
+        undefined,
+        { includeImageSize: false },
+      ).catch(() => ({ headers: { status: 'success' }, results: [] })),
     ]);
 
     const { items: tracks, rawCount: rawTracksCount } =
@@ -318,6 +326,7 @@ export class JamendoCatalogRepository implements IFullCatalogRepository {
           offset,
         },
         signal,
+        { includeImageSize: false },
       ),
     ]);
 
@@ -342,7 +351,7 @@ export class JamendoCatalogRepository implements IFullCatalogRepository {
       this.fetchPublicJson('/albums/', { id: rawId }, signal),
       this.fetchPublicJson(
         '/albums/tracks/',
-        { id: rawId, include: 'musicinfo' },
+        { id: rawId },
         signal,
       ),
     ]);
@@ -357,8 +366,8 @@ export class JamendoCatalogRepository implements IFullCatalogRepository {
     const [artistRaw, artistTracksRaw, albumsRaw] = await Promise.all([
       this.fetchPublicJson('/artists/', { id: rawId }, signal),
       this.fetchPublicJson(
-        '/artists/tracks/',
-        { id: rawId, limit: 30, track_type: 'all', include: 'musicinfo' },
+        '/tracks/',
+        { artist_id: rawId, limit: 30, order: 'popularity_total', include: 'musicinfo stats' },
         signal,
       ),
       this.fetchPublicJson(
@@ -383,7 +392,7 @@ export class JamendoCatalogRepository implements IFullCatalogRepository {
       this.fetchPublicJson('/playlists/', { id: rawId }, signal),
       this.fetchPublicJson(
         '/playlists/tracks/',
-        { id: rawId, include: 'musicinfo' },
+        { id: rawId },
         signal,
       ),
     ]);

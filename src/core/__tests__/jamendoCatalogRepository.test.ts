@@ -254,14 +254,18 @@ describe('JamendoCatalogRepository & DTO Parsers', () => {
     expect(liked[0]?.attribution?.source).toBe('Jamendo');
   });
 
-  it('includes singles via track_type=all on getArtistById and returns tracksHasMore on searchCatalog', async () => {
+  it('fetches artist top tracks via /tracks/?artist_id (including singles and stats), rewrites storage audio host to mp3l.jamendo.com for CORS Range 206, and returns tracksHasMore on searchCatalog', async () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(
         createJamendoResponse([{ id: '789', name: 'Nadia Synth', image: 'https://usercontent.jamendo.test/a.jpg' }]),
       )
       .mockResolvedValueOnce(
-        createJamendoResponse([{ id: '789', tracks: [createJamendoTrackDto()] }]),
+        createJamendoResponse([
+          createJamendoTrackDto({
+            audio: 'https://prod-1.storage.jamendo.com/?trackid=123456&format=mp32&from=abc',
+          }),
+        ]),
       )
       .mockResolvedValueOnce(createJamendoResponse([]))
       .mockResolvedValueOnce(
@@ -280,8 +284,17 @@ describe('JamendoCatalogRepository & DTO Parsers', () => {
       fetchImpl: fetchMock as unknown as typeof fetch,
     });
 
-    await repo.getArtistById('jamendo:789');
-    expect(String(fetchMock.mock.calls[1]?.[0])).toContain('track_type=all');
+    const artist = await repo.getArtistById('jamendo:789');
+    const artistTracksUrl = String(fetchMock.mock.calls[1]?.[0]);
+    expect(artistTracksUrl).toContain('/tracks/?');
+    expect(artistTracksUrl).toContain('artist_id=789');
+    expect(artistTracksUrl).toContain('order=popularity_total');
+    expect(artistTracksUrl).toContain('include=musicinfo+stats');
+    expect(artistTracksUrl).not.toContain('track_type=all');
+    expect(artist.topTracks[0]?.audioUrl).toBe(
+      'https://mp3l.jamendo.com/?trackid=123456&format=mp32&from=abc',
+    );
+    expect(artist.topTracks[0]?.playCount).toBe(980);
 
     const search = await repo.searchCatalog('cobalt', undefined, { limit: 24, offset: 0 });
     expect(search.tracks).toHaveLength(23);

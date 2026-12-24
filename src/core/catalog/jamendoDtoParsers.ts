@@ -124,6 +124,24 @@ export function unwrapJamendoResults(raw: unknown): readonly unknown[] {
   return raw.results;
 }
 
+const JAMENDO_STORAGE_HOST_PATTERN = /^(prod-\d+\.)?storage\.jamendo\.com$/i;
+
+function normalizeJamendoAudioUrl(rawUrl: string): string {
+  try {
+    const parsed = new URL(rawUrl);
+    if (
+      parsed.protocol === 'https:' &&
+      JAMENDO_STORAGE_HOST_PATTERN.test(parsed.hostname)
+    ) {
+      parsed.hostname = 'mp3l.jamendo.com';
+      return parsed.toString();
+    }
+  } catch {
+    return rawUrl;
+  }
+  return rawUrl;
+}
+
 export function parseJamendoTrack(
   raw: unknown,
   context: JamendoTrackContext = {},
@@ -134,13 +152,14 @@ export function parseJamendoTrack(
 
   const rawId = requireNonEmptyString(raw.id, 'track.id');
   const title = requireNonEmptyString(raw.name, 'track.name');
-  const audioUrl = readOptionalUrl(raw.audio);
-  if (!audioUrl) {
+  const rawAudioUrl = readOptionalUrl(raw.audio);
+  if (!rawAudioUrl) {
     throw new NetworkError(
       'MALFORMED_RESPONSE',
       'URL stream audio Jamendo tidak tersedia atau tidak valid.',
     );
   }
+  const audioUrl = normalizeJamendoAudioUrl(rawAudioUrl);
 
   const rawDuration =
     typeof raw.duration === 'number'
@@ -354,11 +373,12 @@ export function parseJamendoArtistDetailResponse(
     throw new ApiDomainError('NOT_FOUND', 'Artis Jamendo tidak ditemukan.', 404);
   }
   const artist = parseJamendoArtistBrief(artistRecord);
-  const trackWrapper = unwrapJamendoResults(artistTracksRaw)[0];
+  const trackResults = unwrapJamendoResults(artistTracksRaw);
+  const trackWrapper = trackResults[0];
   const nestedTracks =
     isRecord(trackWrapper) && Array.isArray(trackWrapper.tracks)
       ? trackWrapper.tracks
-      : [];
+      : trackResults;
   const topTracks = safeParseList(nestedTracks, (item) =>
     parseJamendoTrack(item, {
       artistId: artist.id,
