@@ -58,7 +58,7 @@ export function LoginPage({ authStore = useAuthStore }: LoginPageProps) {
       identifier: identifier.trim(),
       password,
       deviceInfo:
-        typeof navigator !== 'undefined' ? navigator.userAgent : 'VOKTRA-Desktop',
+        typeof navigator !== 'undefined' ? navigator.userAgent : 'VOKTRA',
     });
 
     if (ok) {
@@ -78,7 +78,7 @@ export function LoginPage({ authStore = useAuthStore }: LoginPageProps) {
   return (
     <AuthLayout
       title="Masuk ke Sinyal"
-      subtitle="Gunakan username atau email terdaftar untuk membuka VOKTRA-Desktop."
+      subtitle="Gunakan username atau email terdaftar untuk membuka VOKTRA."
       accentTheme={accentTheme}
     >
       {serverError ? (
@@ -113,9 +113,14 @@ export function LoginPage({ authStore = useAuthStore }: LoginPageProps) {
             placeholder="Masukkan email atau username"
             className="w-full min-h-11 rounded-[8px] border border-[#7C7C7C] bg-[#000000] text-[#FFFFFF] px-3.5 py-2.5 text-sm placeholder:text-[#B3B3B3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
             aria-invalid={Boolean(fieldErrors.identifier)}
+            aria-describedby={fieldErrors.identifier ? 'login-identifier-error' : undefined}
           />
           {fieldErrors.identifier ? (
-            <p className="mt-1.5 text-xs font-medium text-[#FBBF24]">
+            <p
+              id="login-identifier-error"
+              role="alert"
+              className="mt-1.5 text-xs font-medium text-[#FBBF24]"
+            >
               {fieldErrors.identifier}
             </p>
           ) : null}
@@ -143,9 +148,14 @@ export function LoginPage({ authStore = useAuthStore }: LoginPageProps) {
             placeholder="Masukkan kata sandi"
             className="w-full min-h-11 rounded-[8px] border border-[#7C7C7C] bg-[#000000] text-[#FFFFFF] px-3.5 py-2.5 text-sm placeholder:text-[#B3B3B3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
             aria-invalid={Boolean(fieldErrors.password)}
+            aria-describedby={fieldErrors.password ? 'login-password-error' : undefined}
           />
           {fieldErrors.password ? (
-            <p className="mt-1.5 text-xs font-medium text-[#FBBF24]">
+            <p
+              id="login-password-error"
+              role="alert"
+              className="mt-1.5 text-xs font-medium text-[#FBBF24]"
+            >
               {fieldErrors.password}
             </p>
           ) : null}

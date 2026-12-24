@@ -141,7 +141,8 @@ describe('OCP, LSP & WCAG 2.1 AA — ThemeRegistry (FR-14, NFR-03)', () => {
 
 describe('DIP — CoreContainer & Environment Config', () => {
   it('assembles abstractions cleanly, validates URL protocol, and enforces prod API URL', () => {
-    const env = loadAppEnv({ VITE_API_BASE_URL: '', VITE_APP_NAME: 'VOKTRA-Desktop' });
+    const env = loadAppEnv({ VITE_API_BASE_URL: '', VITE_APP_NAME: 'VOKTRA' });
+    expect(env.appName).toBe('VOKTRA');
     expect(env.useMockApi).toBe(true);
     expect(env.catalogMode).toBe('mock');
     expect(env.audiusApiBaseUrl).toBe('https://api.audius.co/v1');
@@ -152,6 +153,7 @@ describe('DIP — CoreContainer & Environment Config', () => {
     });
     expect(audiusEnv.catalogMode).toBe('audius');
     expect(audiusEnv.audiusApiBaseUrl).toBe('https://api.audius.co/v1');
+    expect(audiusEnv.appName).toBe('VOKTRA');
 
     const sameOriginEnv = loadAppEnv({
       PROD: true,

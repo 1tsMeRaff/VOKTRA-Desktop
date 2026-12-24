@@ -1,8 +1,8 @@
-# VOKTRA-Desktop
+# VOKTRA
 
 > *"Stream Beyond the Signal."*
 
-Aplikasi pemutar musik *online streaming* versi **Web Desktop** dalam ekosistem **VOKTRA**, dirancang untuk berbagi backend REST API (`/api/v1`) dan penyimpanan media yang sama dengan aplikasi mobile [VOKTRA](../VOKTRA/README.md) serta mendukung katalog publik **Audius Live**. Tata letak menggunakan **3-Pane Persistent Desktop App Shell** dengan sistem visual nokturnal minimalis mengikuti spesifikasi alpha Spotify yang terdokumentasi di [DESIGN.md](DESIGN.md).
+Aplikasi pemutar musik *online streaming* versi **Web Desktop** dalam ekosistem **VOKTRA** (nama repositori/folder: `VOKTRA-Desktop` untuk membedakannya dari aplikasi mobile [VOKTRA](../VOKTRA/README.md)), dirancang untuk berbagi backend REST API (`/api/v1`) dan penyimpanan media yang sama dengan aplikasi mobile serta mendukung katalog publik **Audius Live**. Tata letak menggunakan **3-Pane Persistent Desktop App Shell** dengan sistem visual nokturnal minimalis mengikuti spesifikasi alpha Spotify yang terdokumentasi di [DESIGN.md](DESIGN.md).
 
 ---
 

@@ -29,7 +29,7 @@ import { mapGenreToAudius } from './genreMapping';
 
 const DEFAULT_TIMEOUT_MS = 8_000;
 const HOME_FEED_TTL_MS = 5 * 60 * 1_000;
-const APP_NAME_PARAM = 'app_name=VOKTRA-Desktop';
+const APP_NAME_PARAM = 'app_name=VOKTRA';
 export const DEFAULT_CATALOG_PAGE_LIMIT = 24;
 const MAX_CATALOG_PAGE_LIMIT = 50;
 

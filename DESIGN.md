@@ -1,10 +1,10 @@
-# DESIGN.md (VOKTRA-Desktop)
+# DESIGN.md (VOKTRA)
 
-Kontrak arah visual resmi untuk **VOKTRA-Desktop**, disusun dari spesifikasi alpha Spotify yang diberikan pemilik proyek dan difilter melalui aturan `antislop` (mode `DURING`).
+Kontrak arah visual resmi untuk **VOKTRA**, disusun dari spesifikasi alpha Spotify yang diberikan pemilik proyek dan difilter melalui aturan `antislop` (mode `DURING`).
 
 ## 1. Identitas & Design Read
 
-- **Design Read:** Workstation audio web desktop bergaya nokturnal minimalis (`VOKTRA-Desktop`) untuk sesi mendengarkan panjang yang mengikuti spesifikasi alpha Spotify: kanvas `#121212`, permukaan `#000000`, garis pemisah tipis `#292929`, cincin elevasi inset `#7C7C7C`, tipografi `SpotifyMixUI`, serta aksen utama biru elektrik `#0000EE` untuk CTA solid.
+- **Design Read:** Workstation audio web desktop bergaya nokturnal minimalis (`VOKTRA`) untuk sesi mendengarkan panjang yang mengikuti spesifikasi alpha Spotify: kanvas `#121212`, permukaan `#000000`, garis pemisah tipis `#292929`, cincin elevasi inset `#7C7C7C`, tipografi `SpotifyMixUI`, serta aksen utama biru elektrik `#0000EE` untuk CTA solid.
 - **Dial:**
   - `ENERGY`: **1 (Calm)**: atmosfer ruang dengar redup dan tenang tanpa kilau neon atau ornamen berlebih, agar metadata dan cover artwork tetap menjadi fokus utama.
   - `RHYTHM`: **2 (Balanced)**: tata letak 3-pane pada desktop (`>= 1024px`), pergeseran grid mulai `600px`, satu kolom dengan slide-over drawer pada layar sempit (`< 1024px`), serta variasi komposisi antar bagian (banner unggulan, baris trek bernomor tanpa kotak berlapis, dan grid kartu playlist).

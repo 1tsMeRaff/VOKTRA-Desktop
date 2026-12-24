@@ -106,7 +106,7 @@ export function loadAppEnv(
     audiusApiBaseUrl,
     jamendoApiBaseUrl,
     jamendoClientId: rawJamendoClientId,
-    appName: rawAppName.length > 0 ? rawAppName : 'VOKTRA-Desktop',
+    appName: rawAppName.length > 0 ? rawAppName : 'VOKTRA',
   };
 }
 
