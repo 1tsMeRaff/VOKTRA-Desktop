@@ -14,6 +14,9 @@ const ALLOWED_PROTOCOLS = new Set(['http:', 'https:']);
 const DEFAULT_AUDIUS_API_BASE_URL = 'https://api.audius.co/v1';
 
 function validateHttpUrl(fieldName: string, rawUrl: string): string {
+  if (/^\/(?!\/)/.test(rawUrl)) {
+    return rawUrl.replace(/\/+$/, '') || '/';
+  }
   let parsed: URL;
   try {
     parsed = new URL(rawUrl);

@@ -30,6 +30,7 @@ export interface AuthState {
   bootstrapSession(): Promise<void>;
   handleUnauthorized(): void;
   setAccentTheme(theme: AccentThemeKey): void;
+  updateAccentTheme(theme: AccentThemeKey): Promise<boolean>;
   clearError(): void;
   registerSessionClearedHandler(handler: () => void): () => void;
 }
@@ -207,6 +208,30 @@ export function createAuthStore(
         accentTheme: theme,
         user: state.user ? { ...state.user, accentTheme: theme } : null,
       }));
+    },
+
+    async updateAccentTheme(theme: AccentThemeKey): Promise<boolean> {
+      if (!authRepository.updatePreferences) {
+        set((state) => ({
+          accentTheme: theme,
+          user: state.user ? { ...state.user, accentTheme: theme } : null,
+        }));
+        return true;
+      }
+
+      try {
+        const updatedUser = await authRepository.updatePreferences({
+          accentTheme: theme,
+        });
+        set({
+          user: updatedUser,
+          accentTheme: updatedUser.accentTheme,
+        });
+        return true;
+      } catch (error) {
+        set({ error: toUserMessage(error) });
+        return false;
+      }
     },
 
     clearError(): void {

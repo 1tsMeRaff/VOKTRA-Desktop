@@ -4,6 +4,7 @@ export const AUTH_ENDPOINTS = {
   refresh: '/auth/refresh',
   logout: '/auth/logout',
   me: '/me',
+  preferences: '/me/preferences',
 } as const;
 
 export const AUTH_NO_REFRESH_PATHS = new Set<string>([

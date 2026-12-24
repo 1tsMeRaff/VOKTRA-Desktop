@@ -1,0 +1,23 @@
+[Unit]
+Description=VOKTRA-Desktop Same-Origin BFF Micro-API (Node.js 22 + SQLite WAL)
+After=network.target
+
+[Service]
+Type=simple
+User=voktra
+Group=voktra
+WorkingDirectory=/opt/apps/VOKTRA-Desktop/server
+Environment=NODE_ENV=production
+EnvironmentFile=/etc/voktra/api.env
+ExecStart=/usr/bin/node /opt/apps/VOKTRA-Desktop/server/dist/index.js
+Restart=on-failure
+RestartSec=3
+MemoryMax=128M
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/voktra
+
+[Install]
+WantedBy=multi-user.target

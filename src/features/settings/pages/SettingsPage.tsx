@@ -1,10 +1,11 @@
 import { useNavigate } from '@tanstack/react-router';
 import { LogOut, ShieldCheck } from 'lucide-react';
+import { useState } from 'react';
 import type { StoreApi, UseBoundStore } from 'zustand';
 import type { AccentThemeKey } from '../../../core/contracts/theme.contracts';
 import { appContainer } from '../../../core/di/container';
 import { contrastRatio } from '../../../core/theme/themeStrategies';
-import { StatusPill, SurfaceCard } from '../../../core/theme/uiPrimitives';
+import { StatusBanner, StatusPill, SurfaceCard } from '../../../core/theme/uiPrimitives';
 import { useAuthStore, type AuthState } from '../../auth/store/useAuthStore';
 import { useShellStore, type ShellState } from '../../shell/store/useShellStore';
 
@@ -33,18 +34,34 @@ export function SettingsPage({
 }: SettingsPageProps) {
   const navigate = useNavigate();
   const user = authStore((state) => state.user);
+  const authStatus = authStore((state) => state.status);
   const logout = authStore((state) => state.logout);
   const setAuthAccentTheme = authStore((state) => state.setAccentTheme);
+  const updateAuthAccentTheme = authStore((state) => state.updateAccentTheme);
   const isLoading = authStore((state) => state.isLoading);
 
   const activeThemeId = shellStore((state) => state.activeThemeId);
   const setActiveThemeId = shellStore((state) => state.setActiveThemeId);
+  const [themeError, setThemeError] = useState<string | null>(null);
   const themes = appContainer.themeRegistry.listAll();
   const catalogBadge = CATALOG_MODE_LABELS[appContainer.env.catalogMode];
 
-  const handleSelectTheme = (themeKey: AccentThemeKey): void => {
+  const handleSelectTheme = async (themeKey: AccentThemeKey): Promise<void> => {
+    const previousTheme = activeThemeId;
+    setThemeError(null);
     setActiveThemeId(themeKey);
     setAuthAccentTheme(themeKey);
+
+    if (!appContainer.env.useMockApi && authStatus === 'authenticated') {
+      const ok = await updateAuthAccentTheme(themeKey);
+      if (!ok) {
+        setActiveThemeId(previousTheme);
+        setAuthAccentTheme(previousTheme);
+        setThemeError(
+          authStore.getState().error ?? 'Gagal menyimpan preferensi tema ke server.',
+        );
+      }
+    }
   };
 
   const handleLogout = async (): Promise<void> => {
@@ -80,6 +97,16 @@ export function SettingsPage({
           </p>
         </div>
 
+        {themeError ? (
+          <StatusBanner
+            title="Gagal Menyimpan Tema"
+            message={themeError}
+            tone="error"
+            actionLabel="Tutup"
+            onAction={() => setThemeError(null)}
+          />
+        ) : null}
+
         <div
           className="grid grid-cols-1 min-[600px]:grid-cols-2 gap-3.5"
           role="group"
@@ -93,7 +120,7 @@ export function SettingsPage({
                 key={option.key}
                 type="button"
                 aria-pressed={isSelected}
-                onClick={() => handleSelectTheme(option.key)}
+                onClick={() => void handleSelectTheme(option.key)}
                 className={`min-h-11 rounded-[8px] border p-4 text-left cursor-pointer transition-colors voktra-motion-fast focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF] ${
                   isSelected
                     ? 'border-[#FFFFFF] bg-[#181818]'

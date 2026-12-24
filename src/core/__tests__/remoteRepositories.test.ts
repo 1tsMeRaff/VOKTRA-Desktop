@@ -143,4 +143,58 @@ describe('RemoteCatalogRepository & RemoteLibraryRepository DTO Guards', () => {
     const reordered = await repo.reorderPlaylistTracks('pls-new', ['trk-001']);
     expect(reordered.tracks).toHaveLength(1);
   });
+
+  it('sends track_snapshot when liking or adding a cached Audius track', async () => {
+    const postSpy = vi
+      .fn()
+      .mockResolvedValueOnce(undefined)
+      .mockResolvedValueOnce({
+        ...createSamplePlaylistDto('pls-1'),
+        tracks: [createSampleTrackDto('audius:trk-9')],
+      });
+    const httpClient = createStubHttpClient({ post: postSpy });
+    const repo = new RemoteLibraryRepository(httpClient);
+
+    repo.registerTrackSnapshot({
+      id: 'audius:trk-9',
+      title: 'Live Signal',
+      genre: 'Electronic',
+      durationMs: 180000,
+      audioUrl: 'https://creator.audius.co/tracks/9/stream',
+      audioUrlExpiresAt: '2026-12-31T00:00:00.000Z',
+      coverUrl: 'https://creator.audius.co/cover-9.jpg',
+      playCount: 10,
+      isLiked: false,
+      artist: { id: 'audius:a9', name: 'Artist 9', imageUrl: null },
+      album: {
+        id: 'audius:al9',
+        title: 'Album 9',
+        coverUrl: 'https://creator.audius.co/cover-9.jpg',
+        releaseYear: 2026,
+      },
+    });
+
+    await repo.toggleLikeTrack('audius:trk-9', true);
+    expect(postSpy).toHaveBeenNthCalledWith(
+      1,
+      '/tracks/audius%3Atrk-9/like',
+      expect.objectContaining({
+        track_snapshot: expect.objectContaining({
+          id: 'audius:trk-9',
+          title: 'Live Signal',
+          audio_url: 'https://creator.audius.co/tracks/9/stream',
+        }),
+      }),
+    );
+
+    await repo.addTrackToPlaylist('pls-1', 'audius:trk-9');
+    expect(postSpy).toHaveBeenNthCalledWith(
+      2,
+      '/playlists/pls-1/tracks',
+      expect.objectContaining({
+        track_id: 'audius:trk-9',
+        track_snapshot: expect.objectContaining({ id: 'audius:trk-9' }),
+      }),
+    );
+  });
 });

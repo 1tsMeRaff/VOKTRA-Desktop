@@ -174,6 +174,15 @@ export class RemoteAuthRepository implements IAuthRepository {
     return parseUserSummaryDto(raw);
   }
 
+  async updatePreferences(payload: {
+    readonly accentTheme: AccentThemeKey;
+  }): Promise<UserSummary> {
+    const raw = await this.httpClient.patch<unknown>(AUTH_ENDPOINTS.preferences, {
+      accent_theme: payload.accentTheme,
+    });
+    return parseUserSummaryDto(raw);
+  }
+
   async logout(): Promise<void> {
     try {
       await this.httpClient.post<void>(AUTH_ENDPOINTS.logout);

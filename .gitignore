@@ -6,10 +6,18 @@
 
 # Dependencies & Build Outputs
 node_modules/
+server/node_modules/
+server/dist/
 dist/
 dist-ssr/
 coverage/
 .vite/
+
+# Local SQLite databases
+*.db
+*.db-wal
+*.db-shm
+server/data/
 
 # Logs & OS Artifacts
 *.log

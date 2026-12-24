@@ -42,5 +42,6 @@ export interface IAuthRepository {
   register(payload: RegisterPayload): Promise<AuthResult>;
   refreshSession(): Promise<AuthTokens>;
   getCurrentUser(): Promise<UserSummary>;
+  updatePreferences?(payload: { readonly accentTheme: AccentThemeKey }): Promise<UserSummary>;
   logout(): Promise<void>;
 }

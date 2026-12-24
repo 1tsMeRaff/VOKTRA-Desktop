@@ -23,11 +23,60 @@ import {
 } from '../network/catalogDtoParsers';
 import type { HttpClient } from '../network/httpClient';
 
+function isSafeHttpUrl(url: string | null | undefined): url is string {
+  if (!url) {
+    return false;
+  }
+  return /^https?:\/\//i.test(url);
+}
+
+function toTrackSnapshotDto(track: Track) {
+  if (!isSafeHttpUrl(track.audioUrl)) {
+    return undefined;
+  }
+  const safeCover = isSafeHttpUrl(track.coverUrl) ? track.coverUrl : null;
+  const safeAlbumCover = isSafeHttpUrl(track.album.coverUrl) ? track.album.coverUrl : safeCover;
+  const safeArtistImage = isSafeHttpUrl(track.artist.imageUrl) ? track.artist.imageUrl : null;
+
+  return {
+    id: track.id,
+    title: track.title,
+    genre: track.genre,
+    duration_ms: Math.max(0, Math.round(track.durationMs)),
+    audio_url: track.audioUrl,
+    audio_url_expires_at: track.audioUrlExpiresAt,
+    cover_url: safeCover,
+    play_count: Math.max(0, Math.round(track.playCount)),
+    is_liked: track.isLiked,
+    artist: {
+      id: track.artist.id,
+      name: track.artist.name,
+      image_url: safeArtistImage,
+    },
+    album: {
+      id: track.album.id,
+      title: track.album.title,
+      cover_url: safeAlbumCover,
+      release_year: track.album.releaseYear,
+    },
+  };
+}
+
 export class RemoteLibraryRepository implements ILibraryRepository {
   private readonly httpClient: HttpClient;
+  private readonly trackSnapshots = new Map<string, Track>();
 
   constructor(httpClient: HttpClient) {
     this.httpClient = httpClient;
+  }
+
+  registerTrackSnapshot(track: Track): void {
+    this.trackSnapshots.set(track.id, track);
+  }
+
+  private getSnapshotDto(trackId: string) {
+    const cached = this.trackSnapshots.get(trackId);
+    return cached ? toTrackSnapshotDto(cached) : undefined;
   }
 
   async getLikedTracks(signal?: AbortSignal): Promise<readonly Track[]> {
@@ -43,7 +92,11 @@ export class RemoteLibraryRepository implements ILibraryRepository {
     shouldLike: boolean,
   ): Promise<ToggleLikeResult> {
     if (shouldLike) {
-      await this.httpClient.post<void>(LIBRARY_ENDPOINTS.likeTrack(trackId));
+      const snapshot = this.getSnapshotDto(trackId);
+      await this.httpClient.post<void>(
+        LIBRARY_ENDPOINTS.likeTrack(trackId),
+        snapshot ? { track_snapshot: snapshot } : undefined,
+      );
     } else {
       await this.httpClient.delete<void>(LIBRARY_ENDPOINTS.likeTrack(trackId));
     }
@@ -100,9 +153,12 @@ export class RemoteLibraryRepository implements ILibraryRepository {
     playlistId: string,
     trackId: string,
   ): Promise<PlaylistDetail> {
+    const snapshot = this.getSnapshotDto(trackId);
     const raw = await this.httpClient.post<unknown>(
       LIBRARY_ENDPOINTS.playlistTracks(playlistId),
-      { track_id: trackId },
+      snapshot
+        ? { track_id: trackId, track_snapshot: snapshot }
+        : { track_id: trackId },
     );
     return parsePlaylistDetailDto(raw);
   }
