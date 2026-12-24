@@ -1,11 +1,11 @@
 # Software Requirements Specification (SRS) — VOKTRA-Desktop
 
 **Standar Acuan:** Adaptasi IEEE Std 830-1998  
-**Versi Dokumen:** 1.0  
-**Tanggal:** 17 Desember 2026  
-**Produk:** **VOKTRA-Desktop** — *"Stream Beyond the Signal."* (Web Desktop Client)  
+**Versi Dokumen:** 1.1  
+**Tanggal:** 22 Desember 2026  
+**Produk:** **VOKTRA-Desktop**: *"Stream Beyond the Signal."* (Web Desktop Client)  
 **Ekosistem Acuan:** Selaras dengan [VOKTRA SRS v2.1](../../VOKTRA/docs/VOKTRA_SRS.md) & [Analisa Transformasi](ANALYSIS_VOKTRA_MOBILE_TO_DESKTOP.md)  
-**Dokumen Terkait:** [Software Design Document (SDD)](VOKTRA_DESKTOP_SDD.md) | [Pilihan Tech Stack](TECH_STACK_OPTIONS.md)  
+**Dokumen Terkait:** [DESIGN.md](../DESIGN.md) | [Software Design Document (SDD)](VOKTRA_DESKTOP_SDD.md) | [Pilihan Tech Stack](TECH_STACK_OPTIONS.md)  
 
 ---
 
@@ -16,6 +16,7 @@
 | Versi | Tanggal | Penulis | Ringkasan Perubahan |
 | :--- | :--- | :--- | :--- |
 | 1.0 | 17 Desember 2026 | Tim VOKTRA | Rilis awal SRS VOKTRA-Desktop: paritas penuh kebutuhan VOKTRA Mobile (`FR-01`–`FR-15`) ditambah kebutuhan khusus Web Desktop (`FR-16`–`FR-21`, `NFR-01`–`NFR-10`, `UC-01`–`UC-06`). |
+| 1.1 | 22 Desember 2026 | Tim VOKTRA | Menyelaraskan identitas visual, `FR-14`, `FR-18`, `UC-06`, `NFR-03`, `NFR-06`, `NFR-08`, dan §6.1 ke spesifikasi alpha Spotify yang terdokumentasi di [DESIGN.md](../DESIGN.md). |
 
 ---
 
@@ -29,7 +30,7 @@ Dokumen *Software Requirements Specification* (SRS) ini mendefinisikan secara le
 
 Aplikasi memungkinkan pengguna mendaftar dan masuk akun, menjelajahi katalog musik (*Trending*, *Rilis Terbaru*, *Riwayat Putar*), mencari lagu/artis/album secara waktu nyata dengan filter genre, memutar audio daring secara persisten lintas navigasi halaman, mengatur volume, menggunakan pintasan keyboard global, mengelola antrean dan playlist melalui *drag-and-drop* maupun *context menu* klik-kanan, mengontrol pemutaran melalui tombol media sistem operasi (*Media Session API*), serta mengganti tema aksen antarmuka.
 
-Identitas visual **VOKTRA-Desktop** mempertahankan gaya **High-Contrast Kinetic Pop** yang terinspirasi dari seri gim *Persona*—menonjolkan sudut tajam, panel miring terkontrol, kontras tinggi, visualizer spektrum reaktif, dan transisi cepat `60 FPS` pada kanvas layar lebar.
+Identitas visual **VOKTRA-Desktop** mengikuti spesifikasi alpha Spotify ([DESIGN.md](../DESIGN.md)): estetika gelap nokturnal dengan kanvas `#121212`, permukaan `#000000`, garis pemisah tipis `#292929`, cincin inset kontrol `#7C7C7C`, tipografi `SpotifyMixUI`, serta biru elektrik `#0000EE` khusus untuk tombol CTA solid dengan teks `#FFFFFF`.
 
 ### 1.3 Identitas & Filosofi Penamaan
 - **Nama & Tagline Resmi:** **VOKTRA-Desktop** — *"Stream Beyond the Signal."*
@@ -106,11 +107,11 @@ VOKTRA-Desktop mencakup **21 kebutuhan fungsional (`FR-01` s.d. `FR-21`)**: `FR-
 | **FR-11** | Pustaka Favorit | Pengguna dapat menandai suka (*Like/Unlike*) pada lagu dan melihat daftar *Lagu Disukai*. | Must Have | Status `is_liked` selalu sinkron secara *real-time* antara Player Bar, Home, Search, Detail, Playlist, dan halaman *Liked Tracks*. |
 | **FR-12** | Playlist | Pengguna dapat membuat playlist, melihat detail, mengubah judul/deskripsi, menghapus playlist, menambah/menghapus lagu, dan mengubah urutan lagu. | Must Have | Judul `1–100` karakter, deskripsi maks `500` karakter; playlist baru boleh kosong (`0` lagu); duplikasi lagu di playlist yang sama ditolak (`409`); menghapus lagu yang sedang diputar tidak memutus audio aktif. |
 | **FR-13** | Riwayat Putar | Sistem mencatat riwayat putar pengguna dan menaikkan statistik putar saat akumulasi waktu dengar aktual mencapai `>= 30 detik`. | Should Have | Melompati (*seek*) langsung ke detik > 30 tanpa mendengar 30 detik aktual tidak memicu pencatatan; satu sesi putar trek tercatat maksimal 1 kali dengan `client_play_id` (UUID v4) idempoten. |
-| **FR-14** | Personalisasi Tema | Pengguna dapat mengganti aksen tema antara **Electric Cyan** (`#00E5FF`) dan **Rebel Crimson** (`#FF1E38`). | Could Have | Perubahan aksen berlaku seketika (`0 ms` lag) di seluruh UI via token tema, tersimpan di profil server (`PATCH /me/preferences`), dan di-cache di `localStorage`. |
+| **FR-14** | Personalisasi Tema | Pengguna dapat mengganti aksen tema dari default **Electric Blue** (`#0000EE` / `#FFFFFF`) ke **Glacier Cyan** (`#22D3EE`), **Rose Crimson** (`#FB7185`), **Studio Amber** (`#FBBF24`), atau **Monochrome Silver** (`#E4E4E7`) di `/settings`. | Could Have | Perubahan aksen berlaku seketika melalui token CSS `--voktra-accent`, `--voktra-on-accent`, dan `--voktra-accent-on-dark`; seluruh tema divalidasi `ThemeRegistry` wajib memenuhi kontras `>= 4,5:1`. |
 | **FR-15** | Profil & Preferensi | Pengguna dapat melihat informasi profil akun (`username`, `email`, tema aktif) dan keluar akun. | Should Have | Data profil sesuai akun aktif; preferensi tema saat login di browser baru mengikuti data profil server. |
 | **FR-16** | Kontrol Volume Desktop | Pengguna dapat mengatur tingkat volume audio (`0%–100%`) dan mengaktifkan/mematikan *Mute*. | Must Have | Perubahan volume memengaruhi audio secara instan; nilai volume dan status *mute* tersimpan di `localStorage` antar sesi browser; tombol *Mute* memulihkan level volume sebelumnya saat dibuka kembali. |
 | **FR-17** | Pintasan Keyboard | Pengguna dapat mengendalikan pemutar, pencarian cepat, dan navigasi menggunakan pintasan keyboard global. | Should Have | Pintasan tidak aktif saat fokus berada di dalam kolom teks (`<input>`, `<textarea>`); mencakup `Space` (Play/Pause), `Ctrl+K` atau `/` (fokus Search), `ArrowLeft`/`ArrowRight` (Seek ±5s), `Shift+N`/`Shift+P` (Next/Prev), `M` (Mute), `L` (Like), `Q` (Queue Panel), `F` (Theater Mode), dan `?` (Bantuan Shortcut). |
-| **FR-18** | Context Menu & Drag-and-Drop | Pengguna dapat membuka menu opsi melalui klik-kanan pada baris lagu/kartu serta menyeret (*drag-and-drop*) lagu untuk reorder maupun memasukkan ke playlist di sidebar. | Should Have | Klik-kanan membuka menu kustom Persona (*Play Now*, *Add to Queue*, *Like/Unlike*, *Add to Playlist*, *Go to Artist/Album*); *drag-and-drop* mendukung keyboard fallback (tombol naik/turun atau menu) demi aksesibilitas. |
+| **FR-18** | Menu Playlist & Drag-and-Drop | Pengguna dapat menambahkan lagu ke playlist melalui menu aksi (`AddToPlaylistButton`) serta menyeret (*drag-and-drop*) lagu untuk reorder di dalam halaman detail playlist. | Should Have | Menu aksi menampilkan opsi playlist yang tersedia; *drag-and-drop* selalu disertai alternatif keyboard (tombol Move Up/Down) demi aksesibilitas. |
 | **FR-19** | Web Media Session OS | Browser mengirimkan metadata lagu aktif dan menerima perintah kontrol media dari OS desktop & tombol media keyboard. | Must Have | Menggunakan `navigator.mediaSession` untuk menampilkan judul, artis, album, sampul, serta menangani aksi `play`, `pause`, `previoustrack`, `nexttrack`, dan `seekto` dari Windows SMTC / macOS / Linux MPRIS. |
 | **FR-20** | Koordinasi Multi-Tab | Sistem mencegah dua tab VOKTRA memutar audio bersamaan dan menyinkronkan perubahan tema/favorit antar tab. | Should Have | Saat tab B menekan *Play*, tab A otomatis menjeda audio melalui `BroadcastChannel`; perubahan tema atau status *Like* pada satu tab langsung tersinkron ke tab lain yang terbuka. |
 | **FR-21** | Mode Demo Lokal | Aplikasi dapat berjalan mandiri menggunakan katalog demo lokal saat `API_BASE_URL` tidak disetel atau mode demo diaktifkan. | Should Have | Menampilkan banner non-intrusif `"DEMO MODE — KATALOG LOKAL"` sehingga seluruh UI, pencarian, playlist, dan antrean dapat dievaluasi tanpa backend aktif. |
@@ -149,7 +150,7 @@ VOKTRA-Desktop mencakup **21 kebutuhan fungsional (`FR-01` s.d. `FR-21`)**: `FR-
 
 ### UC-06 — Personalisasi Tema & Profil Akun
 - **Aktor:** Listener
-- **Alur Utama:** Pengguna membuka pengaturan/profil di sidebar atau halaman `/library`, mengganti aksen **Electric Cyan** ↔ **Rebel Crimson**; seluruh token CSS berubah instan dan tersinkron ke `PATCH /me/preferences` serta tab lain.
+- **Alur Utama:** Pengguna membuka halaman `/settings` dan memilih salah satu dari 5 tema aksen terverifikasi (`Electric Blue`, `Glacier Cyan`, `Rose Crimson`, `Studio Amber`, `Monochrome Silver`); token CSS berubah instan.
 
 ---
 
@@ -161,12 +162,12 @@ VOKTRA-Desktop mencakup **21 kebutuhan fungsional (`FR-01` s.d. `FR-21`)**: `FR-
 | :--- | :--- | :--- | :--- |
 | **NFR-01** | Performa Audio | Waktu tunggu mulai putar (*TTFA*) maksimal **1,5 detik** pada koneksi `>= 10 Mbps` dengan dukungan *HTTP Range (`206 Partial Content`)*. | Pengukuran timestamp di DevTools Network & Audio Event (`play` → `playing`). |
 | **NFR-02** | Performa UI & Web Vitals | Animasi transisi, scroll tabel, dan visualizer berjalan stabil pada **60 FPS** (`< 16,6 ms/frame`). Core Web Vitals: `LCP <= 2,5s`, `INP <= 200ms`, `CLS <= 0,1`. | Chrome DevTools Performance Profiler & Lighthouse Audit. |
-| **NFR-03** | Aksesibilitas & Kontras Visual | Rasio kontras minimum **4,5:1** (WCAG 2.1 AA) di seluruh elemen. Teks/ikon di atas **Electric Cyan (`#00E5FF`)**, **Rebel Crimson (`#FF1E38`)**, dan **Signal Yellow (`#FFE600`)** wajib memakai **`#0A0B0F`**. Navigasi keyboard penuh (`Tab`, `:focus-visible`) dan menghormati `prefers-reduced-motion`. | Audit matematis kontras + pengujian *axe-core* / Lighthouse Accessibility (`>= 95`). |
+| **NFR-03** | Aksesibilitas & Kontras Visual | Rasio kontras minimum **4,5:1** (teks normal, WCAG 2.1 AA) dan **3:1** (komponen non-teks). `#FFFFFF` di `#000000` (`21,00:1`) / `#121212` (`18,73:1`), `#B3B3B3` di `#000000` (`10,02:1`) / `#121212` (`8,93:1`), `#FFFFFF` di `#0000EE` (`9,40:1`), `#7C7C7C` border kontrol (`>= 4,49:1`). `#0000EE` dilarang dipakai sebagai teks/ikon langsung di latar gelap (`1,99:1` / `2,23:1`). Navigasi keyboard penuh (`Tab`, `Escape`, focus outline `2px solid #FFFFFF`) dan menghormati `prefers-reduced-motion`. | Audit matematis kontras + pengujian otomatis `ThemeRegistry` & verifikasi keyboard di Playwright. |
 | **NFR-04** | Keamanan Web | Seluruh komunikasi via HTTPS/TLS 1.2+; kata sandi di-hash server (`Argon2id`/`Bcrypt`); `access_token` hanya di memori RAM; `refresh_token` di `HttpOnly` Cookie (mode BFF/Cookie) atau *session-scoped* dengan CSP ketat anti-XSS (`script-src 'self'`). | Inspeksi DevTools Storage/Network & audit header keamanan CSP. |
 | **NFR-05** | Keandalan & Toleransi Gangguan | Menangani kondisi offline (`navigator.onLine`), *timeout*, `403` Signed URL expired (auto-refresh `GET /tracks/{id}`), `404` audio rusak (skip aman), serta *Browser Autoplay Policy* tanpa crash, disertai banner `"SIGNAL LOST — MENUNGGU KONEKSI"` dan `PendingPlayQueue` (maks 24 jam). | Simulasi DevTools Offline, injeksi respons `403`/`404`, dan uji reload tab saat memutar. |
-| **NFR-06** | Efisiensi Memori & Aset | Daftar lagu panjang (`> 100` item) menggunakan *list virtualization*; gambar sampul memakai `loading="lazy"`; font (`Archivo Black`, `Bebas Neue`, `Space Grotesk`) di-host lokal (`.woff2`) agar tampil instan dan bebas FOUT. | Pemantauan heap memory di DevTools saat scroll cepat dan uji throttle jaringan. |
+| **NFR-06** | Efisiensi Memori & Aset | Gambar sampul memakai dimensi eksplisit (`width`/`height`) dengan `loading="lazy"` (kecuali hero `fetchPriority="high"`); keluarga font `SpotifyMixUI` menggunakan fallback sistem multibahasa tanpa request Google Fonts eksternal pemblokir render. | Inspeksi `index.html`, ukuran bundle Vite, dan pemantauan DevTools. |
 | **NFR-07** | Kompatibilitas Browser & OS | Berjalan penuh pada Chrome 120+, Edge 120+, Firefox 120+, dan Safari 17+ di Windows 10/11, macOS, serta Linux. | Uji lintas browser (Playwright Chromium, Firefox, WebKit). |
-| **NFR-08** | Responsivitas Layar Desktop | Tata letak adaptif tanpa *horizontal overflow* pada resolusi `1920×1080`, `1440×900`, `1280×720` (3-pane penuh), `1024×768` (sidebar otomatis menyempit), serta fallback `768px` (drawer overlay). | Uji responsive viewport di browser DevTools & Playwright. |
+| **NFR-08** | Responsivitas Layar & Mobile | Tata letak adaptif tanpa *horizontal overflow* pada `1440×900`, `1024×768` (3-pane penuh), `768×900` (dock 3 kolom & drawer), `600×900` (breakpoint spesifikasi alpha Spotify, grid 2 kolom), hingga `375×812` (satu kolom dengan target sentuh `>= 44×44px`). | Uji responsive viewport di Playwright (`scrollWidth === innerWidth`). |
 | **NFR-09** | Interoperabilitas Ekosistem | 100% kompatibel dengan kontrak REST API `/api/v1` (24 operasi) dan 9 tabel PostgreSQL bersama klien Mobile VOKTRA. | Uji integrasi skema DTO & skenario lintas perangkat (like/playlist di web tampil di mobile). |
 | **NFR-10** | Maintainability & Testability | Kode ditulis dengan TypeScript `strict: true`, arsitektur *Feature-First*, dan cakupan uji unit/integrasi otomatis pada logika audio, auth interceptor, serta komponen kritis. | Eksekusi `tsc --noEmit`, linter, unit test, dan E2E test di CI/lokal. |
 
@@ -175,8 +176,8 @@ VOKTRA-Desktop mencakup **21 kebutuhan fungsional (`FR-01` s.d. `FR-21`)**: `FR-
 ## 6. Kebutuhan Antarmuka Eksternal
 
 ### 6.1 Antarmuka Pengguna (User Interface)
-- Menggunakan pola **3-Pane Desktop App Shell** dengan *Bottom Persistent Player Bar* (`84px`) dan *Left Navigation Sidebar* (`240px` / `72px` collapsed).
-- Menerapkan bahasa visual **High-Contrast Kinetic Pop** (`#0A0B0F`, `#161922`, `#FFFFFF`, `#94A3B8`, `#00E5FF`, `#FF1E38`, `#FFE600`) tanpa sudut membulat (`border-radius: 0`).
+- Menggunakan pola **3-Pane Desktop App Shell** dengan *Bottom Persistent Player Dock* (`min-h-[88px]`) dan *Left Navigation Sidebar* (`244px` / `76px` collapsed).
+- Menerapkan bahasa visual nokturnal minimalis spesifikasi alpha Spotify sesuai [DESIGN.md](../DESIGN.md) (`#121212`, `#000000`, `#292929`, `#7C7C7C`, `#FFFFFF`, `#B3B3B3`, `#0000EE`) dengan hierarki radius `4/8/50/500/9999px` dan tanpa glassmorphism.
 
 ### 6.2 Antarmuka Perangkat Keras & OS Desktop
 - Integrasi keluaran audio sistem operasi melalui browser serta kontrol tombol media fisik keyboard/headset (`Play/Pause`, `Next`, `Previous`) melalui **W3C Media Session API**.

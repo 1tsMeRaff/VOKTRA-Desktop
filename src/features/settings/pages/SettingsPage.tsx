@@ -1,6 +1,7 @@
 import { useNavigate } from '@tanstack/react-router';
 import { LogOut, ShieldCheck } from 'lucide-react';
 import type { StoreApi, UseBoundStore } from 'zustand';
+import type { AccentThemeKey } from '../../../core/contracts/theme.contracts';
 import { appContainer } from '../../../core/di/container';
 import { contrastRatio } from '../../../core/theme/themeStrategies';
 import { StatusPill, SurfaceCard } from '../../../core/theme/uiPrimitives';
@@ -33,6 +34,7 @@ export function SettingsPage({
   const navigate = useNavigate();
   const user = authStore((state) => state.user);
   const logout = authStore((state) => state.logout);
+  const setAuthAccentTheme = authStore((state) => state.setAccentTheme);
   const isLoading = authStore((state) => state.isLoading);
 
   const activeThemeId = shellStore((state) => state.activeThemeId);
@@ -40,15 +42,20 @@ export function SettingsPage({
   const themes = appContainer.themeRegistry.listAll();
   const catalogBadge = CATALOG_MODE_LABELS[appContainer.env.catalogMode];
 
+  const handleSelectTheme = (themeKey: AccentThemeKey): void => {
+    setActiveThemeId(themeKey);
+    setAuthAccentTheme(themeKey);
+  };
+
   const handleLogout = async (): Promise<void> => {
     await logout();
     await navigate({ to: '/login' });
   };
 
   return (
-    <div className="max-w-4xl space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 pb-2 border-b border-white/[0.08]">
-        <h1 className="text-2xl md:text-3xl font-semibold tracking-[-0.025em] text-[#F4F4F5]">
+    <div className="max-w-4xl space-y-8">
+      <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#292929]">
+        <h1 className="text-[clamp(1.5rem,2.6vw,2.125rem)] font-bold tracking-[-0.025em] text-[#FFFFFF]">
           Pengaturan
         </h1>
         {!import.meta.env.PROD ? (
@@ -63,18 +70,18 @@ export function SettingsPage({
         ) : null}
       </div>
 
-      <SurfaceCard className="p-6 space-y-4">
-        <div className="border-b border-white/[0.08] pb-3">
-          <h2 className="text-base font-semibold text-[#F4F4F5]">
+      <section aria-labelledby="settings-theme-heading" className="space-y-4 pb-6 border-b border-[#292929]">
+        <div>
+          <h2 id="settings-theme-heading" className="text-base font-semibold text-[#FFFFFF]">
             Tema Aksen (WCAG 2.1 AA)
           </h2>
-          <p className="text-xs text-[#A1A1AA] mt-1">
-            Seluruh tema terverifikasi memiliki rasio kontras teks minimal 4.5:1.
+          <p className="text-xs text-[#B3B3B3] mt-1">
+            Seluruh tema terverifikasi memiliki rasio kontras teks tombol minimal 4.5:1. Default mengikuti spesifikasi Spotify Electric Blue (#0000EE / #FFFFFF).
           </p>
         </div>
 
         <div
-          className="grid grid-cols-1 md:grid-cols-2 gap-3.5"
+          className="grid grid-cols-1 min-[600px]:grid-cols-2 gap-3.5"
           role="group"
           aria-label="Pilih tema aksen desktop"
         >
@@ -86,77 +93,75 @@ export function SettingsPage({
                 key={option.key}
                 type="button"
                 aria-pressed={isSelected}
-                onClick={() => setActiveThemeId(option.key)}
-                className={`min-h-11 rounded-md border p-4 text-left cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5] ${
+                onClick={() => handleSelectTheme(option.key)}
+                className={`min-h-11 rounded-[8px] border p-4 text-left cursor-pointer transition-colors voktra-motion-fast focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF] ${
                   isSelected
-                    ? 'border-[#6B6B76] bg-white/[0.08]'
-                    : 'border-white/[0.08] bg-[#18181D] hover:border-[#6B6B76]'
+                    ? 'border-[#FFFFFF] bg-[#181818]'
+                    : 'border-[#292929] bg-[#000000] hover:border-[#7C7C7C] hover:bg-[#181818]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="flex items-center gap-2.5 text-sm font-semibold text-[#F4F4F5]">
+                  <span className="flex items-center gap-2.5 text-sm font-bold text-[#FFFFFF]">
                     <span
-                      className="w-3.5 h-3.5 rounded-full shrink-0"
+                      className="w-4 h-4 rounded-full shrink-0 border border-[#7C7C7C]"
                       style={{
-                        backgroundColor: isSelected ? option.accentHex : '#52525B',
+                        backgroundColor: option.accentHex,
                       }}
                       aria-hidden="true"
                     />
                     {option.displayName}
                   </span>
-                  <span className="rounded-full bg-white/[0.08] px-2 py-0.5 text-[11px] font-medium tabular-nums text-[#F4F4F5]">
-                    {ratio.toFixed(2)}:1 AA
+                  <span className="rounded-full border border-[#7C7C7C] bg-[#121212] px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-[#FFFFFF]">
+                    {ratio.toFixed(2)}:1 {isSelected ? 'Aktif' : 'AA'}
                   </span>
                 </div>
-                <p className="mt-1.5 text-xs text-[#A1A1AA] tabular-nums">
+                <p className="mt-1.5 text-xs text-[#B3B3B3] tabular-nums">
                   Aksen {option.accentHex} · Teks {option.onAccentHex}
                 </p>
               </button>
             );
           })}
         </div>
-      </SurfaceCard>
+      </section>
 
-      <SurfaceCard className="p-6 space-y-4">
-        <div className="border-b border-white/[0.08] pb-3">
-          <h2 className="text-base font-semibold text-[#F4F4F5]">
-            Pintasan Keyboard Desktop
-          </h2>
-        </div>
-        <dl className="space-y-2 text-sm">
+      <section aria-labelledby="settings-shortcuts-heading" className="space-y-4 pb-6 border-b border-[#292929]">
+        <h2 id="settings-shortcuts-heading" className="text-base font-semibold text-[#FFFFFF]">
+          Pintasan Keyboard Desktop
+        </h2>
+        <dl className="divide-y divide-[#292929] border-t border-b border-[#292929] text-sm">
           {KEYBOARD_SHORTCUTS.map((item) => (
             <div
               key={item.keyCombo}
-              className="rounded-md bg-[#18181D] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2"
+              className="py-3 flex flex-wrap items-center justify-between gap-2"
             >
               <dt>
-                <kbd className="rounded-md border border-[#6B6B76] bg-[#121216] px-2 py-0.5 text-xs font-medium text-[#F4F4F5]">
+                <kbd className="rounded-[4px] border border-[#7C7C7C] bg-[#000000] px-2 py-0.5 text-xs font-semibold text-[#FFFFFF]">
                   {item.keyCombo}
                 </kbd>
               </dt>
-              <dd className="text-xs text-[#A1A1AA]">{item.action}</dd>
+              <dd className="text-xs text-[#B3B3B3]">{item.action}</dd>
             </div>
           ))}
         </dl>
-      </SurfaceCard>
+      </section>
 
       <SurfaceCard className="p-6 flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
-          <div className="flex items-center gap-2 text-xs font-medium text-[#A1A1AA]">
-            <ShieldCheck className="w-4 h-4 text-[#A1A1AA]" aria-hidden="true" />
+          <div className="flex items-center gap-2 text-xs font-semibold text-[#B3B3B3]">
+            <ShieldCheck className="w-4 h-4 text-[#B3B3B3]" aria-hidden="true" />
             <span>Akun &amp; Sesi</span>
           </div>
-          <p className="text-sm font-semibold text-[#F4F4F5]">
+          <p className="text-sm font-bold text-[#FFFFFF]">
             {user?.username ?? 'Tamu'}
           </p>
-          <p className="text-xs text-[#A1A1AA]">{user?.email ?? '-'}</p>
+          <p className="text-xs text-[#B3B3B3]">{user?.email ?? '-'}</p>
         </div>
 
         <button
           type="button"
           disabled={isLoading}
           onClick={() => void handleLogout()}
-          className="inline-flex items-center gap-2 min-h-11 rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] px-4 py-2 text-xs font-semibold cursor-pointer transition-colors hover:text-[#FB7185] hover:border-[#FB7185]/60 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+          className="inline-flex items-center gap-2 min-h-11 rounded-full border border-[#7C7C7C] bg-[#121212] text-[#FFFFFF] px-5 py-2 text-xs font-semibold cursor-pointer transition-colors voktra-motion-fast hover:text-[#FB7185] hover:border-[#FB7185] disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
         >
           <LogOut className="w-4 h-4" aria-hidden="true" />
           <span>Keluar</span>

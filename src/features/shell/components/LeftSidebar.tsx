@@ -11,7 +11,9 @@ import {
   X,
 } from 'lucide-react';
 import type { StoreApi, UseBoundStore } from 'zustand';
+import { VOKTRA_COLORS } from '../../../core/contracts/theme.contracts';
 import { appContainer } from '../../../core/di/container';
+import { resolveReadableOnDark } from '../../../core/theme/themeStrategies';
 import type { AuthState } from '../../auth/store/useAuthStore';
 import type { ShellState } from '../store/useShellStore';
 
@@ -40,6 +42,10 @@ export function LeftSidebar({ authStore, shellStore }: LeftSidebarProps) {
   const setQuickSearchOpen = shellStore((state) => state.setQuickSearchOpen);
   const activeThemeId = shellStore((state) => state.activeThemeId);
   const activeTheme = appContainer.themeRegistry.resolve(activeThemeId);
+  const indicatorColor = resolveReadableOnDark(
+    activeTheme.accentHex,
+    VOKTRA_COLORS.surface,
+  );
 
   const handleLogout = async (): Promise<void> => {
     setMobileNavOpen(false);
@@ -52,9 +58,9 @@ export function LeftSidebar({ authStore, shellStore }: LeftSidebarProps) {
     return (
       <>
         <div>
-          <div className="min-h-14 px-3.5 py-1.5 border-b border-white/[0.08] flex items-center justify-between gap-2">
+          <div className="min-h-14 px-3.5 py-2 border-b border-[#292929] flex items-center justify-between gap-2">
             {!collapsed ? (
-              <span className="text-sm font-semibold tracking-[-0.025em] text-[#F4F4F5] truncate">
+              <span className="text-sm font-bold tracking-[-0.02em] text-[#FFFFFF] truncate">
                 {appContainer.env.appName}
               </span>
             ) : null}
@@ -63,7 +69,7 @@ export function LeftSidebar({ authStore, shellStore }: LeftSidebarProps) {
                 type="button"
                 onClick={() => setMobileNavOpen(false)}
                 aria-label="Tutup menu navigasi"
-                className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+                className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-full border border-[#7C7C7C] bg-[#121212] text-[#FFFFFF] transition-colors voktra-motion-fast hover:bg-[#181818] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -73,7 +79,7 @@ export function LeftSidebar({ authStore, shellStore }: LeftSidebarProps) {
                 onClick={toggleSidebar}
                 aria-label={collapsed ? 'Buka sidebar kiri' : 'Ciutkan sidebar kiri'}
                 aria-expanded={!collapsed}
-                className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-md border border-[#6B6B76] bg-[#18181D] text-[#A1A1AA] transition-colors hover:text-[#F4F4F5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+                className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-full border border-[#7C7C7C] bg-[#121212] text-[#B3B3B3] transition-colors voktra-motion-fast hover:text-[#FFFFFF] hover:bg-[#181818] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
               >
                 {collapsed ? (
                   <PanelLeftOpen className="w-4 h-4" aria-hidden="true" />
@@ -84,7 +90,7 @@ export function LeftSidebar({ authStore, shellStore }: LeftSidebarProps) {
             )}
           </div>
 
-          <nav className="p-3 space-y-1.5" aria-label="Menu aplikasi">
+          <nav className="p-3 space-y-2" aria-label="Menu aplikasi">
             <button
               type="button"
               onClick={() => {
@@ -95,58 +101,66 @@ export function LeftSidebar({ authStore, shellStore }: LeftSidebarProps) {
               }}
               aria-label="Buka pencarian cepat"
               className={`w-full min-h-11 flex items-center ${
-                collapsed ? 'justify-center px-2' : 'justify-between px-3'
-              } rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] text-xs font-medium transition-colors hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5] mb-2`}
+                collapsed ? 'justify-center px-2' : 'justify-between px-3.5'
+              } rounded-[500px] border border-[#7C7C7C] bg-[#121212] text-[#FFFFFF] text-xs font-semibold transition-colors voktra-motion-fast hover:bg-[#181818] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF] mb-3`}
             >
               <span className="flex items-center gap-2.5">
                 <Search className="w-4 h-4 shrink-0" aria-hidden="true" />
                 {!collapsed ? <span>Cari</span> : null}
               </span>
               {!collapsed ? (
-                <kbd className="rounded bg-white/[0.08] px-1.5 py-0.5 text-[10px] font-medium text-[#A1A1AA]">
+                <kbd className="rounded-[4px] border border-[#292929] bg-[#000000] px-1.5 py-0.5 text-[10px] font-medium text-[#B3B3B3]">
                   Ctrl+K
                 </kbd>
               ) : null}
             </button>
 
-            {NAV_ITEMS.map(({ to, label, Icon }) => (
-              <Link
-                key={to}
-                to={to}
-                onClick={() => {
-                  if (mobileMode) {
-                    setMobileNavOpen(false);
-                  }
-                }}
-                aria-label={collapsed ? label : undefined}
-                activeProps={{
-                  className: 'bg-white/[0.08] text-[#F4F4F5] border-[#6B6B76]',
-                  style: {
-                    boxShadow: `inset 3px 0 0 ${activeTheme.accentHex}`,
-                  },
-                }}
-                inactiveProps={{
-                  className:
-                    'border-transparent text-[#A1A1AA] hover:text-[#F4F4F5] hover:bg-white/[0.04]',
-                }}
-                className={`min-h-11 flex items-center ${
-                  collapsed ? 'justify-center px-2' : 'gap-3 px-3'
-                } rounded-md border text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]`}
-              >
-                <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
-                {!collapsed ? <span>{label}</span> : null}
-              </Link>
-            ))}
+            {!collapsed ? (
+              <p className="px-3 pt-1 text-[11px] font-semibold text-[#B3B3B3]">
+                Navigasi
+              </p>
+            ) : null}
+
+            <div className="space-y-1">
+              {NAV_ITEMS.map(({ to, label, Icon }) => (
+                <Link
+                  key={to}
+                  to={to}
+                  onClick={() => {
+                    if (mobileMode) {
+                      setMobileNavOpen(false);
+                    }
+                  }}
+                  aria-label={collapsed ? label : undefined}
+                  activeProps={{
+                    className: 'bg-[#181818] text-[#FFFFFF] border-[#7C7C7C] font-semibold',
+                    style: {
+                      boxShadow: `inset 3px 0 0 ${indicatorColor}`,
+                    },
+                  }}
+                  inactiveProps={{
+                    className:
+                      'border-transparent text-[#B3B3B3] hover:text-[#FFFFFF] hover:bg-[#121212] font-medium',
+                  }}
+                  className={`min-h-11 flex items-center ${
+                    collapsed ? 'justify-center px-2' : 'gap-3 px-3.5'
+                  } rounded-[8px] border text-sm transition-colors voktra-motion-fast focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]`}
+                >
+                  <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  {!collapsed ? <span>{label}</span> : null}
+                </Link>
+              ))}
+            </div>
           </nav>
         </div>
 
-        <div className="p-3 border-t border-white/[0.08] space-y-2">
+        <div className="p-3 border-t border-[#292929] space-y-2">
           {!collapsed ? (
             <div className="px-1">
-              <p className="text-xs font-semibold text-[#F4F4F5] truncate">
+              <p className="text-xs font-semibold text-[#FFFFFF] truncate">
                 {user?.username ?? 'Tamu'}
               </p>
-              <p className="text-[11px] text-[#A1A1AA] truncate">
+              <p className="text-[11px] text-[#B3B3B3] truncate">
                 {user?.email ?? '-'}
               </p>
             </div>
@@ -156,7 +170,7 @@ export function LeftSidebar({ authStore, shellStore }: LeftSidebarProps) {
             disabled={isAuthLoading}
             onClick={() => void handleLogout()}
             aria-label="Keluar dari akun"
-            className="w-full min-h-11 flex items-center justify-center gap-2 rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] px-2.5 text-xs font-medium transition-colors hover:border-[#FB7185] hover:text-[#FB7185] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+            className="w-full min-h-11 flex items-center justify-center gap-2 rounded-full border border-[#7C7C7C] bg-[#121212] text-[#FFFFFF] px-3 text-xs font-semibold transition-colors voktra-motion-fast hover:border-[#FB7185] hover:text-[#FB7185] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
           >
             <LogOut className="w-4 h-4 shrink-0" aria-hidden="true" />
             {!collapsed ? <span>Keluar</span> : null}
@@ -171,8 +185,8 @@ export function LeftSidebar({ authStore, shellStore }: LeftSidebarProps) {
       <aside
         aria-label="Navigasi utama"
         data-testid="left-sidebar"
-        className={`hidden lg:flex flex-col justify-between shrink-0 border-r border-white/[0.08] bg-[#121216] transition-[width] duration-150 ${
-          isCollapsed ? 'w-[76px]' : 'w-[240px]'
+        className={`hidden lg:flex flex-col justify-between shrink-0 border-r border-[#292929] bg-[#000000] transition-[width] voktra-motion-base ${
+          isCollapsed ? 'w-[76px]' : 'w-[244px]'
         }`}
       >
         {renderSidebarBody(false)}
@@ -184,11 +198,11 @@ export function LeftSidebar({ authStore, shellStore }: LeftSidebarProps) {
             type="button"
             aria-label="Tutup latar menu navigasi"
             onClick={() => setMobileNavOpen(false)}
-            className="fixed inset-0 bg-[#09090B]/75"
+            className="fixed inset-0 bg-[#000000]/80"
           />
           <aside
             aria-label="Navigasi utama mobile"
-            className="relative z-10 w-[264px] max-w-[82vw] h-full border-r border-white/[0.08] bg-[#121216] flex flex-col justify-between overflow-y-auto"
+            className="relative z-10 w-[268px] max-w-[84vw] h-full border-r border-[#292929] bg-[#000000] flex flex-col justify-between overflow-y-auto transition-transform voktra-motion-slow"
           >
             {renderSidebarBody(true)}
           </aside>

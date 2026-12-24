@@ -17,22 +17,22 @@ const PILL_STYLES: Record<StatusPillVariant, CSSProperties> = {
   amber: {
     backgroundColor: 'rgba(251, 191, 36, 0.14)',
     color: '#FBBF24',
-    borderColor: 'rgba(251, 191, 36, 0.36)',
+    borderColor: 'rgba(251, 191, 36, 0.5)',
   },
   yellow: {
     backgroundColor: 'rgba(251, 191, 36, 0.14)',
     color: '#FBBF24',
-    borderColor: 'rgba(251, 191, 36, 0.36)',
+    borderColor: 'rgba(251, 191, 36, 0.5)',
   },
   crimson: {
     backgroundColor: 'rgba(251, 113, 133, 0.14)',
     color: '#FB7185',
-    borderColor: 'rgba(251, 113, 133, 0.36)',
+    borderColor: 'rgba(251, 113, 133, 0.5)',
   },
   neutral: {
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
-    color: '#F4F4F5',
-    borderColor: '#6B6B76',
+    backgroundColor: '#000000',
+    color: '#FFFFFF',
+    borderColor: '#7C7C7C',
   },
 };
 
@@ -43,7 +43,7 @@ export function StatusPill({
 }: StatusPillProps) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border border-transparent px-2.5 py-0.5 text-[11px] font-medium tracking-wide ${className}`.trim()}
+      className={`inline-flex items-center gap-1.5 rounded-full border border-transparent px-3 py-1 text-[11px] font-semibold tracking-normal leading-none ${className}`.trim()}
       style={PILL_STYLES[variant]}
     >
       {children}
@@ -63,11 +63,11 @@ export function SurfaceCard({
   interactive = false,
 }: SurfaceCardProps) {
   const interactiveClasses = interactive
-    ? 'transition-colors duration-150 hover:bg-[#18181D] hover:border-[#6B6B76]'
+    ? 'transition-colors voktra-motion-base hover:bg-[#181818]'
     : '';
   return (
     <div
-      className={`rounded-lg border border-white/[0.08] bg-[#121216] ${interactiveClasses} ${className}`.trim()}
+      className={`rounded-[8px] voktra-card ${interactiveClasses} ${className}`.trim()}
     >
       {children}
     </div>
@@ -92,7 +92,7 @@ export function ArtworkFrame({
   fallbackSrcs,
   alt,
   sizeClass = 'w-12 h-12',
-  roundedClass = 'rounded-md',
+  roundedClass = 'rounded-[8px]',
   className = '',
   priority = false,
   width = 480,
@@ -117,15 +117,15 @@ export function ArtworkFrame({
     setIsLoaded(false);
   }, [activeSrc]);
 
-  const borderClass = bordered ? 'border border-white/[0.08]' : '';
+  const borderClass = bordered ? 'border border-[#292929]' : '';
 
   return (
     <div
-      className={`relative shrink-0 overflow-hidden bg-[#18181D] flex items-center justify-center ${borderClass} ${sizeClass} ${roundedClass} ${className}`.trim()}
+      className={`relative shrink-0 overflow-hidden bg-[#181818] flex items-center justify-center ${borderClass} ${sizeClass} ${roundedClass} ${className}`.trim()}
     >
       {!activeSrc || !isLoaded ? (
         <Disc3
-          className="h-1/2 w-1/2 text-[#A1A1AA] pointer-events-none"
+          className="h-1/2 w-1/2 text-[#B3B3B3] pointer-events-none"
           aria-hidden="true"
         />
       ) : null}
@@ -169,11 +169,11 @@ export function SectionHeader({
   return (
     <div className={`flex flex-wrap items-end justify-between gap-3 ${className}`.trim()}>
       <div>
-        <h2 className="text-lg font-semibold tracking-[-0.025em] text-[#F4F4F5]">
+        <h2 className="text-[clamp(1.125rem,1.4vw,1.375rem)] font-semibold tracking-[-0.02em] text-[#FFFFFF] leading-snug">
           {title}
         </h2>
         {subtitle ? (
-          <p className="mt-0.5 text-xs text-[#A1A1AA]">{subtitle}</p>
+          <p className="mt-1 text-xs font-normal text-[#B3B3B3]">{subtitle}</p>
         ) : null}
       </div>
       {action ? <div>{action}</div> : null}
@@ -192,25 +192,25 @@ interface StatusBannerProps {
 const BANNER_TONE_STYLES: Record<'error' | 'warning' | 'info', CSSProperties> = {
   error: {
     backgroundColor: 'rgba(251, 113, 133, 0.12)',
-    borderColor: 'rgba(251, 113, 133, 0.36)',
-    color: '#F4F4F5',
+    borderColor: '#FB7185',
+    color: '#FFFFFF',
   },
   warning: {
     backgroundColor: 'rgba(251, 191, 36, 0.12)',
-    borderColor: 'rgba(251, 191, 36, 0.36)',
-    color: '#F4F4F5',
+    borderColor: '#FBBF24',
+    color: '#FFFFFF',
   },
   info: {
-    backgroundColor: 'rgba(34, 211, 238, 0.12)',
-    borderColor: 'rgba(34, 211, 238, 0.36)',
-    color: '#F4F4F5',
+    backgroundColor: '#000000',
+    borderColor: '#7C7C7C',
+    color: '#FFFFFF',
   },
 };
 
 const BANNER_TITLE_COLORS: Record<'error' | 'warning' | 'info', string> = {
   error: '#FB7185',
   warning: '#FBBF24',
-  info: '#22D3EE',
+  info: '#FFFFFF',
 };
 
 export function StatusBanner({
@@ -223,23 +223,23 @@ export function StatusBanner({
   return (
     <div
       role={tone === 'error' ? 'alert' : 'status'}
-      className="rounded-lg border px-4 py-3.5 flex flex-wrap items-center justify-between gap-4"
+      className="rounded-[8px] border px-4 py-3.5 flex flex-wrap items-center justify-between gap-4"
       style={BANNER_TONE_STYLES[tone]}
     >
       <div>
         <p
-          className="text-xs font-semibold tracking-wide"
+          className="text-xs font-semibold tracking-normal"
           style={{ color: BANNER_TITLE_COLORS[tone] }}
         >
           {title}
         </p>
-        <p className="mt-1 text-sm text-[#F4F4F5]">{message}</p>
+        <p className="mt-1 text-sm text-[#FFFFFF]">{message}</p>
       </div>
       {actionLabel && onAction ? (
         <button
           type="button"
           onClick={onAction}
-          className="min-h-11 rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] px-4 py-2 text-xs font-medium transition-colors hover:bg-white/[0.1] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+          className="min-h-11 rounded-full border border-[#7C7C7C] bg-[#000000] text-[#FFFFFF] px-5 py-2 text-xs font-semibold transition-colors voktra-motion-fast hover:bg-[#181818] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
         >
           {actionLabel}
         </button>

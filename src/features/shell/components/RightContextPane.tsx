@@ -36,64 +36,64 @@ export function RightContextPane({
   const activeTrack = currentTrack ?? selectedTrack;
 
   const paneContent = (
-    <div className="p-4 space-y-5 overflow-y-auto flex-1 min-h-0">
-      <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
-        <h2 className="text-sm font-semibold tracking-[-0.02em] text-[#F4F4F5]">
+    <div className="p-4 space-y-6 overflow-y-auto flex-1 min-h-0">
+      <div className="flex items-center justify-between border-b border-[#292929] pb-3">
+        <h2 className="text-sm font-semibold tracking-[-0.02em] text-[#FFFFFF]">
           Sedang Diputar &amp; Queue
         </h2>
         <button
           type="button"
           onClick={toggleRightPane}
           aria-label="Tutup panel konteks"
-          className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-md border border-[#6B6B76] bg-[#18181D] text-[#A1A1AA] transition-colors hover:text-[#F4F4F5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+          className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-full border border-[#7C7C7C] bg-[#121212] text-[#B3B3B3] transition-colors voktra-motion-fast hover:text-[#FFFFFF] hover:bg-[#181818] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
         >
           <PanelRightClose className="w-4 h-4" aria-hidden="true" />
         </button>
       </div>
 
       {activeTrack ? (
-        <div className="space-y-3.5 border-b border-white/[0.08] pb-5">
+        <div className="space-y-4 border-b border-[#292929] pb-5">
           <ArtworkFrame
             src={activeTrack.album.coverUrl}
             fallbackSrcs={activeTrack.album.coverFallbackUrls}
             alt={activeTrack.album.title}
             sizeClass="w-full aspect-square"
-            roundedClass="rounded-lg"
+            roundedClass="rounded-[8px]"
             width={320}
             height={320}
           />
 
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <p className="text-base font-semibold tracking-[-0.02em] text-[#F4F4F5] leading-snug">
+              <p className="text-base font-bold tracking-[-0.02em] text-[#FFFFFF] leading-snug">
                 {activeTrack.title}
               </p>
-              <p className="mt-0.5 text-sm text-[#A1A1AA]">
+              <p className="mt-1 text-sm font-normal text-[#B3B3B3]">
                 {activeTrack.artist.name}
               </p>
             </div>
-            <span className="text-xs font-medium tabular-nums text-[#A1A1AA] shrink-0 pt-0.5">
+            <span className="text-xs font-medium tabular-nums text-[#B3B3B3] shrink-0 pt-0.5">
               {formatDurationMs(activeTrack.durationMs)}
             </span>
           </div>
 
           <dl className="space-y-1.5 text-xs pt-1">
             <div className="flex justify-between gap-2">
-              <dt className="text-[#A1A1AA]">Album</dt>
-              <dd className="font-medium text-[#F4F4F5] text-right truncate">
+              <dt className="text-[#B3B3B3]">Album</dt>
+              <dd className="font-semibold text-[#FFFFFF] text-right truncate">
                 {activeTrack.album.title}
               </dd>
             </div>
             <div className="flex justify-between gap-2">
-              <dt className="text-[#A1A1AA]">Genre</dt>
-              <dd className="font-medium text-[#F4F4F5] text-right">
+              <dt className="text-[#B3B3B3]">Genre</dt>
+              <dd className="font-semibold text-[#FFFFFF] text-right">
                 {activeTrack.genre ?? 'Elektronik'}
               </dd>
             </div>
             {activeTrack.attribution ? (
               <div className="flex justify-between gap-2">
-                <dt className="text-[#A1A1AA]">Sumber</dt>
-                <dd className="font-medium text-[#F4F4F5] text-right">
+                <dt className="text-[#B3B3B3]">Sumber</dt>
+                <dd className="font-semibold text-[#FFFFFF] text-right">
                   {activeTrack.attribution.source}
                 </dd>
               </div>
@@ -101,27 +101,27 @@ export function RightContextPane({
           </dl>
         </div>
       ) : (
-        <div className="py-6 text-center space-y-2.5 border-b border-white/[0.08]">
-          <Disc3 className="w-8 h-8 mx-auto text-[#A1A1AA]" aria-hidden="true" />
-          <p className="text-sm font-semibold text-[#F4F4F5]">
+        <div className="py-6 text-center space-y-2.5 border-b border-[#292929]">
+          <Disc3 className="w-8 h-8 mx-auto text-[#B3B3B3]" aria-hidden="true" />
+          <p className="text-sm font-semibold text-[#FFFFFF]">
             Belum Ada Trek Dipilih
           </p>
-          <p className="text-xs text-[#A1A1AA]">
+          <p className="text-xs text-[#B3B3B3]">
             Pilih trek untuk mulai memutar dan mengisi Queue.
           </p>
         </div>
       )}
 
       <div className="space-y-2.5">
-        <div className="flex items-center justify-between border-b border-white/[0.08] pb-2">
-          <p className="text-xs font-semibold text-[#F4F4F5]">Queue Aktif</p>
-          <span className="text-[11px] font-medium tabular-nums text-[#A1A1AA]">
+        <div className="flex items-center justify-between border-b border-[#292929] pb-2">
+          <p className="text-xs font-semibold text-[#FFFFFF]">Queue Aktif</p>
+          <span className="text-[11px] font-medium tabular-nums text-[#B3B3B3]">
             {queue.length} Trek
           </span>
         </div>
 
         {queue.length === 0 ? (
-          <p className="text-xs text-[#A1A1AA]">Queue masih kosong.</p>
+          <p className="text-xs text-[#B3B3B3]">Queue masih kosong.</p>
         ) : (
           <ul className="space-y-1.5" aria-label="Daftar antrean aktif">
             {queue.map((item, index) => {
@@ -129,32 +129,32 @@ export function RightContextPane({
               return (
                 <li
                   key={`${item.id}-${index}`}
-                  className={`rounded-md border flex items-center justify-between gap-1.5 transition-colors ${
+                  className={`rounded-[8px] border flex items-center justify-between gap-1.5 transition-colors voktra-motion-fast ${
                     isActive
-                      ? 'border-[#6B6B76] bg-white/[0.06]'
-                      : 'border-transparent hover:bg-white/[0.04]'
+                      ? 'border-[#7C7C7C] bg-[#181818]'
+                      : 'border-transparent hover:bg-[#121212]'
                   }`}
                 >
                   <button
                     type="button"
                     onClick={() => void jumpToQueueIndex(index)}
                     aria-current={isActive ? 'true' : undefined}
-                    className="flex-1 min-w-0 min-h-11 text-left px-2.5 py-2 flex items-center gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+                    className="flex-1 min-w-0 min-h-11 text-left px-2.5 py-2 flex items-center gap-2.5 rounded-[8px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
                   >
                     <span
                       className="w-1.5 h-1.5 rounded-full shrink-0"
                       style={{
                         backgroundColor: isActive
-                          ? 'var(--voktra-accent)'
+                          ? 'var(--voktra-accent-on-dark)'
                           : 'transparent',
                       }}
                       aria-hidden="true"
                     />
                     <div className="min-w-0">
-                      <p className="text-xs font-medium text-[#F4F4F5] truncate">
+                      <p className="text-xs font-semibold text-[#FFFFFF] truncate">
                         {item.title}
                       </p>
-                      <p className="text-[11px] text-[#A1A1AA] truncate">
+                      <p className="text-[11px] font-normal text-[#B3B3B3] truncate">
                         {item.artist.name}
                       </p>
                     </div>
@@ -163,7 +163,7 @@ export function RightContextPane({
                     type="button"
                     onClick={() => removeFromQueue(index)}
                     aria-label={`Hapus ${item.title} dari antrean`}
-                    className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-md text-[#A1A1AA] hover:text-[#FB7185] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+                    className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-full text-[#B3B3B3] hover:text-[#FB7185] transition-colors voktra-motion-fast focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
                   >
                     <Trash2 className="w-4 h-4" aria-hidden="true" />
                   </button>
@@ -182,12 +182,12 @@ export function RightContextPane({
         type="button"
         aria-label="Tutup latar panel Queue"
         onClick={toggleRightPane}
-        className="fixed inset-0 z-30 bg-[#09090B]/75 lg:hidden"
+        className="fixed inset-0 z-30 bg-[#000000]/80 lg:hidden"
       />
       <aside
         aria-label="Panel konteks trek"
         data-testid="right-context-pane"
-        className="fixed inset-y-0 right-0 z-40 w-[300px] max-w-[88vw] lg:static lg:z-auto lg:max-w-none xl:w-[320px] shrink-0 border-l border-white/[0.08] bg-[#121216] flex flex-col justify-between"
+        className="fixed inset-y-0 right-0 z-40 w-[304px] max-w-[88vw] lg:static lg:z-auto lg:max-w-none xl:w-[320px] shrink-0 border-l border-[#292929] bg-[#000000] flex flex-col justify-between transition-transform voktra-motion-slow"
       >
         {paneContent}
       </aside>

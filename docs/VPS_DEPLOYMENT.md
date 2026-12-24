@@ -103,7 +103,7 @@ Pastikan header berikut muncul di `/` dan `/assets/*`:
 - `X-Frame-Options: DENY`
 - `Referrer-Policy: strict-origin-when-cross-origin`
 - `Permissions-Policy: camera=(), microphone=(), geolocation=()`
-- `Content-Security-Policy` (kompatibel dengan Audius API, creator nodes `https:`, WebAudio `blob:`, dan Google Fonts).
+- `Content-Security-Policy` (kompatibel dengan Audius API, creator nodes `https:`, dan WebAudio `blob:`; `index.html` kini memakai fallback stack `SpotifyMixUI` tanpa memuat Google Fonts, meski directive CSP masih mengizinkan domain tersebut bila kelak dibutuhkan).
 
 ---
 

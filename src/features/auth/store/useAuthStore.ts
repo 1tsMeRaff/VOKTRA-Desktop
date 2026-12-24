@@ -69,7 +69,7 @@ export function createAuthStore(
     status: 'idle',
     isLoading: false,
     error: null,
-    accentTheme: 'cyan',
+    accentTheme: 'blue',
 
     async login(payload: LoginPayload): Promise<boolean> {
       set({ isLoading: true, status: 'authenticating', error: null });

@@ -42,6 +42,7 @@ import {
   ElectricCyanTheme,
   MonochromeSilverTheme,
   RebelCrimsonTheme,
+  SpotifyBlueTheme,
   StudioAmberTheme,
   ThemeRegistry,
 } from '../theme/themeStrategies';
@@ -118,6 +119,7 @@ export function createCoreContainer(env: AppEnv = loadAppEnv()): CoreContainer {
   return {
     env,
     themeRegistry: new ThemeRegistry([
+      new SpotifyBlueTheme(),
       new ElectricCyanTheme(),
       new RebelCrimsonTheme(),
       new StudioAmberTheme(),

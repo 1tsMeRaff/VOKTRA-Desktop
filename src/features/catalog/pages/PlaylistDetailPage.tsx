@@ -107,7 +107,7 @@ export function PlaylistDetailPage({
         />
         <Link
           to="/"
-          className="inline-flex items-center min-h-11 rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] px-4 py-2 text-xs font-medium hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+          className="inline-flex items-center min-h-11 rounded-full border border-[#7C7C7C] bg-[#121212] text-[#FFFFFF] px-5 py-2 text-xs font-semibold hover:bg-[#181818] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
         >
           Kembali ke Beranda
         </Link>
@@ -171,15 +171,15 @@ export function PlaylistDetailPage({
   };
 
   return (
-    <div className="space-y-6">
-      <SurfaceCard className="p-6 md:p-8 flex flex-wrap items-center justify-between gap-6 rounded-lg">
-        <div className="flex flex-wrap items-center gap-6 max-w-2xl">
+    <div className="space-y-8">
+      <SurfaceCard className="p-5 min-[600px]:p-6 md:p-8 flex flex-col min-[600px]:flex-row min-[600px]:items-center justify-between gap-5 min-[600px]:gap-6">
+        <div className="flex flex-col min-[600px]:flex-row min-[600px]:items-center gap-4 min-[600px]:gap-6 flex-1 min-w-0">
           <ArtworkFrame
             src={data.coverUrl}
             fallbackSrcs={data.coverFallbackUrls}
             alt={data.title}
             sizeClass="w-28 h-28 md:w-36 md:h-36"
-            roundedClass="rounded-lg"
+            roundedClass="rounded-[8px]"
             width={144}
             height={144}
             priority
@@ -188,11 +188,11 @@ export function PlaylistDetailPage({
             <StatusPill variant={isExternalPlaylist ? 'accent' : 'neutral'}>
               {isExternalPlaylist ? 'Audius Playlist' : 'Playlist'} · {data.tracks.length} Trek
             </StatusPill>
-            <h1 className="text-2xl md:text-4xl font-semibold tracking-[-0.025em] text-[#F4F4F5]">
+            <h1 className="text-[clamp(1.5rem,3vw,2.375rem)] font-bold tracking-[-0.025em] leading-tight text-[#FFFFFF]">
               {data.title}
             </h1>
             {data.description ? (
-              <p className="text-sm text-[#A1A1AA]">{data.description}</p>
+              <p className="text-sm text-[#B3B3B3]">{data.description}</p>
             ) : null}
           </div>
         </div>
@@ -205,7 +205,7 @@ export function PlaylistDetailPage({
                 selectTrack(firstTrack);
                 void playTrack(firstTrack, data.tracks);
               }}
-              className="inline-flex items-center gap-2 min-h-11 rounded-md px-5 py-2.5 text-xs font-semibold cursor-pointer transition-colors hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+              className="inline-flex items-center gap-2 min-h-11 rounded-full px-6 py-2.5 text-xs font-bold cursor-pointer transition-transform voktra-motion-fast hover:scale-[1.02] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
               style={{
                 backgroundColor: 'var(--voktra-accent)',
                 color: 'var(--voktra-on-accent)',
@@ -227,7 +227,7 @@ export function PlaylistDetailPage({
                   setIsEditing((prev) => !prev);
                 }}
                 aria-label="Edit playlist"
-                className="inline-flex items-center justify-center min-h-11 min-w-11 rounded-md border border-[#6B6B76] bg-[#18181D] text-[#A1A1AA] cursor-pointer transition-colors hover:text-[#F4F4F5] hover:bg-white/[0.06] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+                className="inline-flex items-center justify-center min-h-11 min-w-11 rounded-full border border-[#7C7C7C] bg-[#121212] text-[#B3B3B3] cursor-pointer transition-colors voktra-motion-fast hover:text-[#FFFFFF] hover:bg-[#181818] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
               >
                 <Pencil className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -238,14 +238,14 @@ export function PlaylistDetailPage({
                     type="button"
                     disabled={deletePlaylist.isPending}
                     onClick={() => void handleDeletePlaylist()}
-                    className="inline-flex items-center min-h-11 rounded-md bg-[#FB7185] text-[#09090B] px-3.5 py-2 text-xs font-semibold cursor-pointer disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+                    className="inline-flex items-center min-h-11 rounded-full bg-[#FB7185] text-[#000000] px-4 py-2 text-xs font-bold cursor-pointer disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
                   >
                     {deletePlaylist.isPending ? 'Menghapus...' : 'Konfirmasi Hapus'}
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirmDelete(false)}
-                    className="inline-flex items-center min-h-11 rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] px-3.5 py-2 text-xs font-medium cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+                    className="inline-flex items-center min-h-11 rounded-full border border-[#7C7C7C] bg-[#121212] text-[#FFFFFF] px-4 py-2 text-xs font-semibold cursor-pointer hover:bg-[#181818] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
                   >
                     Batal
                   </button>
@@ -258,7 +258,7 @@ export function PlaylistDetailPage({
                     setConfirmDelete(true);
                   }}
                   aria-label="Hapus playlist"
-                  className="inline-flex items-center justify-center min-h-11 min-w-11 rounded-md border border-[#6B6B76] bg-[#18181D] text-[#A1A1AA] cursor-pointer transition-colors hover:text-[#FB7185] hover:border-[#FB7185]/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+                  className="inline-flex items-center justify-center min-h-11 min-w-11 rounded-full border border-[#7C7C7C] bg-[#121212] text-[#B3B3B3] cursor-pointer transition-colors voktra-motion-fast hover:text-[#FB7185] hover:border-[#FB7185] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
                 >
                   <Trash2 className="w-4 h-4" aria-hidden="true" />
                 </button>
@@ -289,11 +289,11 @@ export function PlaylistDetailPage({
       {!isExternalPlaylist && isEditing ? (
         <SurfaceCard className="p-6">
           <form onSubmit={(e) => void handleSaveEdit(e)} noValidate className="space-y-3">
-            <h2 className="text-sm font-semibold text-[#F4F4F5]">Edit Detail Playlist</h2>
+            <h2 className="text-sm font-semibold text-[#FFFFFF]">Edit Detail Playlist</h2>
             {editError ? (
               <div
                 role="alert"
-                className="rounded-md border border-[#FB7185]/50 bg-[#FB7185]/15 text-[#F4F4F5] px-3.5 py-2 text-xs font-medium"
+                className="rounded-[8px] border border-[#FB7185] bg-[#FB7185]/15 text-[#FFFFFF] px-3.5 py-2 text-xs font-medium"
               >
                 {editError}
               </div>
@@ -304,7 +304,7 @@ export function PlaylistDetailPage({
               value={editTitle}
               onChange={(e) => setEditTitle(e.target.value)}
               placeholder="Judul playlist"
-              className="w-full min-h-11 rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] placeholder:text-[#A1A1AA] px-3.5 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+              className="w-full min-h-11 rounded-[8px] border border-[#7C7C7C] bg-[#121212] text-[#FFFFFF] placeholder:text-[#B3B3B3] px-3.5 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
             />
             <input
               type="text"
@@ -312,12 +312,12 @@ export function PlaylistDetailPage({
               value={editDesc}
               onChange={(e) => setEditDesc(e.target.value)}
               placeholder="Deskripsi playlist (opsional)"
-              className="w-full min-h-11 rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] placeholder:text-[#A1A1AA] px-3.5 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+              className="w-full min-h-11 rounded-[8px] border border-[#7C7C7C] bg-[#121212] text-[#FFFFFF] placeholder:text-[#B3B3B3] px-3.5 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
             />
             <div className="flex gap-2">
               <button
                 type="submit"
-                className="inline-flex items-center min-h-11 rounded-md px-4 py-2 text-xs font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+                className="inline-flex items-center min-h-11 rounded-full px-5 py-2 text-xs font-bold cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
                 style={{
                   backgroundColor: 'var(--voktra-accent)',
                   color: 'var(--voktra-on-accent)',
@@ -328,7 +328,7 @@ export function PlaylistDetailPage({
               <button
                 type="button"
                 onClick={() => setIsEditing(false)}
-                className="inline-flex items-center min-h-11 rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] px-4 py-2 text-xs font-medium cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+                className="inline-flex items-center min-h-11 rounded-full border border-[#7C7C7C] bg-[#121212] text-[#FFFFFF] px-5 py-2 text-xs font-semibold cursor-pointer hover:bg-[#181818] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
               >
                 Batal
               </button>
@@ -351,10 +351,13 @@ export function PlaylistDetailPage({
 
         {data.tracks.length === 0 ? (
           <SurfaceCard className="p-6">
-            <p className="text-sm text-[#A1A1AA]">Playlist ini belum memiliki trek.</p>
+            <p className="text-sm text-[#B3B3B3]">Playlist ini belum memiliki trek.</p>
           </SurfaceCard>
         ) : (
-          <ul className="space-y-1" aria-label="Urutan trek playlist">
+          <ul
+            className="divide-y divide-[#292929] border-t border-b border-[#292929]"
+            aria-label="Urutan trek playlist"
+          >
             {data.tracks.map((track, index) => {
               const isSelected = (currentTrack?.id ?? selectedTrack?.id) === track.id;
               const isDropTarget = !isExternalPlaylist && dropTargetIndex === index;
@@ -394,28 +397,28 @@ export function PlaylistDetailPage({
                     setDragIndex(null);
                     setDropTargetIndex(null);
                   }}
-                  className={`rounded-md border px-3 py-2 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 transition-colors ${
+                  className={`px-3 py-2 flex flex-wrap min-[600px]:flex-nowrap items-center justify-between gap-3 transition-colors voktra-motion-fast ${
                     isSelected
-                      ? 'border-[#6B6B76] bg-white/[0.08]'
-                      : 'border-transparent hover:bg-white/[0.04]'
+                      ? 'bg-[#181818]'
+                      : 'hover:bg-[#181818]/70'
                   }`}
                   style={
                     isDropTarget
-                      ? { borderColor: 'var(--voktra-accent)' }
+                      ? { boxShadow: 'inset 0 0 0 1px var(--voktra-accent-on-dark)' }
                       : undefined
                   }
                 >
                   <div className="flex items-center gap-3 min-w-0 flex-1">
                     {!isExternalPlaylist ? (
                       <GripVertical
-                        className="w-4 h-4 shrink-0 cursor-grab text-[#A1A1AA]"
+                        className="w-4 h-4 shrink-0 cursor-grab text-[#B3B3B3]"
                         aria-hidden="true"
                       />
                     ) : null}
                     <span
-                      className="text-xs font-medium tabular-nums w-5 shrink-0 text-right"
+                      className="text-xs font-semibold tabular-nums w-5 shrink-0 text-right"
                       style={{
-                        color: isSelected ? 'var(--voktra-accent)' : '#A1A1AA',
+                        color: isSelected ? 'var(--voktra-accent-on-dark)' : '#B3B3B3',
                       }}
                     >
                       {String(index + 1).padStart(2, '0')}
@@ -426,12 +429,12 @@ export function PlaylistDetailPage({
                         selectTrack(track);
                         void playTrack(track, data.tracks);
                       }}
-                      className="flex-1 min-w-0 min-h-11 rounded-md text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+                      className="flex-1 min-w-0 min-h-11 rounded-[4px] text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
                     >
-                      <p className="text-sm font-medium text-[#F4F4F5] truncate">
+                      <p className="text-sm font-semibold text-[#FFFFFF] truncate">
                         {track.title}
                       </p>
-                      <p className="text-xs text-[#A1A1AA] truncate tabular-nums">
+                      <p className="text-xs font-normal text-[#B3B3B3] truncate tabular-nums">
                         {track.artist.name} · {formatDurationMs(track.durationMs)}
                       </p>
                     </button>
@@ -445,7 +448,7 @@ export function PlaylistDetailPage({
                           disabled={index === 0}
                           onClick={() => moveTrackOrder(index, index - 1)}
                           aria-label={`Pindah ${track.title} ke atas`}
-                          className="inline-flex items-center justify-center min-h-11 min-w-11 rounded-md border border-[#6B6B76] bg-[#18181D] text-[#A1A1AA] cursor-pointer hover:text-[#F4F4F5] disabled:opacity-35 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+                          className="inline-flex items-center justify-center min-h-11 min-w-11 rounded-full border border-[#7C7C7C] bg-[#000000] text-[#B3B3B3] cursor-pointer hover:text-[#FFFFFF] hover:bg-[#181818] disabled:opacity-35 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
                         >
                           <ArrowUp className="w-4 h-4" aria-hidden="true" />
                         </button>
@@ -454,7 +457,7 @@ export function PlaylistDetailPage({
                           disabled={index === data.tracks.length - 1}
                           onClick={() => moveTrackOrder(index, index + 1)}
                           aria-label={`Pindah ${track.title} ke bawah`}
-                          className="inline-flex items-center justify-center min-h-11 min-w-11 rounded-md border border-[#6B6B76] bg-[#18181D] text-[#A1A1AA] cursor-pointer hover:text-[#F4F4F5] disabled:opacity-35 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+                          className="inline-flex items-center justify-center min-h-11 min-w-11 rounded-full border border-[#7C7C7C] bg-[#000000] text-[#B3B3B3] cursor-pointer hover:text-[#FFFFFF] hover:bg-[#181818] disabled:opacity-35 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
                         >
                           <ArrowDown className="w-4 h-4" aria-hidden="true" />
                         </button>
@@ -480,7 +483,7 @@ export function PlaylistDetailPage({
                           );
                         }}
                         aria-label={`Hapus ${track.title} dari playlist`}
-                        className="inline-flex items-center justify-center min-h-11 min-w-11 rounded-md border border-[#6B6B76] bg-[#18181D] text-[#A1A1AA] cursor-pointer transition-colors hover:text-[#FB7185] hover:border-[#FB7185]/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+                        className="inline-flex items-center justify-center min-h-11 min-w-11 rounded-full border border-[#7C7C7C] bg-[#000000] text-[#B3B3B3] cursor-pointer transition-colors voktra-motion-fast hover:text-[#FB7185] hover:border-[#FB7185] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
                       >
                         <Trash2 className="w-4 h-4" aria-hidden="true" />
                       </button>

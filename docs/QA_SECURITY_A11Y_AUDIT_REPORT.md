@@ -1,5 +1,7 @@
 # Laporan Audit Keamanan, Aksesibilitas & QA Akhir — VOKTRA-Desktop
 
+> **Catatan Arsip:** Laporan ini adalah snapshot historis tanggal `2026-12-17` (sebelum redesign spesifikasi alpha Spotify). Untuk token visual, rasio kontras WCAG terbaru, dan verifikasi UI terkini, rujuk [DESIGN.md](../DESIGN.md) dan branch `feat/redesign-spotify-design-system`.
+
 - **Tanggal Audit:** 2026-12-17
 - **Branch:** `feat/qa-security-audit`
 - **Status Quality Gate:** `PASS` (`typecheck`: 0 error, `vitest run`: 15/15 file · 44/44 test lulus, `vite build`: sukses)

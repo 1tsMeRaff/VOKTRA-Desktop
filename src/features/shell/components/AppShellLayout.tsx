@@ -6,7 +6,9 @@ import { getAppModeBadge } from '../../../core/config/env';
 import type { IFrequencyDataProvider } from '../../../core/contracts/audio.contracts';
 import type { ISearchRepository } from '../../../core/contracts/catalog.contracts';
 import type { ILikedTracksRepository } from '../../../core/contracts/library.contracts';
+import { VOKTRA_COLORS } from '../../../core/contracts/theme.contracts';
 import { appContainer } from '../../../core/di/container';
+import { resolveReadableOnDark } from '../../../core/theme/themeStrategies';
 import { StatusPill } from '../../../core/theme/uiPrimitives';
 import type { AuthState } from '../../auth/store/useAuthStore';
 import { useMediaShortcuts } from '../../player/hooks/useMediaShortcuts';
@@ -47,7 +49,9 @@ export function AppShellLayout({
 }: AppShellLayoutProps) {
   const navigate = useNavigate();
   const authStatus = authStore((state) => state.status);
+  const authAccentTheme = authStore((state) => state.user?.accentTheme);
   const activeThemeId = shellStore((state) => state.activeThemeId);
+  const setActiveThemeId = shellStore((state) => state.setActiveThemeId);
   const isRightPaneOpen = shellStore((state) => state.isRightPaneOpen);
   const toggleRightPane = shellStore((state) => state.toggleRightPane);
   const isMobileNavOpen = shellStore((state) => state.isMobileNavOpen);
@@ -63,6 +67,12 @@ export function AppShellLayout({
       void navigate({ to: '/login', replace: true });
     }
   }, [authStatus, navigate]);
+
+  useEffect(() => {
+    if (authAccentTheme) {
+      setActiveThemeId(authAccentTheme);
+    }
+  }, [authAccentTheme, setActiveThemeId]);
 
   useMediaShortcuts(playerStore);
 
@@ -83,21 +93,26 @@ export function AppShellLayout({
   }, [isMobileNavOpen, setMobileNavOpen, setQuickSearchOpen]);
 
   const activeTheme = appContainer.themeRegistry.resolve(activeThemeId);
+  const accentOnDark = resolveReadableOnDark(
+    activeTheme.accentHex,
+    VOKTRA_COLORS.background,
+  );
   const modeBadge = getAppModeBadge(appContainer.env);
   const themeVars = {
     '--voktra-accent': activeTheme.accentHex,
     '--voktra-on-accent': activeTheme.onAccentHex,
+    '--voktra-accent-on-dark': accentOnDark,
   } as CSSProperties;
 
   return (
     <div
       style={themeVars}
       data-theme={activeTheme.key}
-      className="h-dvh min-h-dvh w-full overflow-x-hidden overflow-y-hidden bg-[#09090B] text-[#F4F4F5] flex flex-col"
+      className="h-dvh min-h-dvh w-full overflow-x-hidden overflow-y-hidden bg-[#121212] text-[#FFFFFF] flex flex-col"
     >
       <a
         href="#voktra-main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 rounded-md px-3.5 py-2 text-xs font-semibold"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 rounded-full px-4 py-2 text-xs font-bold"
         style={{
           backgroundColor: activeTheme.accentHex,
           color: activeTheme.onAccentHex,
@@ -109,15 +124,15 @@ export function AppShellLayout({
       <div className="flex-1 min-h-0 flex relative overflow-x-hidden">
         <LeftSidebar authStore={authStore} shellStore={shellStore} />
 
-        <div className="flex-1 min-w-0 flex flex-col bg-[#09090B]">
-          <header className="min-h-14 shrink-0 border-b border-white/[0.08] bg-[#121216] px-3 sm:px-5 md:px-8 py-1.5 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+        <div className="flex-1 min-w-0 flex flex-col bg-[#121212]">
+          <header className="min-h-14 shrink-0 border-b border-[#292929] bg-[#000000] px-3 min-[600px]:px-5 md:px-8 py-2 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-[600px]:gap-3 min-w-0">
               <button
                 type="button"
                 onClick={() => setMobileNavOpen(!isMobileNavOpen)}
                 aria-label={isMobileNavOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
                 aria-expanded={isMobileNavOpen}
-                className="lg:hidden min-h-11 min-w-11 inline-flex items-center justify-center rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+                className="lg:hidden min-h-11 min-w-11 inline-flex items-center justify-center rounded-full border border-[#7C7C7C] bg-[#121212] text-[#FFFFFF] transition-colors voktra-motion-fast hover:bg-[#181818] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
               >
                 <Menu className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -132,11 +147,11 @@ export function AppShellLayout({
                 type="button"
                 onClick={() => setQuickSearchOpen(true)}
                 aria-label="Cari di katalog"
-                className="min-h-11 min-w-11 inline-flex items-center justify-center gap-2 rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] px-3 text-xs font-medium transition-colors hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+                className="min-h-11 min-w-11 inline-flex items-center justify-center gap-2 rounded-[500px] border border-[#7C7C7C] bg-[#121212] text-[#FFFFFF] px-3 min-[600px]:px-4 text-xs font-semibold transition-colors voktra-motion-fast hover:bg-[#181818] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
               >
                 <Search className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span className="hidden sm:inline">Cari</span>
-                <kbd className="hidden sm:inline rounded bg-white/[0.08] px-1.5 py-0.5 text-[10px] font-medium text-[#A1A1AA]">
+                <span className="hidden min-[600px]:inline">Cari</span>
+                <kbd className="hidden min-[600px]:inline rounded-[4px] border border-[#292929] bg-[#000000] px-1.5 py-0.5 text-[10px] font-medium text-[#B3B3B3]">
                   Ctrl+K
                 </kbd>
               </button>
@@ -146,7 +161,7 @@ export function AppShellLayout({
                   type="button"
                   onClick={toggleRightPane}
                   aria-label="Buka panel Queue"
-                  className="hidden lg:inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] px-3 text-xs font-medium transition-colors hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+                  className="hidden lg:inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-[#7C7C7C] bg-[#121212] text-[#FFFFFF] px-4 text-xs font-semibold transition-colors voktra-motion-fast hover:bg-[#181818] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
                 >
                   <PanelRightOpen className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>Buka Queue</span>
@@ -158,7 +173,7 @@ export function AppShellLayout({
           <main
             id="voktra-main-content"
             tabIndex={-1}
-            className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden px-4 py-5 md:px-8 md:py-7 focus:outline-none"
+            className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden px-4 py-5 min-[600px]:px-6 md:px-8 md:py-8 focus:outline-none"
           >
             <Outlet />
           </main>
@@ -189,7 +204,7 @@ export function AppShellLayout({
             onClose={() => setTheaterOpen(false)}
             playerStore={playerStore}
             frequencyProvider={frequencyProvider}
-            accentHex={activeTheme.accentHex}
+            accentHex={accentOnDark}
           />
         </Suspense>
       ) : null}

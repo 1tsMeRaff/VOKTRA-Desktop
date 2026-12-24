@@ -1,11 +1,11 @@
 # Software Design Document (SDD) — VOKTRA-Desktop
 
 **Standar Acuan:** Adaptasi IEEE Std 1016-2009  
-**Versi Dokumen:** 1.0  
-**Tanggal:** 17 Desember 2026  
-**Produk:** **VOKTRA-Desktop** — *"Stream Beyond the Signal."* (Web Desktop Client)  
-**Arsitektur Referensi:** React 19 + TypeScript + Vite + TanStack Router/Query + Zustand + Tailwind CSS v4 *(lihat catatan adaptasi Opsi 2/3/4 pada [TECH_STACK_OPTIONS.md](TECH_STACK_OPTIONS.md))*  
-**Dokumen Terkait:** [SRS VOKTRA-Desktop](VOKTRA_DESKTOP_SRS.md) | [Analisa Transformasi](ANALYSIS_VOKTRA_MOBILE_TO_DESKTOP.md) | [Pilihan Tech Stack](TECH_STACK_OPTIONS.md)  
+**Versi Dokumen:** 1.1  
+**Tanggal:** 22 Desember 2026  
+**Produk:** **VOKTRA-Desktop**: *"Stream Beyond the Signal."* (Web Desktop Client)  
+**Arsitektur Referensi:** React 19 + TypeScript + Vite 6 + TanStack Router/Query + Zustand + Tailwind CSS v4 *(lihat catatan adaptasi Opsi 2/3/4 pada [TECH_STACK_OPTIONS.md](TECH_STACK_OPTIONS.md))*  
+**Dokumen Terkait:** [DESIGN.md](../DESIGN.md) | [SRS VOKTRA-Desktop](VOKTRA_DESKTOP_SRS.md) | [Analisa Transformasi](ANALYSIS_VOKTRA_MOBILE_TO_DESKTOP.md) | [Pilihan Tech Stack](TECH_STACK_OPTIONS.md)  
 
 ---
 
@@ -16,6 +16,7 @@
 | Versi | Tanggal | Penulis | Ringkasan Perubahan |
 | :--- | :--- | :--- | :--- |
 | 1.0 | 17 Desember 2026 | Tim VOKTRA | Rilis awal SDD VOKTRA-Desktop: Arsitektur 3-Tier Web Desktop, `ADR-W01`–`ADR-W08`, 3-Pane App Shell, Web Audio Engine + MediaSession + BroadcastChannel, konfigurasi CORS R2/API, Design System CSS Persona, serta Test Plan `TC-W01`–`TC-W16`. |
+| 1.1 | 22 Desember 2026 | Tim VOKTRA | Menyelaraskan `ADR-W05`, struktur direktori, mockup 3-pane, token CSS, verifikasi WCAG, layar auth, `TC-W07`, `TC-W12`, dan `TC-W13` ke spesifikasi alpha Spotify di [DESIGN.md](../DESIGN.md). |
 
 ---
 
@@ -65,7 +66,7 @@ flowchart LR
 | **ADR-W02** | Strategi Keamanan Token Web | **`access_token` di Memori RAM** + **`refresh_token` di `HttpOnly` Cookie** (atau `sessionStorage` pada mode *Direct SPA* tanpa BFF) | Browser rentan XSS jika menyimpan token di `localStorage`. `access_token` disimpan di closure/memori JS; saat halaman di-refresh, `POST /auth/refresh` memulihkan sesi secara transparan. |
 | **ADR-W03** | Arsitektur Audio & Visualizer | **HTML5 `HTMLAudioElement` (`crossOrigin="anonymous"`)** + **Web Audio API (`AnalyserNode`)** | Memanfaatkan dekoding streaming progresif bawaan browser (*HTTP Range `206`*) sekaligus mengekstrak data FFT untuk visualizer spektrum Canvas 2D `60 FPS`. Wajib disertai header CORS di Cloudflare R2 agar buffer tidak bernilai nol. |
 | **ADR-W04** | Pemulihan Signed URL Kedaluwarsa | **Signed URL 4 Jam (`14400s`)** + Auto-Refresh `GET /tracks/{id}` pada error `403`/media error | Konsisten dengan `ADR-03` mobile: bila tab dijeda melewati `audio_url_expires_at`, engine mengambil URL baru sebelum melanjutkan `currentTime` terakhir. |
-| **ADR-W05** | Strategi Tipografi Web | **Self-Hosted `.woff2` Fonts** di `public/fonts/` (`@font-face` + `font-display: swap`) | Menjamin font `Archivo Black`, `Bebas Neue`, dan `Space Grotesk` dimuat dari *origin* sendiri tanpa ketergantungan Google Fonts CDN eksternal (`NFR-06`). |
+| **ADR-W05** | Strategi Tipografi Web | **Local/System Fallback Stack (`SpotifyMixUI`)** tanpa CDN font pemblokir render | Menggunakan stack `SpotifyMixUI, CircularSp-*, "Helvetica Neue", helvetica, arial, ...` dari [DESIGN.md](../DESIGN.md); `<head>` bebas request Google Fonts eksternal sehingga render awal tidak terblokir (`NFR-06`). |
 | **ADR-W06** | Pemisahan State & Virtualisasi | **Zustand** (Audio/Player/Theme) + **TanStack Query** (API) + **`@tanstack/react-virtual`** | Mencegah *re-render* seluruh daftar lagu saat *progress bar* bergerak setiap 100 ms dan menjaga `60 FPS` pada tabel berisi ratusan/ribuan trek. |
 | **ADR-W07** | Koordinasi Multi-Tab Browser | **`BroadcastChannel('voktra_sync')`** | Memastikan hanya 1 tab yang memutar audio dalam satu waktu (*single active playback*) dan menyinkronkan perubahan `accent_theme` serta status `is_liked` antar tab. |
 | **ADR-W08** | Mode Demo / Mock Lokal | **Repository Pattern (`Mock*` vs `Remote*`)** dikendalikan `VITE_USE_MOCK_API` / `VITE_API_BASE_URL` | Selaras dengan `app_config.dart` & `demo_catalog.dart` di mobile; seluruh alur UI, antrean, like, dan playlist tetap dapat diuji tanpa backend aktif (`FR-21`). |
@@ -94,8 +95,9 @@ src/
 │   ├── sync/
 │   │   └── tabSyncChannel.ts       # BroadcastChannel: single playback, theme, like sync
 │   └── theme/
-│       ├── tokens.css              # CSS Variables Persona + @font-face lokal
-│       └── personaPrimitives.tsx   # SkewBadge, DiagonalCard, TrackTable, StatusBanner
+│       ├── themeStrategies.ts      # ThemeRegistry (5 tema WCAG) + resolveReadableOnDark
+│       ├── tokens.css              # CSS Variables spesifikasi alpha Spotify (DESIGN.md)
+│       └── uiPrimitives.tsx        # StatusPill, SurfaceCard, ArtworkFrame, SectionHeader, StatusBanner
 ├── features/
 │   ├── auth/                       # Login, Register, AuthGuard
 │   ├── home/                       # Home Feed (Trending, New Releases, Recent Signals)
@@ -170,7 +172,7 @@ Seluruh rute terautentikasi (`/home`, `/search`, `/artists/:id`, `/albums/:id`, 
 
 ```text
 +-----------------------------------------------------------------------------------+
-| [VOKTRA]  SEARCH (Ctrl+K)...                          [CYAN/CRIMSON] [USER: RAFI] |
+| [VOKTRA-Desktop]  [MOCK MODE / AUDIUS LIVE]                     [Cari  Ctrl+K]    |
 +-------------------+-------------------------------------------+-------------------+
 | LEFT SIDEBAR      | CENTER FLUID VIEWPORT (1fr)               | RIGHT QUEUE PANEL |
 | (240px / 72px)    |                                           | (320px, toggle Q) |
@@ -192,24 +194,27 @@ Seluruh rute terautentikasi (`/home`, `/search`, `/artists/:id`, `/albums/:id`, 
 
 **Tabel 3.1 — Token Warna CSS & Verifikasi Kontras Terukur (`NFR-03`)**
 
-| Token CSS | HEX | Rasio Kontras & Aturan Wajib |
+| Token CSS | HEX | Rasio Kontras & Aturan Wajib (Terverifikasi WCAG 2.x) |
 | :--- | :--- | :--- |
-| `--voktra-obsidian` | `#0A0B0F` | Kanvas utama & **warna teks/ikon wajib di atas seluruh aksen cerah** (`12,79:1` di Cyan; `5,15:1` di Crimson; `15,52:1` di Yellow). |
-| `--voktra-surface` | `#161922` | Permukaan panel, kartu, tabel baris hover, dan modal berbingkai `2px`. Teks `#FFFFFF` mencapai `17,55:1`. |
-| `--voktra-white` | `#FFFFFF` | Teks primer (`19,67:1` di `#0A0B0F`), ikon kontrol, dan garis tepi tegas `2px`. |
-| `--voktra-slate` | `#94A3B8` | Teks sekunder (artis, durasi, placeholder). Rasio `7,67:1` di `#0A0B0F` dan `6,85:1` di `#161922`. |
-| `--voktra-cyan` | `#00E5FF` | Aksen default. Teks di atasnya **wajib `#0A0B0F`** (`12,79:1`); `#FFFFFF` **dilarang** (`1,54:1`). |
-| `--voktra-crimson` | `#FF1E38` | Aksen alternatif (`FR-14`) & error. Teks di atasnya **wajib `#0A0B0F`** (`5,15:1`) karena `#FFFFFF` hanya `3,82:1`. |
-| `--voktra-yellow` | `#FFE600` | Lencana status (`SIGNAL LOST`, `DEMO MODE`), durasi aktif. Teks di atasnya **wajib `#0A0B0F`** (`15,52:1`). |
+| `--bg-base` | `#121212` | Kanvas utama aplikasi. Teks `#FFFFFF` (`18,73:1`), `#B3B3B3` (`8,93:1`), border kontrol `#7C7C7C` (`4,49:1`). |
+| `--bg-surface` | `#000000` | Permukaan panel sidebar, header, dock pemutar, modal, dan kartu konten. Teks `#FFFFFF` (`21,00:1`), `#B3B3B3` (`10,02:1`), border `#7C7C7C` (`5,03:1`). |
+| `--bg-elevated` | `#181818` | State hover lembut baris trek, tab, dan tombol aktif. Teks `#FFFFFF` (`17,76:1`), `#B3B3B3` (`8,47:1`). |
+| `--border-subtle` | `#292929` | Garis pemisah struktural non-interaktif (`1,29:1` di `#121212`, `1,44:1` di `#000000`). |
+| `--border-control` | `#7C7C7C` | Border kontrol interaktif (input, tombol outline, kartu auth/modal) dari nilai inset shadow; lulus non-teks `>= 3:1`. |
+| `--text-primary` | `#FFFFFF` | Teks utama, judul, dan indikator aktif (dipetakan dari label `text-muted` yang terbalik di YAML sumber). |
+| `--text-secondary` | `#B3B3B3` | Teks sekunder, artis, durasi, dan placeholder (dipetakan dari label `text` di YAML sumber). |
+| `--voktra-accent` (default `blue`) | `#0000EE` | Khusus latar tombol CTA solid atau badge terisi dengan teks `--voktra-on-accent: #FFFFFF` (`9,40:1`). **Dilarang** dipakai langsung sebagai teks/ikon di `#121212` (`1,99:1`) atau `#000000` (`2,23:1`), dan **dilarang** memasang `#B3B3B3` di atas `#0000EE` (`4,48:1`). |
+| `--voktra-accent-on-dark` | `#FFFFFF` (untuk `blue`) | Dihitung via `resolveReadableOnDark()` agar indeks trek aktif, ikon hati, status shuffle/repeat, garis nav aktif, slider, dan visualizer tetap memenuhi kontras di latar gelap. |
 
-**Primitif CSS Kinetik Persona:**
-- **Sudut Tajam:** `border-radius: 0px;` pada seluruh kartu, tombol, input, scrollbar, dan modal.
-- **Miring Terkontrol:** `.voktra-skew { transform: skewX(-7deg); }` dengan *counter-skew* pada teks isi jika diperlukan.
-- **Potongan Diagonal:** `clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);`.
-- **Kurva Transisi:** `transition: all 240ms cubic-bezier(0.16, 1, 0.3, 1);` (dinonaktifkan otomatis jika `@media (prefers-reduced-motion: reduce)` aktif).
+**Primitif CSS Spesifikasi Alpha Spotify ([DESIGN.md](../DESIGN.md)):**
+- **Hierarki Radius:** `4px` (`--radius-sm`), `8px` (`--radius-md`), `50px` (`--radius-lg`), `500px` (`--radius-xl`), `9999px` (`--radius-pill`).
+- **Shadow Inset:** `rgb(18, 18, 18) 0px 1px 0px 0px, rgb(124, 124, 124) 0px 0px 0px 1px inset` (`.voktra-card` dan `.voktra-elevated`); kontainer multi-panel dengan child opaque (`AuthLayout`, `QuickSearchModal`) memakai `border border-[#7C7C7C]` agar sisi kartu tetap utuh.
+- **Permukaan Solid:** Nol penggunaan `backdrop-filter` / glassmorphism.
+- **Spacing & Breakpoint:** Skala basis `4px` (`4, 8, 12, 16, 20, 24, 32, 36, 40, 48`); breakpoint `600px` (grid 2 kolom), `768px` (dock 3 kolom), `1024px` (3-pane desktop).
+- **Motion:** `100ms` (fast), `220ms` (base), `500ms` (slow) dengan satu kurva `cubic-bezier(0.3, 0, 0, 1)`; dinonaktifkan otomatis di `@media (prefers-reduced-motion: reduce)`.
 
 ### 3.3 Spesifikasi 8 Layar & Panel Utama Desktop
-1. **Auth Screen (`/login`, `/register`):** Tata letak *split-screen* diagonal (`#0A0B0F` vs aksen aktif), validasi form real-time (`username` 3–30, `email`, `password` 8–72), tanpa menampilkan shell pemutar.
+1. **Auth Screen (`/login`, `/register`):** Tata letak *split-screen* berbingkai `#7C7C7C` (`#000000` branding pane vs `#121212` form pane) dengan CTA pill `#0000EE` / `#FFFFFF`, validasi form real-time (`username` 3–30, `email`, `password` 8–72), tanpa menampilkan shell pemutar.
 2. **Left Navigation Sidebar:** Navigasi utama (`Home`, `Search`, `Liked Tracks`), tombol `Buat Playlist (+)`, serta daftar playlist pengguna yang sekaligus berfungsi sebagai *Drop Target* saat pengguna menyeret lagu.
 3. **Home Feed (`/home`):** Hero *Trending Now*, grid horizontal/responsif *New Releases*, dan daftar *Recent Signals* (disembunyikan jika kosong).
 4. **Search & Genre Screen (`/search`):** Fokus otomatis dengan `Ctrl+K` / `/`, *debounce* `400 ms`, chip genre interaktif, tab filter (`All`/`Tracks`/`Artists`/`Albums`), dan hasil terkelompok.
@@ -274,7 +279,7 @@ sequenceDiagram
 
 ### 4.2 Penanganan Kesalahan & Ketahanan Offline
 - **Single-Flight `401` Refresh Lock:** Ketika beberapa *request* paralel menerima `401`, interceptor HTTP menahan permintaan lain dalam satu *Promise* `refreshPromise` tunggal agar `POST /auth/refresh` hanya dipanggil 1 kali.
-- **Offline Banner & Retry:** Listener `window.addEventListener('offline'/'online')` memunculkan banner kuning `#FFE600` (`"SIGNAL LOST — MENUNGGU KONEKSI"`). Entri `POST /tracks/{id}/play` yang gagal masuk ke `PendingPlayQueue` di `localStorage` dan dikirim ulang otomatis saat koneksi pulih.
+- **Offline Banner & Retry:** Listener `window.addEventListener('offline'/'online')` memunculkan `StatusBanner` bernada warning (`#FBBF24` pada latar gelap semitransparan) agar tetap memenuhi kontras WCAG. Entri `POST /tracks/{id}/play` yang gagal masuk ke `PendingPlayQueue` saat mode sinkronisasi remote aktif.
 - **Skip Aman `404`:** Jika berkas audio tidak ditemukan (`404`), engine menampilkan notifikasi singkat dan melompat otomatis ke trek berikutnya.
 
 ### 4.3 Rancangan Keamanan Web
@@ -294,13 +299,13 @@ sequenceDiagram
 | **TC-W04** | `FR-09`, `FR-19` | Persistent Player Bar, Theater Mode & OS Media Session | Audio tidak putus saat pindah rute; Theater Mode menampilkan visualizer `60 FPS`; tombol media keyboard/SMTC berfungsi. |
 | **TC-W05** | `FR-11`, `FR-12`, `FR-18` | Like, Context Menu & Drag-and-Drop Playlist | Klik-kanan & drag lagu ke sidebar playlist berhasil; duplikat ditolak `409`; drag-reorder tersimpan ke DB. |
 | **TC-W06** | `FR-13` | Akumulator Riwayat `>= 30s` & Idempotency | Seek melewati 30s tidak memicu `/play`; putar aktual `>= 30s` memicu tepat 1x dengan `client_play_id`. |
-| **TC-W07** | `FR-14`, `NFR-02` | Performa UI Kinetik & Ganti Tema `Cyan ↔ Crimson` | Pergantian tema instan; scroll tabel virtual & visualizer stabil `60 FPS`, `LCP <= 2,5s`, `CLS <= 0,1`. |
+| **TC-W07** | `FR-14`, `NFR-02` | Pergantian Tema Aksen (5 Tema) | Pengalih tema di `/settings` mengubah token `--voktra-accent`, `--voktra-on-accent`, dan `--voktra-accent-on-dark` secara instan; seluruh tema memenuhi `>= 4,5:1`. |
 | **TC-W08** | `NFR-05` | Offline, `403` URL Expiry, `404` & Autoplay Policy | Banner `"SIGNAL LOST"` tampil saat offline; `PendingPlayQueue` terkirim saat online; `403` refresh URL; reload tidak crash karena autoplay block. |
 | **TC-W09** | `FR-05` | Detail Artis & Detail Album | Metadata, daftar trek, dan *Play All* berfungsi penuh. |
 | **TC-W10** | `FR-08`, `FR-18` | Right Queue Panel & Reorder Antrean | Buka panel (`Q`), tambah/hapus/drag-reorder antrean tanpa memutus lagu aktif. |
 | **TC-W11** | `FR-15`, `FR-14` | Profil Pengguna & Sinkronisasi Tema Server | Profil menampilkan `username` & `email` benar; tema tersinkron dengan `GET /me` saat login di browser baru. |
-| **TC-W12** | `NFR-03`, `NFR-06` | Audit WCAG 2.1 AA, Keyboard Nav & Font Lokal | Kontras `#0A0B0F` di atas Cyan/Crimson/Yellow `>= 4,5:1`; seluruh aksi dapat diakses via `Tab` & `:focus-visible`; font `.woff2` lokal tampil. |
-| **TC-W13** | `NFR-07`, `NFR-08` | Lintas Browser & Responsivitas Desktop | Lulus di Chrome, Firefox, Safari/WebKit pada `1920×1080`, `1280×720`, `1024×768`, dan `768px` tanpa overflow. |
+| **TC-W12** | `NFR-03`, `NFR-06` | Audit WCAG 2.1 AA, Keyboard Nav & Font Fallback | Kontras seluruh pasangan warna di `DESIGN.md` `>= 4,5:1` (non-teks `>= 3:1`); fokus `2px solid #FFFFFF` terlihat; `<head>` bebas request font eksternal pemblokir render. |
+| **TC-W13** | `NFR-07`, `NFR-08` | Lintas Browser & Responsivitas Multi-Breakpoint | Lulus tanpa horizontal overflow (`scrollWidth === innerWidth`) pada `1440×900`, `1024×768`, `768×900`, `600×900`, dan `375×812`. |
 | **TC-W14** | `FR-20` | Koordinasi Multi-Tab (`BroadcastChannel`) | Memutar lagu di Tab 2 otomatis menjeda Tab 1; ganti tema/like di Tab 1 langsung muncul di Tab 2. |
 | **TC-W15** | `NFR-09`, `NFR-10` | Interoperabilitas API & Type Safety | `tsc --noEmit` & linter nol error; perubahan playlist/like di Web terlihat identik di VOKTRA Mobile. |
 | **TC-W16** | `FR-21` | Mode Demo / Mock Lokal | Aplikasi berjalan utuh tanpa backend aktif dengan banner `"DEMO MODE"` dan katalog lokal. |
@@ -314,4 +319,4 @@ sequenceDiagram
 | **Sprint 1** | Fondasi Proyek, Theme & Auth | Setup proyek sesuai Tech Stack terpilih, konfigurasi `tokens.css` + font `.woff2`, 3-Pane App Shell, HTTP client + `401` refresh lock, Auth (`/login`, `/register`), & Mode Demo (`FR-01`, `FR-02`, `FR-21`). |
 | **Sprint 2** | Eksplorasi, Search & Detail Katalog | Home Feed, Quick Search (`Ctrl+K`) + debounce + filter genre, halaman Detail Artis & Album, serta virtualisasi Track Data Table (`FR-03`–`FR-05`). |
 | **Sprint 3** | Web Audio Engine, Player Bar & OS Integration | `VoktraWebAudioEngine`, Persistent Player Bar, Volume/Mute, Theater Mode + Canvas Visualizer `60 FPS`, Right Queue Panel, `MediaSession` API, `BroadcastChannel`, & Pintasan Keyboard (`FR-06`–`FR-10`, `FR-16`, `FR-17`, `FR-19`, `FR-20`). |
-| **Sprint 4** | Pustaka, DnD, Ketahanan & QA Penuh | Liked Tracks, Playlist CRUD + Drag-and-Drop (`@dnd-kit`), Context Menu klik-kanan, pelacak 30s + `PendingPlayQueue`, toggle tema `Cyan ↔ Crimson`, dan eksekusi penuh `TC-W01` s.d. `TC-W16`. |
+| **Sprint 4** | Pustaka, DnD, Ketahanan & QA Penuh | Liked Tracks, Playlist CRUD + Drag-and-Drop / Move Up-Down, pelacak 30s, pengalih 5 tema aksen di `/settings` (diselaraskan ke `DESIGN.md` pada Task 8), dan eksekusi `TC-W01` s.d. `TC-W16`. |

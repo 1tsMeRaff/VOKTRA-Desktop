@@ -167,7 +167,7 @@ export function QuickSearchModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#09090B]/80 flex items-start justify-center p-4 md:pt-20"
+      className="fixed inset-0 z-50 bg-[#000000]/80 flex items-start justify-center p-4 md:pt-20"
       data-testid="quick-search-backdrop"
       onClick={(event) => {
         if (event.target === event.currentTarget) {
@@ -181,10 +181,10 @@ export function QuickSearchModal({
         aria-modal="true"
         aria-label="Pencarian cepat katalog"
         onKeyDown={handleKeyDown}
-        className="w-full max-w-2xl rounded-lg border border-[#6B6B76] voktra-glass shadow-lg overflow-hidden"
+        className="w-full max-w-2xl rounded-[8px] border border-[#7C7C7C] bg-[#000000] overflow-hidden"
       >
-        <div className="px-4 py-3 border-b border-white/[0.08] flex items-center gap-3">
-          <Search className="w-4 h-4 shrink-0 text-[#A1A1AA]" aria-hidden="true" />
+        <div className="px-4 py-3 border-b border-[#292929] flex items-center gap-3 focus-within:bg-[#121212]">
+          <Search className="w-4 h-4 shrink-0 text-[#B3B3B3]" aria-hidden="true" />
           <label htmlFor="quick-search-input" className="sr-only">
             Cari trek, album, artis, atau playlist
           </label>
@@ -195,21 +195,21 @@ export function QuickSearchModal({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Ketik minimal 2 karakter (trek, Artist, Album, Playlist)..."
-            className="flex-1 min-w-0 min-h-11 bg-transparent text-[#F4F4F5] text-sm placeholder:text-[#A1A1AA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5] rounded"
+            className="flex-1 min-w-0 min-h-11 bg-transparent px-2 text-[#FFFFFF] text-sm font-medium placeholder:text-[#B3B3B3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF] rounded-[4px]"
           />
           <button
             type="button"
             onClick={onClose}
             aria-label="Tutup pencarian cepat"
-            className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] transition-colors hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+            className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-full border border-[#7C7C7C] bg-[#121212] text-[#FFFFFF] transition-colors voktra-motion-fast hover:bg-[#181818] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
-        <div className="max-h-[380px] overflow-y-auto p-3.5 space-y-2.5">
+        <div className="max-h-[380px] overflow-y-auto p-3.5 space-y-2.5 bg-[#121212]">
           {query.trim().length < 2 ? (
-            <p className="px-1 text-xs text-[#A1A1AA]">
+            <p className="px-1 text-xs text-[#B3B3B3]">
               Tekan panah atas/bawah untuk memilih, Enter untuk membuka, Esc untuk menutup.
             </p>
           ) : null}
@@ -222,8 +222,8 @@ export function QuickSearchModal({
               className="space-y-2"
             >
               <span className="sr-only">Mencari katalog...</span>
-              <div className="h-11 rounded-md border border-white/[0.08] bg-[#18181D] animate-pulse" />
-              <div className="h-11 rounded-md border border-white/[0.08] bg-[#18181D] animate-pulse" />
+              <div className="h-11 rounded-[8px] border border-[#292929] bg-[#000000] animate-pulse" />
+              <div className="h-11 rounded-[8px] border border-[#292929] bg-[#000000] animate-pulse" />
             </div>
           ) : null}
 
@@ -238,8 +238,8 @@ export function QuickSearchModal({
           ) : null}
 
           {!isFetching && !isError && debouncedQuery.length >= 2 && flatItems.length === 0 ? (
-            <div className="rounded-md bg-[#18181D] p-5 text-center">
-              <p className="text-xs font-medium text-[#A1A1AA]">
+            <div className="rounded-[8px] bg-[#000000] border border-[#292929] p-5 text-center">
+              <p className="text-xs font-medium text-[#B3B3B3]">
                 Tidak ada hasil untuk &quot;{debouncedQuery}&quot;
               </p>
             </div>
@@ -257,17 +257,17 @@ export function QuickSearchModal({
                       aria-selected={isActive}
                       onMouseEnter={() => setActiveIndex(index)}
                       onClick={() => void executeItem(item)}
-                      className={`w-full min-h-11 text-left rounded-md border px-3.5 py-2.5 flex items-center justify-between gap-3 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5] ${
+                      className={`w-full min-h-11 text-left rounded-[8px] border px-3.5 py-2.5 flex items-center justify-between gap-3 transition-colors voktra-motion-fast focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF] ${
                         isActive
-                          ? 'border-[#6B6B76] bg-white/[0.08]'
-                          : 'border-transparent hover:bg-white/[0.04]'
+                          ? 'border-[#7C7C7C] bg-[#181818]'
+                          : 'border-transparent hover:bg-[#000000]'
                       }`}
                     >
                       <div className="min-w-0">
-                        <p className="text-sm font-medium text-[#F4F4F5] truncate">
+                        <p className="text-sm font-semibold text-[#FFFFFF] truncate">
                           {item.label}
                         </p>
-                        <p className="text-xs text-[#A1A1AA] truncate">
+                        <p className="text-xs text-[#B3B3B3] truncate">
                           {item.sublabel}
                         </p>
                       </div>
@@ -282,8 +282,8 @@ export function QuickSearchModal({
           ) : null}
         </div>
 
-        <div className="px-4 py-3 border-t border-white/[0.08] bg-[#121216] flex items-center justify-between gap-3">
-          <span className="text-[11px] text-[#A1A1AA]">
+        <div className="px-4 py-3 border-t border-[#292929] bg-[#000000] flex items-center justify-between gap-3">
+          <span className="text-[11px] text-[#B3B3B3]">
             Pintasan: Ctrl+K / Esc
           </span>
           <button
@@ -296,7 +296,7 @@ export function QuickSearchModal({
                 search: targetQuery ? { q: targetQuery } : {},
               });
             }}
-            className="min-h-11 rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] px-4 py-1.5 text-xs font-medium transition-colors hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+            className="min-h-11 rounded-full border border-[#7C7C7C] bg-[#121212] text-[#FFFFFF] px-5 py-1.5 text-xs font-semibold transition-colors voktra-motion-fast hover:bg-[#181818] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
           >
             Buka Halaman Jelajah
           </button>

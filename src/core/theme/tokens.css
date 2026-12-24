@@ -1,26 +1,44 @@
 @import "tailwindcss";
 
 :root {
-  --bg-base: #09090B;
-  --bg-elevated: #121216;
-  --bg-surface: #18181D;
-  --bg-glass: rgba(18, 18, 22, 0.88);
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-hover: rgba(255, 255, 255, 0.16);
-  --border-control: #6B6B76;
-  --text-primary: #F4F4F5;
-  --text-secondary: #A1A1AA;
+  --bg-base: #121212;
+  --bg-surface: #000000;
+  --bg-elevated: #181818;
+  --border-subtle: #292929;
+  --border-control: #7C7C7C;
+  --text-primary: #FFFFFF;
+  --text-secondary: #B3B3B3;
 
-  --voktra-accent: #22D3EE;
-  --voktra-on-accent: #09090B;
+  --voktra-accent: #0000EE;
+  --voktra-on-accent: #FFFFFF;
+  --voktra-accent-on-dark: #FFFFFF;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-9: 36px;
+  --space-10: 40px;
+  --space-12: 48px;
 
   --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 10px;
-  --radius-xl: 14px;
+  --radius-md: 8px;
+  --radius-lg: 50px;
+  --radius-xl: 500px;
   --radius-pill: 9999px;
 
-  --ease-out-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --shadow-card: rgb(18, 18, 18) 0px 1px 0px 0px, rgb(124, 124, 124) 0px 0px 0px 1px inset;
+  --shadow-elevated: rgb(18, 18, 18) 0px 1px 0px 0px, rgb(124, 124, 124) 0px 0px 0px 1px inset;
+
+  --motion-fast: 100ms;
+  --motion-base: 220ms;
+  --motion-slow: 500ms;
+  --ease-spotify: cubic-bezier(0.3, 0, 0, 1);
+
+  --font-spotify: SpotifyMixUI, CircularSp-Arab, CircularSp-Hebr, CircularSp-Cyrl, CircularSp-Grek, CircularSp-Deva, "Helvetica Neue", helvetica, arial, "Hiragino Sans", "Hiragino Kaku Gothic ProN", Meiryo, "MS Gothic", sans-serif;
 }
 
 @layer base {
@@ -41,30 +59,55 @@
   select:disabled {
     cursor: not-allowed;
   }
+
+  :where(a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: 2px solid var(--text-primary);
+    outline-offset: 2px;
+  }
 }
 
 body {
   background-color: var(--bg-base);
   color: var(--text-primary);
-  font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  font-family: var(--font-spotify);
+  font-size: 16px;
+  line-height: 1.5;
 }
 
 input:-webkit-autofill,
 input:-webkit-autofill:hover,
 input:-webkit-autofill:focus,
 input:autofill {
-  -webkit-box-shadow: 0 0 0 1000px #18181D inset;
-  box-shadow: 0 0 0 1000px #18181D inset;
-  -webkit-text-fill-color: #F4F4F5;
-  caret-color: #F4F4F5;
+  -webkit-box-shadow: 0 0 0 1000px #000000 inset;
+  box-shadow: 0 0 0 1000px #000000 inset;
+  -webkit-text-fill-color: #FFFFFF;
+  caret-color: #FFFFFF;
   transition: background-color 9999s ease-in-out 0s;
 }
 
-.voktra-glass {
-  background-color: var(--bg-glass);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
-  backdrop-filter: blur(18px) saturate(150%);
+.voktra-card {
+  background-color: var(--bg-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.voktra-elevated {
+  background-color: var(--bg-surface);
+  box-shadow: var(--shadow-elevated);
+}
+
+.voktra-motion-fast {
+  transition-duration: var(--motion-fast);
+  transition-timing-function: var(--ease-spotify);
+}
+
+.voktra-motion-base {
+  transition-duration: var(--motion-base);
+  transition-timing-function: var(--ease-spotify);
+}
+
+.voktra-motion-slow {
+  transition-duration: var(--motion-slow);
+  transition-timing-function: var(--ease-spotify);
 }
 
 .voktra-heading {
@@ -85,12 +128,12 @@ input:autofill {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.14);
+  background: #292929;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.24);
+  background: #7C7C7C;
 }
 
 @media (prefers-reduced-motion: reduce) {

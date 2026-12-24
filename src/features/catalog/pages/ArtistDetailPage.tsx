@@ -56,7 +56,7 @@ export function ArtistDetailPage({
         />
         <Link
           to="/"
-          className="inline-flex items-center min-h-11 rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] px-4 py-2 text-xs font-medium hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+          className="inline-flex items-center min-h-11 rounded-full border border-[#7C7C7C] bg-[#121212] text-[#FFFFFF] px-5 py-2 text-xs font-semibold hover:bg-[#181818] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
         >
           Kembali ke Beranda
         </Link>
@@ -65,8 +65,8 @@ export function ArtistDetailPage({
   }
 
   return (
-    <div className="space-y-7">
-      <SurfaceCard className="p-6 md:p-8 flex flex-wrap items-center gap-6 rounded-lg">
+    <div className="space-y-8">
+      <SurfaceCard className="p-6 md:p-8 flex flex-wrap items-center gap-6">
         <ArtworkFrame
           src={data.imageUrl}
           alt={data.name}
@@ -77,10 +77,10 @@ export function ArtistDetailPage({
           priority
         />
         <div className="space-y-2 max-w-2xl">
-          <h1 className="text-2xl md:text-4xl font-semibold tracking-[-0.025em] text-[#F4F4F5]">
+          <h1 className="text-[clamp(1.5rem,3vw,2.375rem)] font-bold tracking-[-0.025em] leading-tight text-[#FFFFFF]">
             {data.name}
           </h1>
-          {data.bio ? <p className="text-sm text-[#A1A1AA]">{data.bio}</p> : null}
+          {data.bio ? <p className="text-sm text-[#B3B3B3]">{data.bio}</p> : null}
         </div>
       </SurfaceCard>
 
@@ -99,13 +99,13 @@ export function ArtistDetailPage({
 
       <section aria-label="Diskografi album" className="space-y-3">
         <SectionHeader title={`Diskografi (${data.albums.length})`} />
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 min-[600px]:grid-cols-2 lg:grid-cols-3 gap-4">
           {data.albums.map((album) => (
             <Link
               key={album.id}
               to="/albums/$albumId"
               params={{ albumId: album.id }}
-              className="block rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+              className="block rounded-[8px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
             >
               <SurfaceCard interactive className="p-4 flex items-center gap-3.5">
                 <ArtworkFrame
@@ -113,15 +113,15 @@ export function ArtistDetailPage({
                   fallbackSrcs={album.coverFallbackUrls}
                   alt={album.title}
                   sizeClass="w-12 h-12"
-                  roundedClass="rounded-md"
+                  roundedClass="rounded-[4px]"
                   width={48}
                   height={48}
                 />
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-[#F4F4F5] truncate">
+                  <p className="text-sm font-bold text-[#FFFFFF] truncate">
                     {album.title}
                   </p>
-                  <p className="text-xs text-[#A1A1AA] tabular-nums mt-0.5">
+                  <p className="text-xs text-[#B3B3B3] tabular-nums mt-0.5">
                     {album.releaseYear ?? '-'}
                   </p>
                 </div>

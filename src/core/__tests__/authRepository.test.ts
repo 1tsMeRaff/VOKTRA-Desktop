@@ -168,7 +168,7 @@ describe('RemoteAuthRepository — Runtime DTO Validation & Fallback', () => {
       deviceInfo: 'vitest',
     });
 
-    expect(result.user.accentTheme).toBe('cyan');
+    expect(result.user.accentTheme).toBe('blue');
     expect(tokenStore.getAccessToken()).toBe('remote-jwt-1');
 
     await expect(repo.refreshSession()).rejects.toMatchObject({

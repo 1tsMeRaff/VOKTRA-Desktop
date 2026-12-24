@@ -23,6 +23,8 @@ import {
   contrastRatio,
   ElectricCyanTheme,
   RebelCrimsonTheme,
+  resolveReadableOnDark,
+  SpotifyBlueTheme,
   ThemeRegistry,
 } from '../theme/themeStrategies';
 
@@ -86,19 +88,37 @@ describe('OCP & LSP — RepeatStrategyRegistry (FR-07)', () => {
 });
 
 describe('OCP, LSP & WCAG 2.1 AA — ThemeRegistry (FR-14, NFR-03)', () => {
-  it('enforces >= 4.5:1 contrast across all Modern Minimalist Dark color pairs', () => {
+  it('enforces >= 4.5:1 contrast across all Spotify alpha and accent theme color pairs', () => {
+    expect(contrastRatio(VOKTRA_COLORS.onPrimaryBlue, VOKTRA_COLORS.primaryBlue)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(VOKTRA_COLORS.onAccent, VOKTRA_COLORS.electricCyan)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(VOKTRA_COLORS.onAccent, VOKTRA_COLORS.rebelCrimson)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(VOKTRA_COLORS.onAccent, VOKTRA_COLORS.signalYellow)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(VOKTRA_COLORS.onAccent, VOKTRA_COLORS.monochromeSilver)).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(VOKTRA_COLORS.pureWhite, VOKTRA_COLORS.obsidianBlack)).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(VOKTRA_COLORS.pureWhite, VOKTRA_COLORS.darkSurface)).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(VOKTRA_COLORS.mutedSlate, VOKTRA_COLORS.obsidianBlack)).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(VOKTRA_COLORS.mutedSlate, VOKTRA_COLORS.darkSurface)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(VOKTRA_COLORS.pureWhite, VOKTRA_COLORS.background)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(VOKTRA_COLORS.pureWhite, VOKTRA_COLORS.surface)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(VOKTRA_COLORS.mutedSlate, VOKTRA_COLORS.background)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(VOKTRA_COLORS.mutedSlate, VOKTRA_COLORS.surface)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(VOKTRA_COLORS.borderControl, VOKTRA_COLORS.background)).toBeGreaterThanOrEqual(3.0);
+    expect(contrastRatio(VOKTRA_COLORS.borderControl, VOKTRA_COLORS.surface)).toBeGreaterThanOrEqual(3.0);
+    expect(resolveReadableOnDark(VOKTRA_COLORS.primaryBlue, VOKTRA_COLORS.background)).toBe(VOKTRA_COLORS.pureWhite);
+    expect(resolveReadableOnDark(VOKTRA_COLORS.electricCyan, VOKTRA_COLORS.background)).toBe(VOKTRA_COLORS.electricCyan);
   });
 
-  it('rejects theme registration that violates WCAG AA contrast or invalid hex (anti-NaN)', () => {
-    const registry = new ThemeRegistry([new ElectricCyanTheme(), new RebelCrimsonTheme()]);
+  it('defaults to SpotifyBlueTheme and rejects theme registration violating WCAG AA or invalid hex', () => {
+    const registry = new ThemeRegistry([
+      new SpotifyBlueTheme(),
+      new ElectricCyanTheme(),
+      new RebelCrimsonTheme(),
+    ]);
+    expect(registry.resolve(undefined).key).toBe('blue');
+    expect(() =>
+      registry.register({
+        key: 'blue',
+        displayName: 'Bad Muted On Blue',
+        accentHex: VOKTRA_COLORS.primaryBlue,
+        onAccentHex: VOKTRA_COLORS.mutedSlate,
+      }),
+    ).toThrow(DomainValidationError);
     expect(() =>
       registry.register({
         key: 'cyan',
@@ -132,6 +152,18 @@ describe('DIP — CoreContainer & Environment Config', () => {
     });
     expect(audiusEnv.catalogMode).toBe('audius');
     expect(audiusEnv.audiusApiBaseUrl).toBe('https://api.audius.co/v1');
+
+    const sameOriginEnv = loadAppEnv({
+      PROD: true,
+      VITE_USE_MOCK_API: 'false',
+      VITE_CATALOG_MODE: 'audius',
+      VITE_API_BASE_URL: '/api/v1/',
+    });
+    expect(sameOriginEnv.apiBaseUrl).toBe('/api/v1');
+
+    expect(() =>
+      loadAppEnv({ VITE_API_BASE_URL: '//evil.example/api/v1' }),
+    ).toThrow(DomainValidationError);
 
     expect(() =>
       loadAppEnv({ VITE_AUDIUS_API_BASE_URL: 'ftp://invalid.audius.co' }),

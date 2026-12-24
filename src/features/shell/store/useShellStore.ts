@@ -26,7 +26,7 @@ function getDefaultRightPaneOpen(): boolean {
   return window.innerWidth >= 1024;
 }
 
-export function createShellStore(initialTheme: AccentThemeKey = 'cyan') {
+export function createShellStore(initialTheme: AccentThemeKey = 'blue') {
   return create<ShellState>((set) => ({
     isSidebarCollapsed: false,
     isMobileNavOpen: false,

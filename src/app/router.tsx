@@ -65,8 +65,8 @@ function RouteFallback() {
       className="space-y-4 animate-pulse"
     >
       <span className="sr-only">Memuat halaman...</span>
-      <div className="h-40 rounded-lg border border-white/[0.08] bg-[#121216]" />
-      <div className="h-12 rounded-md border border-white/[0.06] bg-[#121216]" />
+      <div className="h-40 rounded-[8px] voktra-card" />
+      <div className="h-12 rounded-[8px] bg-[#000000] border border-[#292929]" />
     </div>
   );
 }

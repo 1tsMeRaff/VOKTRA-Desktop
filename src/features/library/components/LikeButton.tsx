@@ -48,14 +48,14 @@ export function LikeButton({
             },
           );
         }}
-        className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-md transition-colors hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+        className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-full transition-colors voktra-motion-fast hover:bg-[#181818] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
         style={{
-          color: isLiked ? 'var(--voktra-accent)' : '#A1A1AA',
+          color: isLiked ? 'var(--voktra-accent-on-dark)' : '#B3B3B3',
         }}
       >
         <Heart
           className="w-4 h-4"
-          fill={isLiked ? 'var(--voktra-accent)' : 'none'}
+          fill={isLiked ? 'var(--voktra-accent-on-dark)' : 'none'}
           aria-hidden="true"
         />
       </button>

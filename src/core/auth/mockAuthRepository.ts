@@ -25,7 +25,7 @@ const GUEST_USER: UserSummary = {
   username: 'Tamu',
   email: 'tamu@voktra.local',
   avatarUrl: null,
-  accentTheme: 'cyan',
+  accentTheme: 'blue',
 };
 
 export class MockAuthRepository implements IAuthRepository {
@@ -43,7 +43,7 @@ export class MockAuthRepository implements IAuthRepository {
           username: 'rafi_voktra',
           email: 'rafi@voktra.app',
           avatarUrl: null,
-          accentTheme: 'cyan',
+          accentTheme: 'blue',
         },
         password: 'Voktra2026',
       },
@@ -122,7 +122,7 @@ export class MockAuthRepository implements IAuthRepository {
       username,
       email,
       avatarUrl: null,
-      accentTheme: 'cyan',
+      accentTheme: 'blue',
     };
 
     this.users.push({ user: newUser, password });

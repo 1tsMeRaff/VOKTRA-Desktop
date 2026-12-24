@@ -33,6 +33,23 @@ export function contrastRatio(foregroundHex: string, backgroundHex: string): num
   return (lighter + 0.05) / (darker + 0.05);
 }
 
+export function resolveReadableOnDark(
+  preferredHex: string,
+  darkSurfaceHex: string = VOKTRA_COLORS.background,
+  minRatio = 4.5,
+): string {
+  return contrastRatio(preferredHex, darkSurfaceHex) >= minRatio
+    ? preferredHex
+    : VOKTRA_COLORS.pureWhite;
+}
+
+export class SpotifyBlueTheme implements IAccentThemeStrategy {
+  readonly key: AccentThemeKey = 'blue';
+  readonly displayName = 'Electric Blue';
+  readonly accentHex = VOKTRA_COLORS.primaryBlue;
+  readonly onAccentHex = VOKTRA_COLORS.onPrimaryBlue;
+}
+
 export class ElectricCyanTheme implements IAccentThemeStrategy {
   readonly key: AccentThemeKey = 'cyan';
   readonly displayName = 'Glacier Cyan';
@@ -82,10 +99,13 @@ export class ThemeRegistry {
   }
 
   resolve(rawKey: string | null | undefined): IAccentThemeStrategy {
-    const fallback = this.themes.get('cyan');
+    const fallback =
+      this.themes.get('blue') ??
+      this.themes.get('cyan') ??
+      this.themes.values().next().value;
     if (!rawKey) {
       if (!fallback) {
-        throw new DomainValidationError('theme', 'Tema default cyan belum terdaftar.');
+        throw new DomainValidationError('theme', 'Tema default belum terdaftar.');
       }
       return fallback;
     }

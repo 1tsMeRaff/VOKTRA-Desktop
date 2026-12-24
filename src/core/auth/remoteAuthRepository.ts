@@ -22,6 +22,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 const VALID_ACCENT_THEMES: ReadonlySet<AccentThemeKey> = new Set([
+  'blue',
   'cyan',
   'crimson',
   'amber',
@@ -32,7 +33,7 @@ function normalizeAccentTheme(value: unknown): AccentThemeKey {
   if (typeof value === 'string' && VALID_ACCENT_THEMES.has(value as AccentThemeKey)) {
     return value as AccentThemeKey;
   }
-  return 'cyan';
+  return 'blue';
 }
 
 function parseUserSummaryDto(raw: unknown): UserSummary {

@@ -53,12 +53,12 @@ Sistem terbuka untuk ekstensi, tetapi tertutup untuk modifikasi kode inti yang s
 - **Anti-Pattern yang Dilarang:** Percabangan `if/else` atau `switch` bertingkat berbasis tipe (`instanceof` / string literal) yang tersebar di banyak file untuk menghitung perilaku *Repeat* atau *Accent Theme*.
 - **Solusi VOKTRA-Desktop:**
   - `IRepeatStrategy` (`OffRepeatStrategy`, `OneRepeatStrategy`, `AllRepeatStrategy`) dikelola melalui `RepeatStrategyRegistry`. Menambah mode baru (misal `SmartShuffleRepeat`) cukup mendaftarkan kelas strategi baru tanpa mengubah pemanggil.
-  - `IAccentThemeStrategy` (`ElectricCyanTheme`, `RebelCrimsonTheme`) dikelola melalui `ThemeRegistry`. Menambah tema aksen baru (misal `SignalYellowTheme`) cukup mendaftarkan implementasi baru.
+  - `IAccentThemeStrategy` (`SpotifyBlueTheme`, `ElectricCyanTheme`, `RebelCrimsonTheme`, `StudioAmberTheme`, `MonochromeSilverTheme`) dikelola melalui `ThemeRegistry`. Menambah tema aksen baru cukup mendaftarkan implementasi baru.
 
 ### 3.3 Liskov Substitution Principle (LSP)
 Setiap implementasi/subclass dapat menggantikan kontrak induknya tanpa merusak perilaku yang diharapkan pemanggil:
 - Seluruh implementasi `IRepeatStrategy` menjamin kontrak `nextIndex(currentIndex, queueLength)` mengembalikan `number` valid (`0 <= idx < queueLength`) atau `null` jika selesai/kosong—tidak pernah melempar *out-of-bounds*.
-- Seluruh implementasi `IAccentThemeStrategy` menjamin properti `onAccent === '#0A0B0F'` dan `contrastRatio(onAccent, accentHex) >= 4.5` (kepatuhan WCAG 2.1 AA).
+- Seluruh implementasi `IAccentThemeStrategy` menentukan pasangan `accentHex` + `onAccentHex` masing-masing (mis. `#FFFFFF` di `#0000EE` untuk `SpotifyBlueTheme`, `#000000` untuk aksen terang) dan menjamin `contrastRatio(onAccentHex, accentHex) >= 4.5` (kepatuhan WCAG 2.1 AA, lihat [DESIGN.md](../DESIGN.md)).
 - `MockAuthRepository` dan `RemoteAuthRepository` mematuhi kontrak `IAuthRepository` secara identik sehingga dapat ditukar transparan melalui *Dependency Injection*.
 
 ### 3.4 Interface Segregation Principle (ISP)

@@ -88,14 +88,14 @@ export function ExplorePage({
   const showPlaylists = activeFilter === 'all' || activeFilter === 'playlists';
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-4 pb-4 border-b border-white/[0.08]">
-        <h1 className="text-2xl md:text-3xl font-semibold tracking-[-0.025em] text-[#F4F4F5]">
+    <div className="space-y-8">
+      <div className="space-y-4 pb-5 border-b border-[#292929]">
+        <h1 className="text-[clamp(1.5rem,2.6vw,2.125rem)] font-bold tracking-[-0.025em] text-[#FFFFFF]">
           Jelajah &amp; Pencarian
         </h1>
 
-        <div className="min-h-11 rounded-md border border-[#6B6B76] bg-[#18181D] px-3.5 py-2 flex items-center gap-3 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#F4F4F5]">
-          <Search className="w-4 h-4 text-[#A1A1AA] shrink-0" aria-hidden="true" />
+        <div className="min-h-12 rounded-[500px] border border-[#7C7C7C] bg-[#000000] px-4 py-2 flex items-center gap-3 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#FFFFFF]">
+          <Search className="w-4 h-4 text-[#B3B3B3] shrink-0" aria-hidden="true" />
           <label htmlFor="explore-search-input" className="sr-only">
             Cari di katalog VOKTRA
           </label>
@@ -105,7 +105,7 @@ export function ExplorePage({
             value={query}
             onChange={(e) => handleQueryChange(e.target.value)}
             placeholder="Cari lagu, artis, album, atau playlist (min 2 karakter)..."
-            className="w-full bg-transparent text-[#F4F4F5] text-sm placeholder:text-[#A1A1AA] focus:outline-none"
+            className="w-full bg-transparent text-[#FFFFFF] text-sm font-medium placeholder:text-[#B3B3B3] focus:outline-none"
           />
         </div>
 
@@ -118,10 +118,10 @@ export function ExplorePage({
                 type="button"
                 aria-pressed={isSelected}
                 onClick={() => setActiveFilter(tab.id)}
-                className={`min-h-11 rounded-md border px-4 py-2 text-xs font-medium cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5] ${
+                className={`min-h-11 rounded-full border px-5 py-2 text-xs font-semibold cursor-pointer transition-colors voktra-motion-fast focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF] ${
                   isSelected
                     ? 'border-transparent'
-                    : 'border-[#6B6B76] bg-[#18181D] text-[#A1A1AA] hover:text-[#F4F4F5] hover:bg-white/[0.06]'
+                    : 'border-[#7C7C7C] bg-[#000000] text-[#B3B3B3] hover:text-[#FFFFFF] hover:bg-[#181818]'
                 }`}
                 style={
                   isSelected
@@ -141,7 +141,7 @@ export function ExplorePage({
 
       {query.trim().length < 2 ? (
         <SurfaceCard className="p-6">
-          <p className="text-sm text-[#A1A1AA]">
+          <p className="text-sm text-[#B3B3B3]">
             Masukkan minimal 2 karakter untuk memulai pencarian katalog, atau tekan Ctrl+K kapan saja.
           </p>
         </SurfaceCard>
@@ -153,11 +153,11 @@ export function ExplorePage({
           role="status"
           aria-busy="true"
           aria-label="Mencari katalog"
-          className="space-y-2.5"
+          className="space-y-2"
         >
           <span className="sr-only">Mencari katalog...</span>
-          <div className="h-14 rounded-md border border-white/[0.06] bg-[#121216] animate-pulse" />
-          <div className="h-14 rounded-md border border-white/[0.06] bg-[#121216] animate-pulse" />
+          <div className="h-14 rounded-[8px] bg-[#000000] border border-[#292929] animate-pulse" />
+          <div className="h-14 rounded-[8px] bg-[#000000] border border-[#292929] animate-pulse" />
         </div>
       ) : null}
 
@@ -173,7 +173,7 @@ export function ExplorePage({
 
       {!isFetching && !isError && debouncedQuery.length >= 2 && totalMatches === 0 ? (
         <SurfaceCard className="p-8 text-center">
-          <p className="text-sm font-medium text-[#F4F4F5]">
+          <p className="text-sm font-semibold text-[#FFFFFF]">
             Tidak ditemukan hasil untuk &quot;{debouncedQuery}&quot;
           </p>
         </SurfaceCard>
@@ -182,16 +182,16 @@ export function ExplorePage({
       {showTracks && tracks.length > 0 ? (
         <section aria-label="Hasil trek" className="space-y-3">
           <SectionHeader title={`Trek (${tracks.length})`} />
-          <div className="space-y-1">
+          <div className="divide-y divide-[#292929] border-t border-b border-[#292929]">
             {tracks.map((track) => {
               const isSelected = (currentTrack?.id ?? selectedTrack?.id) === track.id;
               return (
                 <div
                   key={track.id}
-                  className={`rounded-md border px-3.5 py-2 flex items-center justify-between gap-4 transition-colors ${
+                  className={`px-3 min-[600px]:px-4 py-2 flex items-center justify-between gap-3 transition-colors voktra-motion-fast ${
                     isSelected
-                      ? 'border-[#6B6B76] bg-white/[0.08]'
-                      : 'border-transparent hover:bg-white/[0.04]'
+                      ? 'bg-[#181818]'
+                      : 'hover:bg-[#181818]/70'
                   }`}
                 >
                   <button
@@ -201,7 +201,7 @@ export function ExplorePage({
                       selectTrack(track);
                       void playTrack(track, tracks);
                     }}
-                    className="flex-1 min-w-0 min-h-11 rounded-md text-left flex items-center justify-between gap-4 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+                    className="flex-1 min-w-0 min-h-11 rounded-[4px] text-left flex items-center justify-between gap-4 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <ArtworkFrame
@@ -209,20 +209,20 @@ export function ExplorePage({
                         fallbackSrcs={track.album.coverFallbackUrls}
                         alt={track.album.title}
                         sizeClass="w-10 h-10"
-                        roundedClass="rounded-md"
+                        roundedClass="rounded-[4px]"
                         width={40}
                         height={40}
                       />
                       <div className="min-w-0">
-                        <p className="text-sm font-medium text-[#F4F4F5] truncate">
+                        <p className="text-sm font-semibold text-[#FFFFFF] truncate">
                           {track.title}
                         </p>
-                        <p className="text-xs text-[#A1A1AA] truncate">
+                        <p className="text-xs font-normal text-[#B3B3B3] truncate">
                           {track.artist.name} · {track.album.title}
                         </p>
                       </div>
                     </div>
-                    <span className="text-xs font-medium tabular-nums text-[#A1A1AA] shrink-0">
+                    <span className="text-xs font-medium tabular-nums text-[#B3B3B3] shrink-0">
                       {formatDurationMs(track.durationMs)}
                     </span>
                   </button>
@@ -240,13 +240,13 @@ export function ExplorePage({
       {showAlbums && albums.length > 0 ? (
         <section aria-label="Hasil album" className="space-y-3">
           <SectionHeader title={`Album (${albums.length})`} />
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 min-[600px]:grid-cols-2 lg:grid-cols-3 gap-4">
             {albums.map((album) => (
               <Link
                 key={album.id}
                 to="/albums/$albumId"
                 params={{ albumId: album.id }}
-                className="block rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+                className="block rounded-[8px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
               >
                 <SurfaceCard interactive className="p-4 flex items-center gap-3.5">
                   <ArtworkFrame
@@ -254,15 +254,15 @@ export function ExplorePage({
                     fallbackSrcs={album.coverFallbackUrls}
                     alt={album.title}
                     sizeClass="w-12 h-12"
-                    roundedClass="rounded-md"
+                    roundedClass="rounded-[4px]"
                     width={48}
                     height={48}
                   />
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-[#F4F4F5] truncate">
+                    <p className="text-sm font-bold text-[#FFFFFF] truncate">
                       {album.title}
                     </p>
-                    <p className="text-xs text-[#A1A1AA] mt-0.5 tabular-nums">
+                    <p className="text-xs text-[#B3B3B3] mt-0.5 tabular-nums">
                       Rilis {album.releaseYear ?? '-'}
                     </p>
                   </div>
@@ -276,13 +276,13 @@ export function ExplorePage({
       {showArtists && artists.length > 0 ? (
         <section aria-label="Hasil artis" className="space-y-3">
           <SectionHeader title={`Artist (${artists.length})`} />
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 min-[600px]:grid-cols-2 lg:grid-cols-3 gap-4">
             {artists.map((artist) => (
               <Link
                 key={artist.id}
                 to="/artists/$artistId"
                 params={{ artistId: artist.id }}
-                className="block rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+                className="block rounded-[8px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
               >
                 <SurfaceCard interactive className="p-4 flex items-center gap-3.5">
                   <ArtworkFrame
@@ -293,7 +293,7 @@ export function ExplorePage({
                     width={48}
                     height={48}
                   />
-                  <p className="text-sm font-semibold text-[#F4F4F5] truncate">
+                  <p className="text-sm font-bold text-[#FFFFFF] truncate">
                     {artist.name}
                   </p>
                 </SurfaceCard>
@@ -306,28 +306,28 @@ export function ExplorePage({
       {showPlaylists && playlists.length > 0 ? (
         <section aria-label="Hasil playlist" className="space-y-3">
           <SectionHeader title={`Playlist (${playlists.length})`} />
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 min-[600px]:grid-cols-2 lg:grid-cols-3 gap-4">
             {playlists.map((playlist) => (
               <Link
                 key={playlist.id}
                 to="/playlists/$playlistId"
                 params={{ playlistId: playlist.id }}
-                className="block rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+                className="block rounded-[8px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
               >
                 <SurfaceCard interactive className="p-4 flex items-center gap-3.5">
                   <ArtworkFrame
                     src={playlist.coverUrl}
                     alt={playlist.title}
                     sizeClass="w-12 h-12"
-                    roundedClass="rounded-md"
+                    roundedClass="rounded-[4px]"
                     width={48}
                     height={48}
                   />
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-[#F4F4F5] truncate">
+                    <p className="text-sm font-bold text-[#FFFFFF] truncate">
                       {playlist.title}
                     </p>
-                    <p className="text-xs text-[#A1A1AA] mt-0.5 tabular-nums">
+                    <p className="text-xs text-[#B3B3B3] mt-0.5 tabular-nums">
                       {playlist.trackCount} Trek
                     </p>
                   </div>

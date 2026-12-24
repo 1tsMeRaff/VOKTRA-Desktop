@@ -64,36 +64,36 @@ export class AppErrorBoundary extends Component<
     }
 
     return (
-      <main className="min-h-dvh bg-[#09090B] text-[#F4F4F5] flex items-center justify-center p-6">
+      <main className="min-h-dvh bg-[#121212] text-[#FFFFFF] flex items-center justify-center p-6">
         <section
           role="alert"
-          className="w-full max-w-xl rounded-lg border border-white/[0.08] bg-[#121216] p-8 space-y-5"
+          className="w-full max-w-xl rounded-[8px] voktra-card p-8 space-y-5"
         >
-          <div className="inline-flex items-center rounded-full border border-[#FB7185]/40 bg-[#FB7185]/15 text-[#FB7185] px-3 py-1 text-xs font-medium">
+          <div className="inline-flex items-center rounded-full border border-[#FB7185] bg-[#FB7185]/15 text-[#FB7185] px-3 py-1 text-xs font-semibold">
             Error Aplikasi
           </div>
 
-          <h1 className="text-2xl font-semibold tracking-[-0.025em] text-[#F4F4F5]">
+          <h1 className="text-[clamp(1.375rem,2.4vw,1.75rem)] font-bold tracking-[-0.025em] text-[#FFFFFF]">
             Terjadi Kesalahan Aplikasi
           </h1>
 
-          <p className="text-sm text-[#A1A1AA]">{this.state.errorMessage}</p>
+          <p className="text-sm text-[#B3B3B3]">{this.state.errorMessage}</p>
 
           <div className="flex flex-wrap gap-3 pt-2">
             <button
               type="button"
               onClick={this.handleReset}
-              className="inline-flex items-center min-h-11 rounded-md px-5 py-2.5 text-xs font-semibold cursor-pointer transition-colors hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+              className="inline-flex items-center min-h-11 rounded-full px-6 py-2.5 text-xs font-bold cursor-pointer transition-transform voktra-motion-fast hover:scale-[1.02] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
               style={{
-                backgroundColor: 'var(--voktra-accent, #22D3EE)',
-                color: 'var(--voktra-on-accent, #09090B)',
+                backgroundColor: 'var(--voktra-accent, #0000EE)',
+                color: 'var(--voktra-on-accent, #FFFFFF)',
               }}
             >
               Muat Ulang
             </button>
             <a
               href="/"
-              className="inline-flex items-center min-h-11 rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] px-5 py-2.5 text-xs font-medium hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+              className="inline-flex items-center min-h-11 rounded-full border border-[#7C7C7C] bg-[#121212] text-[#FFFFFF] px-6 py-2.5 text-xs font-semibold hover:bg-[#181818] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
             >
               Kembali ke Beranda
             </a>

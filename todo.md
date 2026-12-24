@@ -27,13 +27,13 @@ Setiap Task dikerjakan menggunakan siklus: **Explore → Plan → Implement → 
 ## Task 2 — Networking, Token Security & Modul Auth (`feat/networking-auth-core`)
 - [x] Implementasikan `httpClient.ts` dengan *single-flight `401` refresh lock* dan amplop `ApiResponse<T>`.
 - [x] Implementasikan `MockAuthRepository` & `RemoteAuthRepository` (*LSP & DIP*).
-- [x] Bangun UI `/login` & `/register` bergaya Persona dengan validasi real-time (`FR-01`, `FR-02`, `FR-21`).
+- [x] Bangun UI `/login` & `/register` dengan validasi real-time (`FR-01`, `FR-02`, `FR-21`). *(Tema awal kemudian diselaraskan ke `DESIGN.md` pada Task 8.)*
 
 ---
 
 ## Task 3 — 3-Pane Persistent App Shell & Home Feed (`feat/app-shell-home`)
 - [x] Bangun 3-Pane Desktop App Shell (Left Sidebar, Center Viewport, Right Drawer slot, Bottom Player Bar slot).
-- [x] Implementasikan komponen primitif Persona (`SkewBadge`, `DiagonalCard`, `StatusBanner`).
+- [x] Implementasikan komponen primitif UI (`StatusPill`, `SurfaceCard`, `ArtworkFrame`, `StatusBanner`).
 - [x] Implementasikan `MockHomeRepository` & `RemoteHomeRepository` serta halaman Home Feed (`FR-03`).
 
 ---
@@ -58,5 +58,14 @@ Setiap Task dikerjakan menggunakan siklus: **Explore → Plan → Implement → 
 ---
 
 ## Task 7 — Audit Keamanan, Aksesibilitas & QA Akhir (`feat/qa-security-audit`)
-- [x] Lakukan audit CSP, XSS, WCAG 2.1 AA (`axe-core`), dan performa `60 FPS`.
-- [x] Jalankan seluruh pengujian `TC-W01` s.d. `TC-W16` (unit + Playwright E2E) sebelum rilis.
+- [x] Lakukan audit CSP, XSS, WCAG 2.1 AA, dan performa UI.
+- [x] Jalankan seluruh pengujian `TC-W01` s.d. `TC-W16`.
+
+---
+
+## Task 8 — Redesign Spesifikasi Alpha Spotify, `DESIGN.md` & Penyelarasan Dokumentasi (`feat/redesign-spotify-design-system`)
+- [x] Tulis [DESIGN.md](DESIGN.md) dari spesifikasi alpha Spotify dengan verifikasi matematis kontras WCAG 2.x dan aturan `antislop` (mode `DURING`).
+- [x] Perbarui `tokens.css`, `theme.contracts.ts`, `themeStrategies.ts` (`SpotifyBlueTheme` default `#0000EE` / `#FFFFFF` + `resolveReadableOnDark`), `uiPrimitives.tsx`, dan hapus Google Fonts pemblokir render di `index.html`.
+- [x] Redesign persistent 3-pane shell (`AppShellLayout`, `LeftSidebar`, `RightContextPane`, `BottomPlayerDock`) dan seluruh halaman/modal ke palet `#121212` / `#000000` / `#292929` / `#7C7C7C` / `#FFFFFF` / `#B3B3B3` / `#0000EE` tanpa glassmorphism.
+- [x] Verifikasi `npm run typecheck`, `npm test`, `npm run build`, serta uji visual & klik Playwright pada `1440px`, `768px`, `600px`, dan `375px` (`overflowX: false`, tombol `>= 44x44px`).
+- [x] Selaraskan `AGENTS.md`, `CLAUDE.md`, `README.md`, `PRD.md`, `todo.md`, `docs/VOKTRA_DESKTOP_SRS.md`, `docs/VOKTRA_DESKTOP_SDD.md`, `docs/DISCIPLINED_VIBE_CODING_AND_SOLID.md`, `docs/VPS_DEPLOYMENT.md`, dan catatan arsip di `docs/QA_SECURITY_A11Y_AUDIT_REPORT.md`.

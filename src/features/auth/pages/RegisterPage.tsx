@@ -102,7 +102,7 @@ export function RegisterPage({ authStore = useAuthStore }: RegisterPageProps) {
       {serverError ? (
         <div
           role="alert"
-          className="mb-4 rounded-[8px] border border-[#FB7185]/40 bg-[#FB7185]/15 text-[#F4F4F5] px-4 py-3 text-sm font-medium"
+          className="mb-4 rounded-[8px] border border-[#FB7185] bg-[#FB7185]/15 text-[#FFFFFF] px-4 py-3 text-sm font-medium"
         >
           {serverError}
         </div>
@@ -112,7 +112,7 @@ export function RegisterPage({ authStore = useAuthStore }: RegisterPageProps) {
         <div>
           <label
             htmlFor="register-username"
-            className="block text-xs font-medium text-[#A1A1AA] mb-1.5"
+            className="block text-xs font-semibold text-[#B3B3B3] mb-1.5"
           >
             Username
           </label>
@@ -130,8 +130,8 @@ export function RegisterPage({ authStore = useAuthStore }: RegisterPageProps) {
                 username: validateFieldValue('username', nextValue),
               }));
             }}
-            placeholder="Masukkan username (3–30 karakter)"
-            className="w-full min-h-11 rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] px-3.5 py-2.5 text-sm placeholder:text-[#A1A1AA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+            placeholder="Masukkan username (3-30 karakter)"
+            className="w-full min-h-11 rounded-[8px] border border-[#7C7C7C] bg-[#000000] text-[#FFFFFF] px-3.5 py-2.5 text-sm placeholder:text-[#B3B3B3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
             aria-invalid={Boolean(fieldErrors.username)}
           />
           {fieldErrors.username ? (
@@ -144,7 +144,7 @@ export function RegisterPage({ authStore = useAuthStore }: RegisterPageProps) {
         <div>
           <label
             htmlFor="register-email"
-            className="block text-xs font-medium text-[#A1A1AA] mb-1.5"
+            className="block text-xs font-semibold text-[#B3B3B3] mb-1.5"
           >
             Email
           </label>
@@ -163,7 +163,7 @@ export function RegisterPage({ authStore = useAuthStore }: RegisterPageProps) {
               }));
             }}
             placeholder="nama@email.com"
-            className="w-full min-h-11 rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] px-3.5 py-2.5 text-sm placeholder:text-[#A1A1AA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+            className="w-full min-h-11 rounded-[8px] border border-[#7C7C7C] bg-[#000000] text-[#FFFFFF] px-3.5 py-2.5 text-sm placeholder:text-[#B3B3B3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
             aria-invalid={Boolean(fieldErrors.email)}
           />
           {fieldErrors.email ? (
@@ -176,7 +176,7 @@ export function RegisterPage({ authStore = useAuthStore }: RegisterPageProps) {
         <div>
           <label
             htmlFor="register-password"
-            className="block text-xs font-medium text-[#A1A1AA] mb-1.5"
+            className="block text-xs font-semibold text-[#B3B3B3] mb-1.5"
           >
             Kata Sandi
           </label>
@@ -195,7 +195,7 @@ export function RegisterPage({ authStore = useAuthStore }: RegisterPageProps) {
               }));
             }}
             placeholder="Minimal 8 karakter dengan huruf dan angka"
-            className="w-full min-h-11 rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] px-3.5 py-2.5 text-sm placeholder:text-[#A1A1AA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+            className="w-full min-h-11 rounded-[8px] border border-[#7C7C7C] bg-[#000000] text-[#FFFFFF] px-3.5 py-2.5 text-sm placeholder:text-[#B3B3B3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
             aria-invalid={Boolean(fieldErrors.password)}
           />
           {fieldErrors.password ? (
@@ -208,7 +208,7 @@ export function RegisterPage({ authStore = useAuthStore }: RegisterPageProps) {
         <button
           type="submit"
           disabled={isLoading}
-          className="min-h-11 rounded-md px-6 py-2.5 text-sm font-semibold transition-transform duration-150 hover:scale-[1.01] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+          className="min-h-11 rounded-full px-7 py-2.5 text-sm font-bold transition-transform voktra-motion-fast hover:scale-[1.02] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
           style={{
             backgroundColor: activeTheme.accentHex,
             color: activeTheme.onAccentHex,
@@ -218,11 +218,11 @@ export function RegisterPage({ authStore = useAuthStore }: RegisterPageProps) {
         </button>
       </form>
 
-      <div className="mt-6 border-t border-white/[0.08] pt-4 flex items-center justify-between text-sm">
-        <span className="text-[#A1A1AA]">Sudah memiliki akun?</span>
+      <div className="mt-6 border-t border-[#292929] pt-4 flex items-center justify-between text-sm">
+        <span className="text-[#B3B3B3]">Sudah memiliki akun?</span>
         <Link
           to="/login"
-          className="min-h-11 inline-flex items-center rounded-md border border-[#6B6B76] bg-[#18181D] text-[#F4F4F5] px-4 py-2 text-xs font-medium hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F4F5]"
+          className="min-h-11 inline-flex items-center rounded-full border border-[#7C7C7C] bg-[#000000] text-[#FFFFFF] px-5 py-2 text-xs font-semibold hover:bg-[#181818] transition-colors voktra-motion-fast focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
         >
           Kembali ke Login
         </Link>

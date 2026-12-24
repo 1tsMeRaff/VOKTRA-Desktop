@@ -69,7 +69,7 @@ describe('Automated Security & Accessibility Audit (NFR-03, NFR-04)', () => {
 
   it('verifies all registered themes meet WCAG 2.1 AA contrast >= 4.5:1', () => {
     const themes = appContainer.themeRegistry.listAll();
-    expect(themes.length).toBeGreaterThanOrEqual(4);
+    expect(themes.length).toBeGreaterThanOrEqual(5);
     for (const theme of themes) {
       const ratio = contrastRatio(theme.onAccentHex, theme.accentHex);
       expect(ratio).toBeGreaterThanOrEqual(4.5);
