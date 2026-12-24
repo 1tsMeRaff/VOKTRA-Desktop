@@ -1,12 +1,10 @@
 import { useEffect, type CSSProperties, type ReactNode } from 'react';
-import { getAppModeBadge } from '../../../core/config/env';
 import {
   VOKTRA_COLORS,
   type AccentThemeKey,
 } from '../../../core/contracts/theme.contracts';
 import { appContainer } from '../../../core/di/container';
 import { resolveReadableOnDark } from '../../../core/theme/themeStrategies';
-import { StatusPill } from '../../../core/theme/uiPrimitives';
 import { VoktraLogo } from '../../../core/theme/VoktraLogo';
 
 interface AuthLayoutProps {
@@ -27,7 +25,6 @@ export function AuthLayout({
     activeTheme.accentHex,
     VOKTRA_COLORS.background,
   );
-  const modeBadge = getAppModeBadge(appContainer.env);
   useEffect(() => {
     if (typeof document === 'undefined') {
       return;
@@ -51,13 +48,8 @@ export function AuthLayout({
       <div className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 rounded-[8px] border border-[#7C7C7C] bg-[#000000] overflow-hidden">
         <aside className="lg:col-span-5 p-6 md:p-8 border-b lg:border-b-0 lg:border-r border-[#292929] bg-[#000000] flex flex-col justify-between gap-6">
           <div>
-            <StatusPill variant={modeBadge.variant}>
-              {modeBadge.label}
-            </StatusPill>
-            <div className="mt-5">
-              <VoktraLogo variant="lockup" size="lg" />
-            </div>
-            <p className="mt-2.5 text-sm text-[#B3B3B3]">
+            <VoktraLogo variant="lockup" size="lg" />
+            <p className="mt-3 text-sm text-[#B3B3B3]">
               Stream Beyond the Signal.
             </p>
           </div>

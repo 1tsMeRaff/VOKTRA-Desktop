@@ -2,14 +2,12 @@ import { Outlet, useNavigate } from '@tanstack/react-router';
 import { Menu, PanelRightOpen, Search } from 'lucide-react';
 import { lazy, Suspense, useEffect, type CSSProperties } from 'react';
 import type { StoreApi, UseBoundStore } from 'zustand';
-import { getAppModeBadge } from '../../../core/config/env';
 import type { IFrequencyDataProvider } from '../../../core/contracts/audio.contracts';
 import type { ISearchRepository } from '../../../core/contracts/catalog.contracts';
 import type { ILikedTracksRepository } from '../../../core/contracts/library.contracts';
 import { VOKTRA_COLORS } from '../../../core/contracts/theme.contracts';
 import { appContainer } from '../../../core/di/container';
 import { resolveReadableOnDark } from '../../../core/theme/themeStrategies';
-import { StatusPill } from '../../../core/theme/uiPrimitives';
 import type { AuthState } from '../../auth/store/useAuthStore';
 import { useMediaShortcuts } from '../../player/hooks/useMediaShortcuts';
 import {
@@ -123,7 +121,6 @@ export function AppShellLayout({
     rootStyle.setProperty('--voktra-on-accent', activeTheme.onAccentHex);
     rootStyle.setProperty('--voktra-accent-on-dark', accentOnDark);
   }, [accentOnDark, activeTheme.accentHex, activeTheme.onAccentHex]);
-  const modeBadge = getAppModeBadge(appContainer.env);
   const themeVars = {
     '--voktra-accent': activeTheme.accentHex,
     '--voktra-on-accent': activeTheme.onAccentHex,
@@ -162,10 +159,6 @@ export function AppShellLayout({
               >
                 <Menu className="w-4 h-4" aria-hidden="true" />
               </button>
-
-              <StatusPill variant={modeBadge.variant} className="shrink-0">
-                {modeBadge.label}
-              </StatusPill>
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
