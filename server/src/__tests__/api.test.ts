@@ -470,4 +470,138 @@ describe('VOKTRA-API Phase 2 Integration', () => {
     expect(likesBody.data[0]?.provider).toBe('jamendo');
     expect(likesBody.data[0]?.attribution?.source).toBe('Jamendo');
   });
+
+  it('enforces zod v4 validation rules for config, auth, and library payloads', async () => {
+    expect(() =>
+      loadServerConfig({
+        NODE_ENV: 'production',
+        JWT_SECRET: 'too-short',
+        ALLOWED_ORIGIN: 'https://voktra.example.com',
+      }),
+    ).toThrow(/JWT_SECRET/);
+
+    expect(() =>
+      loadServerConfig({
+        NODE_ENV: 'test',
+        PORT: 'not-a-port',
+        JWT_SECRET: TEST_SECRET,
+        ALLOWED_ORIGIN: TEST_ORIGIN,
+      }),
+    ).toThrow(/PORT/);
+
+    const badEmailRes = await app.request('/api/v1/auth/register', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Origin: TEST_ORIGIN,
+        'X-Real-IP': '10.2.0.1',
+      },
+      body: JSON.stringify({
+        username: 'valid_user',
+        email: 'not-an-email',
+        password: 'Password123',
+      }),
+    });
+    expect(badEmailRes.status).toBe(400);
+    expect(((await badEmailRes.json()) as { error: { code: string; message: string } }).error).toEqual({
+      code: 'VALIDATION_ERROR',
+      message: 'Format email tidak valid.',
+    });
+
+    const regRes = await app.request('/api/v1/auth/register', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Origin: TEST_ORIGIN,
+        'X-Real-IP': '10.2.0.2',
+      },
+      body: JSON.stringify({
+        username: 'zod_v4_user',
+        email: '  Zod.V4@Example.com  ',
+        password: 'Password123',
+      }),
+    });
+    expect(regRes.status).toBe(201);
+    const token = ((await regRes.json()) as { data: { tokens: { access_token: string } } }).data.tokens
+      .access_token;
+
+    const badThemeRes = await app.request('/api/v1/me/preferences', {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Origin: TEST_ORIGIN,
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ accent_theme: 'neon-purple' }),
+    });
+    expect(badThemeRes.status).toBe(400);
+
+    const badUrlRes = await app.request('/api/v1/tracks/audius%3Abad-url/like', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Origin: TEST_ORIGIN,
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        track_snapshot: {
+          ...SAMPLE_TRACK,
+          id: 'audius:bad-url',
+          audio_url: 'javascript:alert(1)',
+        },
+      }),
+    });
+    expect(badUrlRes.status).toBe(400);
+
+    const emptyLikeRes = await app.request('/api/v1/tracks/audius%3Ano-snapshot/like', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Origin: TEST_ORIGIN,
+        Authorization: `Bearer ${token}`,
+      },
+      body: '',
+    });
+    expect(emptyLikeRes.status).toBe(200);
+
+    const badPlayRes = await app.request('/api/v1/tracks/audius%3Atrack-101/play', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Origin: TEST_ORIGIN,
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        client_play_id: 'play-short',
+        played_ms: 500,
+        played_at: '2026-12-24T00:00:00.000Z',
+      }),
+    });
+    expect(badPlayRes.status).toBe(400);
+
+    const playlistRes = await app.request('/api/v1/playlists', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Origin: TEST_ORIGIN,
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ title: 'Zod Audit Playlist' }),
+    });
+    expect(playlistRes.status).toBe(201);
+    const playlistId = ((await playlistRes.json()) as { data: { id: string } }).data.id;
+
+    const oversizedReorderRes = await app.request(`/api/v1/playlists/${playlistId}/tracks/reorder`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Origin: TEST_ORIGIN,
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        track_ids: Array.from({ length: 2001 }, (_, i) => `t${i}`),
+      }),
+    });
+    expect(oversizedReorderRes.status).toBe(400);
+  });
 });
