@@ -8,6 +8,7 @@ import type {
   Track,
 } from '../contracts/catalog.contracts';
 import { DomainValidationError, NetworkError } from '../domain/errors';
+import { decodeHtmlEntities } from './decodeHtmlEntities';
 
 export const AUDIUS_ID_PREFIX = 'audius:';
 
@@ -184,13 +185,15 @@ export function parseAudiusArtistBrief(raw: unknown): ArtistBrief {
   const rawId = requireNonEmptyString(raw.id, 'user.id');
   const rawName =
     typeof raw.name === 'string' && raw.name.trim().length > 0
-      ? raw.name.trim()
-      : requireNonEmptyString(raw.handle, 'user.handle');
+      ? decodeHtmlEntities(raw.name.trim())
+      : decodeHtmlEntities(requireNonEmptyString(raw.handle, 'user.handle'));
+  const imageUrl = pickAudiusArtworkUrl(raw.profile_picture);
 
   return {
     id: toAudiusId(rawId),
     name: rawName,
-    imageUrl: pickAudiusArtworkUrl(raw.profile_picture),
+    imageUrl,
+    imageFallbackUrls: pickAudiusArtworkMirrors(raw.profile_picture, imageUrl),
   };
 }
 
@@ -200,13 +203,13 @@ export function parseAudiusTrack(raw: unknown, audiusApiBaseUrl: string): Track 
   }
 
   const rawId = requireNonEmptyString(raw.id, 'track.id');
-  const title = requireNonEmptyString(raw.title, 'track.title');
+  const title = decodeHtmlEntities(requireNonEmptyString(raw.title, 'track.title'));
   const artist = parseAudiusArtistBrief(raw.user);
   const coverUrl = pickAudiusArtworkUrl(raw.artwork);
   const coverFallbackUrls = pickAudiusArtworkMirrors(raw.artwork, coverUrl);
   const genre =
     typeof raw.genre === 'string' && raw.genre.trim().length > 0
-      ? raw.genre.trim()
+      ? decodeHtmlEntities(raw.genre.trim())
       : null;
 
   const durationSec =
@@ -226,7 +229,7 @@ export function parseAudiusTrack(raw: unknown, audiusApiBaseUrl: string): Track 
 
   const albumTitle =
     typeof raw.album_name === 'string' && raw.album_name.trim().length > 0
-      ? raw.album_name.trim()
+      ? decodeHtmlEntities(raw.album_name.trim())
       : genre ?? 'Audius Single';
 
   const permalink =
@@ -269,12 +272,12 @@ export function parseAudiusPlaylistSummary(raw: unknown): PlaylistSummary {
   const rawId = requireNonEmptyString(raw.id, 'playlist.id');
   const title =
     typeof raw.playlist_name === 'string' && raw.playlist_name.trim().length > 0
-      ? raw.playlist_name.trim()
-      : requireNonEmptyString(raw.title, 'playlist.playlist_name');
+      ? decodeHtmlEntities(raw.playlist_name.trim())
+      : decodeHtmlEntities(requireNonEmptyString(raw.title, 'playlist.playlist_name'));
 
   const description =
     typeof raw.description === 'string' && raw.description.trim().length > 0
-      ? raw.description.trim()
+      ? decodeHtmlEntities(raw.description.trim())
       : null;
 
   const tracksLength = Array.isArray(raw.tracks)
@@ -451,7 +454,7 @@ export function parseAudiusArtistDetailResponse(
   const artist = parseAudiusArtistBrief(userRecord);
   const bio =
     typeof userRecord.bio === 'string' && userRecord.bio.trim().length > 0
-      ? userRecord.bio.trim()
+      ? decodeHtmlEntities(userRecord.bio.trim())
       : null;
 
   const topTracks = parseAudiusTracksResponse(tracksRaw, audiusApiBaseUrl);

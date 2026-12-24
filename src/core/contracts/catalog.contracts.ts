@@ -2,6 +2,7 @@ export interface ArtistBrief {
   readonly id: string;
   readonly name: string;
   readonly imageUrl: string | null;
+  readonly imageFallbackUrls?: readonly string[];
 }
 
 export interface AlbumBrief {
@@ -78,6 +79,7 @@ export interface PlaylistSummary {
   readonly coverUrl: string | null;
   readonly coverFallbackUrls?: readonly string[];
   readonly trackCount: number;
+  readonly trackCountKnown?: boolean;
   readonly createdAt: string;
 }
 

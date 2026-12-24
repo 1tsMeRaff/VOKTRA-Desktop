@@ -133,9 +133,14 @@ export function RegisterPage({ authStore = useAuthStore }: RegisterPageProps) {
             placeholder="Masukkan username (3-30 karakter)"
             className="w-full min-h-11 rounded-[8px] border border-[#7C7C7C] bg-[#000000] text-[#FFFFFF] px-3.5 py-2.5 text-sm placeholder:text-[#B3B3B3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
             aria-invalid={Boolean(fieldErrors.username)}
+            aria-describedby={fieldErrors.username ? 'register-username-error' : undefined}
           />
           {fieldErrors.username ? (
-            <p className="mt-1.5 text-xs font-medium text-[#FBBF24]">
+            <p
+              id="register-username-error"
+              role="alert"
+              className="mt-1.5 text-xs font-medium text-[#FBBF24]"
+            >
               {fieldErrors.username}
             </p>
           ) : null}
@@ -165,9 +170,14 @@ export function RegisterPage({ authStore = useAuthStore }: RegisterPageProps) {
             placeholder="nama@email.com"
             className="w-full min-h-11 rounded-[8px] border border-[#7C7C7C] bg-[#000000] text-[#FFFFFF] px-3.5 py-2.5 text-sm placeholder:text-[#B3B3B3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
             aria-invalid={Boolean(fieldErrors.email)}
+            aria-describedby={fieldErrors.email ? 'register-email-error' : undefined}
           />
           {fieldErrors.email ? (
-            <p className="mt-1.5 text-xs font-medium text-[#FBBF24]">
+            <p
+              id="register-email-error"
+              role="alert"
+              className="mt-1.5 text-xs font-medium text-[#FBBF24]"
+            >
               {fieldErrors.email}
             </p>
           ) : null}
@@ -197,9 +207,14 @@ export function RegisterPage({ authStore = useAuthStore }: RegisterPageProps) {
             placeholder="Minimal 8 karakter dengan huruf dan angka"
             className="w-full min-h-11 rounded-[8px] border border-[#7C7C7C] bg-[#000000] text-[#FFFFFF] px-3.5 py-2.5 text-sm placeholder:text-[#B3B3B3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
             aria-invalid={Boolean(fieldErrors.password)}
+            aria-describedby={fieldErrors.password ? 'register-password-error' : undefined}
           />
           {fieldErrors.password ? (
-            <p className="mt-1.5 text-xs font-medium text-[#FBBF24]">
+            <p
+              id="register-password-error"
+              role="alert"
+              className="mt-1.5 text-xs font-medium text-[#FBBF24]"
+            >
               {fieldErrors.password}
             </p>
           ) : null}

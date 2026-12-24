@@ -77,26 +77,52 @@ export function AppShellLayout({
   useMediaShortcuts(playerStore);
 
   useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return undefined;
+    }
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const handleViewportChange = (): void => {
+      if (mq.matches) {
+        if (shellStore.getState().isMobileNavOpen) {
+          shellStore.getState().setMobileNavOpen(false);
+        }
+      } else if (shellStore.getState().isRightPaneOpen) {
+        shellStore.getState().toggleRightPane();
+      }
+    };
+    mq.addEventListener('change', handleViewportChange);
+    return () => {
+      mq.removeEventListener('change', handleViewportChange);
+    };
+  }, [shellStore]);
+
+  useEffect(() => {
     const handleGlobalKeyDown = (event: KeyboardEvent): void => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
         setQuickSearchOpen(true);
-      }
-      if (event.key === 'Escape' && isMobileNavOpen) {
-        setMobileNavOpen(false);
       }
     };
     window.addEventListener('keydown', handleGlobalKeyDown);
     return () => {
       window.removeEventListener('keydown', handleGlobalKeyDown);
     };
-  }, [isMobileNavOpen, setMobileNavOpen, setQuickSearchOpen]);
+  }, [setQuickSearchOpen]);
 
   const activeTheme = appContainer.themeRegistry.resolve(activeThemeId);
   const accentOnDark = resolveReadableOnDark(
     activeTheme.accentHex,
     VOKTRA_COLORS.background,
   );
+  useEffect(() => {
+    if (typeof document === 'undefined') {
+      return;
+    }
+    const rootStyle = document.documentElement.style;
+    rootStyle.setProperty('--voktra-accent', activeTheme.accentHex);
+    rootStyle.setProperty('--voktra-on-accent', activeTheme.onAccentHex);
+    rootStyle.setProperty('--voktra-accent-on-dark', accentOnDark);
+  }, [accentOnDark, activeTheme.accentHex, activeTheme.onAccentHex]);
   const modeBadge = getAppModeBadge(appContainer.env);
   const themeVars = {
     '--voktra-accent': activeTheme.accentHex,

@@ -18,11 +18,8 @@ import type {
 } from '../core/contracts/catalog.contracts';
 import type { ILibraryRepository } from '../core/contracts/library.contracts';
 import { appContainer } from '../core/di/container';
-import { LoginPage } from '../features/auth/pages/LoginPage';
-import { RegisterPage } from '../features/auth/pages/RegisterPage';
 import { useAuthStore, type AuthState } from '../features/auth/store/useAuthStore';
 import { HomePage } from '../features/home/pages/HomePage';
-import { LibraryPage } from '../features/library/pages/LibraryPage';
 import {
   usePlayerStore,
   type PlayerState,
@@ -30,6 +27,22 @@ import {
 import { AppShellLayout } from '../features/shell/components/AppShellLayout';
 import { useShellStore, type ShellState } from '../features/shell/store/useShellStore';
 import { NotFoundPage } from './components/NotFoundPage';
+
+const LazyLoginPage = lazy(() =>
+  import('../features/auth/pages/LoginPage').then((mod) => ({
+    default: mod.LoginPage,
+  })),
+);
+const LazyRegisterPage = lazy(() =>
+  import('../features/auth/pages/RegisterPage').then((mod) => ({
+    default: mod.RegisterPage,
+  })),
+);
+const LazyLibraryPage = lazy(() =>
+  import('../features/library/pages/LibraryPage').then((mod) => ({
+    default: mod.LibraryPage,
+  })),
+);
 
 const LazyExplorePage = lazy(() =>
   import('../features/search/pages/ExplorePage').then((mod) => ({
@@ -221,11 +234,13 @@ export function createAppRouter(options: CreateAppRouterOptions = {}) {
     getParentRoute: () => authenticatedLayoutRoute,
     path: '/library',
     component: () => (
-      <LibraryPage
-        shellStore={shellStore}
-        playerStore={playerStore}
-        libraryRepository={libraryRepository}
-      />
+      <Suspense fallback={<RouteFallback />}>
+        <LazyLibraryPage
+          shellStore={shellStore}
+          playerStore={playerStore}
+          libraryRepository={libraryRepository}
+        />
+      </Suspense>
     ),
   });
 
@@ -248,7 +263,11 @@ export function createAppRouter(options: CreateAppRouterOptions = {}) {
         throw redirect({ to: '/' });
       }
     },
-    component: () => <LoginPage authStore={authStore} />,
+    component: () => (
+      <Suspense fallback={<RouteFallback />}>
+        <LazyLoginPage authStore={authStore} />
+      </Suspense>
+    ),
   });
 
   const registerRoute = createRoute({
@@ -260,7 +279,11 @@ export function createAppRouter(options: CreateAppRouterOptions = {}) {
         throw redirect({ to: '/' });
       }
     },
-    component: () => <RegisterPage authStore={authStore} />,
+    component: () => (
+      <Suspense fallback={<RouteFallback />}>
+        <LazyRegisterPage authStore={authStore} />
+      </Suspense>
+    ),
   });
 
   const routeTree = rootRoute.addChildren([

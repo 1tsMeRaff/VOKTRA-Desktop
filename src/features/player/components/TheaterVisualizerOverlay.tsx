@@ -1,4 +1,15 @@
-import { Pause, Play, SkipBack, SkipForward, X } from 'lucide-react';
+import {
+  Pause,
+  Play,
+  Repeat,
+  Repeat1,
+  Shuffle,
+  SkipBack,
+  SkipForward,
+  Volume2,
+  VolumeX,
+  X,
+} from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import type { StoreApi, UseBoundStore } from 'zustand';
 import { useFocusTrap } from '../../../core/a11y/useFocusTrap';
@@ -17,6 +28,12 @@ interface TheaterVisualizerOverlayProps {
   readonly accentHex: string;
 }
 
+const REPEAT_MODE_LABELS: Record<'off' | 'all' | 'one', string> = {
+  off: 'Nonaktif',
+  all: 'Semua',
+  one: 'Satu',
+};
+
 export function TheaterVisualizerOverlay({
   isOpen,
   onClose,
@@ -32,9 +49,16 @@ export function TheaterVisualizerOverlay({
   const isPlaying = playerStore((state) => state.isPlaying);
   const currentTimeMs = playerStore((state) => state.currentTimeMs);
   const durationMs = playerStore((state) => state.durationMs);
+  const isShuffled = playerStore((state) => state.isShuffled);
+  const repeatMode = playerStore((state) => state.repeatMode);
+  const isMuted = playerStore((state) => state.isMuted);
+  const volume = playerStore((state) => state.volume);
   const togglePlayPause = playerStore((state) => state.togglePlayPause);
   const previousTrack = playerStore((state) => state.previousTrack);
   const nextTrack = playerStore((state) => state.nextTrack);
+  const toggleShuffle = playerStore((state) => state.toggleShuffle);
+  const cycleRepeatMode = playerStore((state) => state.cycleRepeatMode);
+  const toggleMute = playerStore((state) => state.toggleMute);
 
   useFocusTrap({
     isOpen,
@@ -92,10 +116,34 @@ export function TheaterVisualizerOverlay({
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    const syncCanvasSize = (): void => {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        const nextWidth = Math.round(rect.width);
+        const nextHeight = Math.round(rect.height);
+        if (canvas.width !== nextWidth || canvas.height !== nextHeight) {
+          canvas.width = nextWidth;
+          canvas.height = nextHeight;
+        }
+      }
+    };
+    syncCanvasSize();
+
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => {
+            syncCanvasSize();
+            drawFrame();
+          })
+        : null;
+    resizeObserver?.observe(canvas);
+
     drawFrame();
 
     if (!isPlaying || prefersReducedMotion) {
-      return undefined;
+      return () => {
+        resizeObserver?.disconnect();
+      };
     }
 
     let rafId = 0;
@@ -106,6 +154,7 @@ export function TheaterVisualizerOverlay({
     rafId = globalThis.requestAnimationFrame(renderLoop);
 
     return () => {
+      resizeObserver?.disconnect();
       globalThis.cancelAnimationFrame(rafId);
     };
   }, [accentHex, frequencyProvider, isOpen, isPlaying]);
@@ -151,7 +200,7 @@ export function TheaterVisualizerOverlay({
               <ArtworkFrame
                 src={currentTrack?.album.coverUrl}
                 fallbackSrcs={currentTrack?.album.coverFallbackUrls}
-                alt={currentTrack?.album.title ?? 'VOKTRA'}
+                alt={currentTrack ? `Sampul ${currentTrack.title}` : 'VOKTRA'}
                 sizeClass="w-16 h-16 md:w-20 md:h-20"
                 roundedClass="rounded-[8px]"
                 width={80}
@@ -179,13 +228,26 @@ export function TheaterVisualizerOverlay({
             ref={canvasRef}
             width={800}
             height={220}
+            aria-hidden="true"
             data-testid="visualizer-canvas"
             className="w-full h-48 md:h-56 rounded-[8px] border border-[#292929] bg-[#000000] block"
           />
         </div>
       </div>
 
-      <div className="border-t border-[#292929] pt-4 flex items-center justify-center gap-3">
+      <div className="border-t border-[#292929] pt-4 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+        <button
+          type="button"
+          onClick={toggleShuffle}
+          aria-pressed={isShuffled}
+          aria-label="Acak antrean"
+          className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-full border border-[#7C7C7C] bg-[#000000] transition-colors voktra-motion-fast hover:bg-[#181818] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
+          style={{
+            color: isShuffled ? 'var(--voktra-accent-on-dark)' : '#B3B3B3',
+          }}
+        >
+          <Shuffle className="w-4 h-4" aria-hidden="true" />
+        </button>
         <button
           type="button"
           onClick={() => void previousTrack()}
@@ -217,6 +279,34 @@ export function TheaterVisualizerOverlay({
           className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-full border border-[#7C7C7C] bg-[#000000] text-[#FFFFFF] transition-colors voktra-motion-fast hover:bg-[#181818] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
         >
           <SkipForward className="w-5 h-5" aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          onClick={cycleRepeatMode}
+          aria-label={`Mode ulangi: ${REPEAT_MODE_LABELS[repeatMode]}`}
+          className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-full border border-[#7C7C7C] bg-[#000000] transition-colors voktra-motion-fast hover:bg-[#181818] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
+          style={{
+            color: repeatMode !== 'off' ? 'var(--voktra-accent-on-dark)' : '#B3B3B3',
+          }}
+        >
+          {repeatMode === 'one' ? (
+            <Repeat1 className="w-4 h-4" aria-hidden="true" />
+          ) : (
+            <Repeat className="w-4 h-4" aria-hidden="true" />
+          )}
+        </button>
+        <button
+          type="button"
+          onClick={toggleMute}
+          aria-pressed={isMuted}
+          aria-label={isMuted ? 'Bunyikan audio' : 'Bisukan audio'}
+          className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-full border border-[#7C7C7C] bg-[#000000] text-[#B3B3B3] transition-colors voktra-motion-fast hover:text-[#FFFFFF] hover:bg-[#181818] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
+        >
+          {isMuted || volume === 0 ? (
+            <VolumeX className="w-4 h-4" aria-hidden="true" />
+          ) : (
+            <Volume2 className="w-4 h-4" aria-hidden="true" />
+          )}
         </button>
       </div>
     </div>

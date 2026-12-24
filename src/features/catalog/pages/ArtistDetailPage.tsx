@@ -2,6 +2,7 @@ import { Link, useParams } from '@tanstack/react-router';
 import type { StoreApi, UseBoundStore } from 'zustand';
 import type { ICatalogDetailRepository } from '../../../core/contracts/catalog.contracts';
 import type { ILikedTracksRepository } from '../../../core/contracts/library.contracts';
+import { ApiDomainError } from '../../../core/domain/errors';
 import {
   ArtworkFrame,
   SectionHeader,
@@ -45,14 +46,18 @@ export function ArtistDetailPage({
   }
 
   if (isError || !data) {
+    const isNotFound =
+      error instanceof ApiDomainError &&
+      (error.status === 404 || error.code === 'NOT_FOUND');
     return (
       <div className="space-y-4">
         <StatusBanner
+          headingLevel="h1"
           title="Artis Tidak Ditemukan"
           message={error?.message ?? 'Data artis tidak tersedia.'}
           tone="error"
-          actionLabel="Coba Lagi"
-          onAction={() => void refetch()}
+          actionLabel={isNotFound ? undefined : 'Coba Lagi'}
+          onAction={isNotFound ? undefined : () => void refetch()}
         />
         <Link
           to="/"
@@ -69,6 +74,7 @@ export function ArtistDetailPage({
       <SurfaceCard className="p-6 md:p-8 flex flex-wrap items-center gap-6">
         <ArtworkFrame
           src={data.imageUrl}
+          fallbackSrcs={data.imageFallbackUrls}
           alt={data.name}
           sizeClass="w-24 h-24 md:w-32 md:h-32"
           roundedClass="rounded-full"

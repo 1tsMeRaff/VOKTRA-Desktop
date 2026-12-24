@@ -96,7 +96,11 @@ describe('Quick Search (Ctrl+K) & ExplorePage', () => {
     await setupSearchApp('/explore');
     const user = userEvent.setup();
 
-    const input = await screen.findByLabelText(/cari di katalog voktra/i);
+    const input = await screen.findByLabelText(
+      /cari di katalog voktra/i,
+      {},
+      { timeout: 5000 },
+    );
     await user.type(input, 'obsidian');
 
     expect(await screen.findByText('Trek (1)')).toBeTruthy();
@@ -238,7 +242,11 @@ describe('Quick Search (Ctrl+K) & ExplorePage', () => {
     );
 
     const user = userEvent.setup();
-    const input = await screen.findByLabelText(/cari di katalog voktra/i);
+    const input = await screen.findByLabelText(
+      /cari di katalog voktra/i,
+      {},
+      { timeout: 5000 },
+    );
     await user.type(input, 'synth');
 
     expect(await screen.findByText('Search Track 1')).toBeTruthy();

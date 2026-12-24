@@ -14,7 +14,7 @@ export function NotFoundPage() {
         </div>
 
         <div className="space-y-2">
-          <StatusPill variant="neutral">404 · Sinyal Tidak Ditemukan</StatusPill>
+          <StatusPill variant="neutral">404</StatusPill>
           <h1 className="text-[clamp(1.375rem,2.5vw,1.875rem)] font-bold tracking-[-0.025em] text-[#FFFFFF]">
             Frekuensi Tidak Ditemukan
           </h1>

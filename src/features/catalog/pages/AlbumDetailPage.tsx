@@ -6,6 +6,7 @@ import type {
   Track,
 } from '../../../core/contracts/catalog.contracts';
 import type { ILikedTracksRepository } from '../../../core/contracts/library.contracts';
+import { ApiDomainError } from '../../../core/domain/errors';
 import {
   ArtworkFrame,
   formatDurationMs,
@@ -139,14 +140,18 @@ export function AlbumDetailPage({
   }
 
   if (isError || !data) {
+    const isNotFound =
+      error instanceof ApiDomainError &&
+      (error.status === 404 || error.code === 'NOT_FOUND');
     return (
       <div className="space-y-4">
         <StatusBanner
+          headingLevel="h1"
           title="Album Tidak Ditemukan"
           message={error?.message ?? 'Data album tidak tersedia.'}
           tone="error"
-          actionLabel="Coba Lagi"
-          onAction={() => void refetch()}
+          actionLabel={isNotFound ? undefined : 'Coba Lagi'}
+          onAction={isNotFound ? undefined : () => void refetch()}
         />
         <Link
           to="/"
@@ -182,7 +187,7 @@ export function AlbumDetailPage({
               <Link
                 to="/artists/$artistId"
                 params={{ artistId: data.artist.id }}
-                className="font-semibold text-[#FFFFFF] rounded-[4px] hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
+                className="inline-flex items-center min-h-11 font-semibold text-[#FFFFFF] rounded-[4px] hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
               >
                 {data.artist.name}
               </Link>

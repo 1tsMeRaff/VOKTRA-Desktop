@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { Check, ListPlus } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import type { Track } from '../../../core/contracts/catalog.contracts';
 import type { IPlaylistMutationRepository } from '../../../core/contracts/library.contracts';
 import { appContainer } from '../../../core/di/container';
@@ -23,35 +23,84 @@ export function AddToPlaylistButton({
     readonly text: string;
   } | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const menuRef = useRef<HTMLDivElement | null>(null);
 
   const { data: playlists = [], isLoading } = useUserPlaylists(playlistRepository);
   const addTrack = useAddTrackToPlaylist(playlistRepository);
+
+  const closeMenu = (restoreFocus: boolean): void => {
+    setIsOpen(false);
+    if (restoreFocus) {
+      triggerRef.current?.focus();
+    }
+  };
 
   useEffect(() => {
     if (!isOpen) {
       return;
     }
+    const focusTimer = globalThis.setTimeout(() => {
+      const firstItem = menuRef.current?.querySelector<HTMLElement>(
+        '[role="menuitem"]:not([disabled]), a[href]',
+      );
+      firstItem?.focus();
+    }, 0);
+
     const handleOutsideClick = (event: MouseEvent): void => {
       if (
         containerRef.current &&
         event.target instanceof Node &&
         !containerRef.current.contains(event.target)
       ) {
-        setIsOpen(false);
+        closeMenu(false);
       }
     };
-    const handleEscape = (event: KeyboardEvent): void => {
+    const handleEscape = (event: KeyboardEvent | globalThis.KeyboardEvent): void => {
       if (event.key === 'Escape') {
-        setIsOpen(false);
+        event.stopPropagation();
+        closeMenu(true);
       }
     };
     document.addEventListener('mousedown', handleOutsideClick);
     document.addEventListener('keydown', handleEscape);
     return () => {
+      globalThis.clearTimeout(focusTimer);
       document.removeEventListener('mousedown', handleOutsideClick);
       document.removeEventListener('keydown', handleEscape);
     };
   }, [isOpen]);
+
+  const handleMenuKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
+    const items = Array.from(
+      menuRef.current?.querySelectorAll<HTMLElement>(
+        '[role="menuitem"]:not([disabled]), a[href]',
+      ) ?? [],
+    );
+    if (items.length === 0) {
+      return;
+    }
+    const currentIndex = items.findIndex((item) => item === document.activeElement);
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      items[(currentIndex + 1) % items.length]?.focus();
+      return;
+    }
+    if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      items[(currentIndex - 1 + items.length) % items.length]?.focus();
+      return;
+    }
+    if (event.key === 'Home') {
+      event.preventDefault();
+      items[0]?.focus();
+      return;
+    }
+    if (event.key === 'End') {
+      event.preventDefault();
+      items[items.length - 1]?.focus();
+    }
+  };
 
   return (
     <div
@@ -64,6 +113,7 @@ export function AddToPlaylistButton({
       }}
     >
       <button
+        ref={triggerRef}
         type="button"
         aria-expanded={isOpen}
         aria-haspopup="menu"
@@ -82,8 +132,10 @@ export function AddToPlaylistButton({
 
       {isOpen ? (
         <div
+          ref={menuRef}
           role="menu"
           aria-label={`Pilih Playlist untuk ${track.title}`}
+          onKeyDown={handleMenuKeyDown}
           className="absolute right-0 top-full z-40 mt-1.5 w-60 rounded-[8px] voktra-elevated p-2 space-y-1"
         >
           <p className="px-2 py-1 text-[11px] font-semibold text-[#B3B3B3] border-b border-[#292929]">

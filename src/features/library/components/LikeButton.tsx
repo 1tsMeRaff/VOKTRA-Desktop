@@ -62,10 +62,9 @@ export function LikeButton({
       {errorMsg ? (
         <span
           role="alert"
-          title={errorMsg}
-          className="text-[11px] font-medium text-[#FB7185] max-w-[100px] truncate"
+          className="text-[11px] font-medium text-[#FB7185] max-w-[160px] break-words leading-tight"
         >
-          Gagal
+          {errorMsg}
         </span>
       ) : null}
     </div>

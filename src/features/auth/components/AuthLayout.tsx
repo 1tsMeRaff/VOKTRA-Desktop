@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { useEffect, type CSSProperties, type ReactNode } from 'react';
 import { getAppModeBadge } from '../../../core/config/env';
 import {
   VOKTRA_COLORS,
@@ -27,6 +27,15 @@ export function AuthLayout({
     VOKTRA_COLORS.background,
   );
   const modeBadge = getAppModeBadge(appContainer.env);
+  useEffect(() => {
+    if (typeof document === 'undefined') {
+      return;
+    }
+    const rootStyle = document.documentElement.style;
+    rootStyle.setProperty('--voktra-accent', activeTheme.accentHex);
+    rootStyle.setProperty('--voktra-on-accent', activeTheme.onAccentHex);
+    rootStyle.setProperty('--voktra-accent-on-dark', accentOnDark);
+  }, [accentOnDark, activeTheme.accentHex, activeTheme.onAccentHex]);
   const themeVars = {
     '--voktra-accent': activeTheme.accentHex,
     '--voktra-on-accent': activeTheme.onAccentHex,
@@ -44,9 +53,9 @@ export function AuthLayout({
             <StatusPill variant={modeBadge.variant}>
               {modeBadge.label}
             </StatusPill>
-            <h1 className="mt-5 text-[clamp(1.75rem,3vw,2.25rem)] font-bold tracking-[-0.03em] text-[#FFFFFF]">
+            <p className="mt-5 text-[clamp(1.75rem,3vw,2.25rem)] font-bold tracking-[-0.03em] text-[#FFFFFF]">
               {appContainer.env.appName}
-            </h1>
+            </p>
             <p className="mt-1.5 text-sm text-[#B3B3B3]">
               Stream Beyond the Signal.
             </p>
@@ -61,9 +70,9 @@ export function AuthLayout({
 
         <section className="lg:col-span-7 p-6 md:p-8 bg-[#121212] flex flex-col justify-center">
           <header className="border-b border-[#292929] pb-4">
-            <h2 className="text-[clamp(1.375rem,2.2vw,1.625rem)] font-bold tracking-[-0.025em] text-[#FFFFFF]">
+            <h1 className="text-[clamp(1.375rem,2.2vw,1.625rem)] font-bold tracking-[-0.025em] text-[#FFFFFF]">
               {title}
-            </h2>
+            </h1>
             <p className="mt-1 text-sm text-[#B3B3B3]">{subtitle}</p>
           </header>
           <div className="mt-6">{children}</div>

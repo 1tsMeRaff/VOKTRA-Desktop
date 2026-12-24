@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { Plus, Trash2 } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import type { StoreApi, UseBoundStore } from 'zustand';
 import type { Track } from '../../../core/contracts/catalog.contracts';
 import type { ILibraryRepository } from '../../../core/contracts/library.contracts';
@@ -49,6 +49,29 @@ export function LibraryPage({
   const [formError, setFormError] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const likesTabRef = useRef<HTMLButtonElement | null>(null);
+  const playlistsTabRef = useRef<HTMLButtonElement | null>(null);
+
+  const handleTabKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
+    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+      event.preventDefault();
+      const nextTab: LibraryTab = activeTab === 'likes' ? 'playlists' : 'likes';
+      setActiveTab(nextTab);
+      (nextTab === 'likes' ? likesTabRef.current : playlistsTabRef.current)?.focus();
+      return;
+    }
+    if (event.key === 'Home') {
+      event.preventDefault();
+      setActiveTab('likes');
+      likesTabRef.current?.focus();
+      return;
+    }
+    if (event.key === 'End') {
+      event.preventDefault();
+      setActiveTab('playlists');
+      playlistsTabRef.current?.focus();
+    }
+  };
 
   const selectedTrack = shellStore((state) => state.selectedTrack);
   const selectTrack = shellStore((state) => state.selectTrack);
@@ -205,11 +228,16 @@ export function LibraryPage({
         className="inline-flex rounded-[50px] border border-[#292929] bg-[#000000] p-1 gap-1"
         role="tablist"
         aria-label="Kategori pustaka"
+        onKeyDown={handleTabKeyDown}
       >
         <button
+          ref={likesTabRef}
+          id="library-tab-likes"
           type="button"
           role="tab"
           aria-selected={activeTab === 'likes'}
+          aria-controls="library-panel-likes"
+          tabIndex={activeTab === 'likes' ? 0 : -1}
           onClick={() => setActiveTab('likes')}
           className={`min-h-11 rounded-full px-5 py-2 text-xs font-bold transition-colors voktra-motion-fast focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF] ${
             activeTab === 'likes' ? '' : 'text-[#B3B3B3] hover:text-[#FFFFFF]'
@@ -227,9 +255,13 @@ export function LibraryPage({
         </button>
 
         <button
+          ref={playlistsTabRef}
+          id="library-tab-playlists"
           type="button"
           role="tab"
           aria-selected={activeTab === 'playlists'}
+          aria-controls="library-panel-playlists"
+          tabIndex={activeTab === 'playlists' ? 0 : -1}
           onClick={() => setActiveTab('playlists')}
           className={`min-h-11 rounded-full px-5 py-2 text-xs font-bold transition-colors voktra-motion-fast focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF] ${
             activeTab === 'playlists' ? '' : 'text-[#B3B3B3] hover:text-[#FFFFFF]'
@@ -248,7 +280,13 @@ export function LibraryPage({
       </div>
 
       {activeTab === 'likes' ? (
-        <section aria-label="Daftar lagu favorit" className="space-y-2">
+        <section
+          id="library-panel-likes"
+          role="tabpanel"
+          aria-labelledby="library-tab-likes"
+          aria-label="Daftar lagu favorit"
+          className="space-y-2"
+        >
           {likedQuery.isLoading ? (
             <div
               role="status"
@@ -305,7 +343,7 @@ export function LibraryPage({
                       <ArtworkFrame
                         src={track.album.coverUrl}
                         fallbackSrcs={track.album.coverFallbackUrls}
-                        alt={track.album.title}
+                        alt=""
                         sizeClass="w-10 h-10"
                         roundedClass="rounded-[4px]"
                         width={40}
@@ -328,7 +366,13 @@ export function LibraryPage({
           )}
         </section>
       ) : (
-        <section aria-label="Daftar playlist saya" className="space-y-4">
+        <section
+          id="library-panel-playlists"
+          role="tabpanel"
+          aria-labelledby="library-tab-playlists"
+          aria-label="Daftar playlist saya"
+          className="space-y-4"
+        >
           {playlistsQuery.isLoading ? (
             <div
               role="status"
@@ -394,10 +438,10 @@ export function LibraryPage({
                       src={playlist.coverUrl}
                       fallbackSrcs={playlist.coverFallbackUrls}
                       alt={playlist.title}
-                      sizeClass="w-full aspect-video"
+                      sizeClass="w-full aspect-square"
                       roundedClass="rounded-[8px]"
                       width={360}
-                      height={202}
+                      height={360}
                     />
                     <div>
                       <h2 className="text-base font-bold text-[#FFFFFF] truncate">

@@ -10,7 +10,9 @@ import {
   Settings,
   X,
 } from 'lucide-react';
+import { useRef } from 'react';
 import type { StoreApi, UseBoundStore } from 'zustand';
+import { useFocusTrap } from '../../../core/a11y/useFocusTrap';
 import { VOKTRA_COLORS } from '../../../core/contracts/theme.contracts';
 import { appContainer } from '../../../core/di/container';
 import { resolveReadableOnDark } from '../../../core/theme/themeStrategies';
@@ -41,6 +43,15 @@ export function LeftSidebar({ authStore, shellStore }: LeftSidebarProps) {
   const setMobileNavOpen = shellStore((state) => state.setMobileNavOpen);
   const setQuickSearchOpen = shellStore((state) => state.setQuickSearchOpen);
   const activeThemeId = shellStore((state) => state.activeThemeId);
+  const mobileDrawerRef = useRef<HTMLElement | null>(null);
+  const mobileCloseBtnRef = useRef<HTMLButtonElement | null>(null);
+
+  useFocusTrap({
+    isOpen: isMobileNavOpen,
+    containerRef: mobileDrawerRef,
+    onClose: () => setMobileNavOpen(false),
+    initialFocusRef: mobileCloseBtnRef,
+  });
   const activeTheme = appContainer.themeRegistry.resolve(activeThemeId);
   const indicatorColor = resolveReadableOnDark(
     activeTheme.accentHex,
@@ -66,6 +77,7 @@ export function LeftSidebar({ authStore, shellStore }: LeftSidebarProps) {
             ) : null}
             {mobileMode ? (
               <button
+                ref={mobileCloseBtnRef}
                 type="button"
                 onClick={() => setMobileNavOpen(false)}
                 aria-label="Tutup menu navigasi"
@@ -161,7 +173,7 @@ export function LeftSidebar({ authStore, shellStore }: LeftSidebarProps) {
                 {user?.username ?? 'Tamu'}
               </p>
               <p className="text-[11px] text-[#B3B3B3] truncate">
-                {user?.email ?? '-'}
+                {user?.email ?? 'Sesi tamu'}
               </p>
             </div>
           ) : null}
@@ -201,6 +213,9 @@ export function LeftSidebar({ authStore, shellStore }: LeftSidebarProps) {
             className="fixed inset-0 bg-[#000000]/80"
           />
           <aside
+            ref={mobileDrawerRef}
+            role="dialog"
+            aria-modal="true"
             aria-label="Navigasi utama mobile"
             className="relative z-10 w-[268px] max-w-[84vw] h-full border-r border-[#292929] bg-[#000000] flex flex-col justify-between overflow-y-auto transition-transform voktra-motion-slow"
           >

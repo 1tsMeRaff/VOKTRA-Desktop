@@ -16,7 +16,7 @@ import {
 import type { ICatalogDetailRepository } from '../../../core/contracts/catalog.contracts';
 import type { ILibraryRepository } from '../../../core/contracts/library.contracts';
 import { appContainer } from '../../../core/di/container';
-import { DomainValidationError } from '../../../core/domain/errors';
+import { ApiDomainError, DomainValidationError } from '../../../core/domain/errors';
 import {
   assertValidPlaylistDescription,
   assertValidPlaylistTitle,
@@ -101,14 +101,18 @@ export function PlaylistDetailPage({
   }
 
   if (isError || !data) {
+    const isNotFound =
+      error instanceof ApiDomainError &&
+      (error.status === 404 || error.code === 'NOT_FOUND');
     return (
       <div className="space-y-4">
         <StatusBanner
+          headingLevel="h1"
           title="Playlist Tidak Ditemukan"
           message={error?.message ?? 'Data playlist tidak tersedia.'}
           tone="error"
-          actionLabel="Coba Lagi"
-          onAction={() => void refetch()}
+          actionLabel={isNotFound ? undefined : 'Coba Lagi'}
+          onAction={isNotFound ? undefined : () => void refetch()}
         />
         <Link
           to="/"
@@ -303,22 +307,38 @@ export function PlaylistDetailPage({
                 {editError}
               </div>
             ) : null}
-            <input
-              type="text"
-              aria-label="Judul playlist"
-              value={editTitle}
-              onChange={(e) => setEditTitle(e.target.value)}
-              placeholder="Judul playlist"
-              className="w-full min-h-11 rounded-[8px] border border-[#7C7C7C] bg-[#121212] text-[#FFFFFF] placeholder:text-[#B3B3B3] px-3.5 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
-            />
-            <input
-              type="text"
-              aria-label="Deskripsi playlist"
-              value={editDesc}
-              onChange={(e) => setEditDesc(e.target.value)}
-              placeholder="Deskripsi playlist (opsional)"
-              className="w-full min-h-11 rounded-[8px] border border-[#7C7C7C] bg-[#121212] text-[#FFFFFF] placeholder:text-[#B3B3B3] px-3.5 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
-            />
+            <div>
+              <label
+                htmlFor="edit-playlist-title"
+                className="block text-xs font-semibold text-[#B3B3B3] mb-1.5"
+              >
+                Judul Playlist
+              </label>
+              <input
+                id="edit-playlist-title"
+                type="text"
+                value={editTitle}
+                onChange={(e) => setEditTitle(e.target.value)}
+                placeholder="Judul playlist"
+                className="w-full min-h-11 rounded-[8px] border border-[#7C7C7C] bg-[#121212] text-[#FFFFFF] placeholder:text-[#B3B3B3] px-3.5 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="edit-playlist-desc"
+                className="block text-xs font-semibold text-[#B3B3B3] mb-1.5"
+              >
+                Deskripsi Playlist (Opsional)
+              </label>
+              <input
+                id="edit-playlist-desc"
+                type="text"
+                value={editDesc}
+                onChange={(e) => setEditDesc(e.target.value)}
+                placeholder="Deskripsi playlist (opsional)"
+                className="w-full min-h-11 rounded-[8px] border border-[#7C7C7C] bg-[#121212] text-[#FFFFFF] placeholder:text-[#B3B3B3] px-3.5 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
+              />
+            </div>
             <div className="flex gap-2">
               <button
                 type="submit"

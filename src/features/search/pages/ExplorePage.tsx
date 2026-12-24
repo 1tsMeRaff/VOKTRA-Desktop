@@ -614,6 +614,7 @@ export function ExplorePage({
                     >
                       <ArtworkFrame
                         src={artist.imageUrl}
+                        fallbackSrcs={artist.imageFallbackUrls}
                         alt={artist.name}
                         sizeClass="w-12 h-12"
                         roundedClass="rounded-full"
@@ -647,6 +648,7 @@ export function ExplorePage({
                     >
                       <ArtworkFrame
                         src={playlist.coverUrl}
+                        fallbackSrcs={playlist.coverFallbackUrls}
                         alt={playlist.title}
                         sizeClass="w-12 h-12"
                         roundedClass="rounded-[4px]"
@@ -657,9 +659,11 @@ export function ExplorePage({
                         <p className="text-sm font-bold text-[#FFFFFF] truncate">
                           {playlist.title}
                         </p>
-                        <p className="text-xs text-[#B3B3B3] mt-0.5 tabular-nums">
-                          {playlist.trackCount} Trek
-                        </p>
+                        {playlist.trackCountKnown !== false ? (
+                          <p className="text-xs text-[#B3B3B3] mt-0.5 tabular-nums">
+                            {playlist.trackCount} Trek
+                          </p>
+                        ) : null}
                       </div>
                     </SurfaceCard>
                   </Link>

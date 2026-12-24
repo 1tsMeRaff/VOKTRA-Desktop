@@ -69,10 +69,6 @@ export class AppErrorBoundary extends Component<
           role="alert"
           className="w-full max-w-xl rounded-[8px] voktra-card p-8 space-y-5"
         >
-          <div className="inline-flex items-center rounded-full border border-[#FB7185] bg-[#FB7185]/15 text-[#FB7185] px-3 py-1 text-xs font-semibold">
-            Error Aplikasi
-          </div>
-
           <h1 className="text-[clamp(1.375rem,2.4vw,1.75rem)] font-bold tracking-[-0.025em] text-[#FFFFFF]">
             Terjadi Kesalahan Aplikasi
           </h1>

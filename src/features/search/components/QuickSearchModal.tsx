@@ -34,6 +34,13 @@ type NavigableSearchItem =
   | { readonly kind: 'artist'; readonly id: string; readonly label: string; readonly sublabel: string; readonly data: ArtistBrief }
   | { readonly kind: 'playlist'; readonly id: string; readonly label: string; readonly sublabel: string; readonly data: PlaylistSummary };
 
+const KIND_LABELS: Record<NavigableSearchItem['kind'], string> = {
+  trek: 'Trek',
+  album: 'Album',
+  artist: 'Artist',
+  playlist: 'Playlist',
+};
+
 interface QuickSearchModalProps {
   readonly isOpen: boolean;
   readonly onClose: () => void;
@@ -272,7 +279,7 @@ export function QuickSearchModal({
                         </p>
                       </div>
                       <StatusPill variant={isActive ? 'accent' : 'neutral'}>
-                        {item.kind}
+                        {KIND_LABELS[item.kind]}
                       </StatusPill>
                     </button>
                   </li>

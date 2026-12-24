@@ -147,7 +147,7 @@ export function HomePage({
               <ArtworkFrame
                 src={featured.album.coverUrl}
                 fallbackSrcs={featured.album.coverFallbackUrls}
-                alt={featured.album.title}
+                alt={`Sampul ${featured.title}`}
                 sizeClass="w-24 h-24 md:w-28 md:h-28"
                 roundedClass="rounded-[8px]"
                 priority
@@ -158,23 +158,23 @@ export function HomePage({
                 <h1 className="text-[clamp(1.5rem,2.6vw,2.25rem)] font-bold tracking-[-0.03em] leading-tight text-[#FFFFFF] break-words">
                   {featured.title}
                 </h1>
-                <p className="text-sm text-[#B3B3B3]">
+                <p className="text-sm text-[#B3B3B3] flex flex-wrap items-center gap-x-1.5">
                   <Link
                     to="/artists/$artistId"
                     params={{ artistId: featured.artist.id }}
-                    className="font-semibold text-[#FFFFFF] hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF] rounded-[4px]"
+                    className="inline-flex items-center min-h-11 font-semibold text-[#FFFFFF] hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF] rounded-[4px]"
                   >
                     {featured.artist.name}
                   </Link>
-                  {' · '}
+                  <span aria-hidden="true">·</span>
                   <Link
                     to="/albums/$albumId"
                     params={{ albumId: featured.album.id }}
-                    className="text-[#B3B3B3] hover:text-[#FFFFFF] hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF] rounded-[4px]"
+                    className="inline-flex items-center min-h-11 text-[#B3B3B3] hover:text-[#FFFFFF] hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF] rounded-[4px]"
                   >
                     {featured.album.title}
                   </Link>
-                  <span className="tabular-nums">{` · ${formatDurationMs(featured.durationMs)}`}</span>
+                  <span className="tabular-nums inline-flex items-center min-h-11">{`· ${formatDurationMs(featured.durationMs)}`}</span>
                 </p>
               </div>
             </div>
@@ -353,7 +353,7 @@ export function HomePage({
                       <ArtworkFrame
                         src={track.album.coverUrl}
                         fallbackSrcs={track.album.coverFallbackUrls}
-                        alt={track.album.title}
+                        alt=""
                         sizeClass="w-10 h-10"
                         roundedClass="rounded-[4px]"
                         width={40}
@@ -371,9 +371,9 @@ export function HomePage({
                     </div>
 
                     <div className="hidden min-[600px]:flex items-center gap-4 shrink-0 text-xs text-[#B3B3B3]">
-                      <span className="hidden md:inline">
-                        {track.genre ?? 'Elektronik'}
-                      </span>
+                      {track.genre ? (
+                        <span className="hidden md:inline">{track.genre}</span>
+                      ) : null}
                       <span className="tabular-nums font-medium">
                         {formatDurationMs(track.durationMs)}
                       </span>
@@ -446,9 +446,11 @@ export function HomePage({
                     <h3 className="text-sm font-bold text-[#FFFFFF] leading-snug truncate">
                       {playlist.title}
                     </h3>
-                    <p className="text-xs font-medium text-[#B3B3B3] tabular-nums">
-                      {playlist.trackCount} Trek
-                    </p>
+                    {playlist.trackCountKnown !== false ? (
+                      <p className="text-xs font-medium text-[#B3B3B3] tabular-nums">
+                        {playlist.trackCount} Trek
+                      </p>
+                    ) : null}
                     {playlist.description ? (
                       <p className="text-xs font-normal text-[#B3B3B3] line-clamp-2">
                         {playlist.description}

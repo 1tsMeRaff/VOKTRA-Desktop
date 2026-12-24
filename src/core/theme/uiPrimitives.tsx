@@ -1,7 +1,7 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { Disc3 } from 'lucide-react';
 
-export type StatusPillVariant = 'accent' | 'amber' | 'yellow' | 'crimson' | 'neutral';
+export type StatusPillVariant = 'accent' | 'amber' | 'crimson' | 'neutral';
 
 interface StatusPillProps {
   readonly children: ReactNode;
@@ -15,11 +15,6 @@ const PILL_STYLES: Record<StatusPillVariant, CSSProperties> = {
     color: 'var(--voktra-on-accent)',
   },
   amber: {
-    backgroundColor: 'rgba(251, 191, 36, 0.14)',
-    color: '#FBBF24',
-    borderColor: 'rgba(251, 191, 36, 0.5)',
-  },
-  yellow: {
     backgroundColor: 'rgba(251, 191, 36, 0.14)',
     color: '#FBBF24',
     borderColor: 'rgba(251, 191, 36, 0.5)',
@@ -87,6 +82,14 @@ interface ArtworkFrameProps {
   readonly bordered?: boolean;
 }
 
+function readUrlOrigin(url: string): string | null {
+  try {
+    return new URL(url).origin;
+  } catch {
+    return null;
+  }
+}
+
 export function ArtworkFrame({
   src,
   fallbackSrcs,
@@ -104,30 +107,51 @@ export function ArtworkFrame({
     ...(fallbackSrcs ?? []),
   ].filter((url, index, arr) => url.length > 0 && arr.indexOf(url) === index);
   const candidatesKey = candidates.join('|');
-  const [candidateIndex, setCandidateIndex] = useState(0);
+  const [failedUrls, setFailedUrls] = useState<readonly string[]>([]);
+  const [failedOrigins, setFailedOrigins] = useState<readonly string[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
-    setCandidateIndex(0);
+    setFailedUrls([]);
+    setFailedOrigins([]);
     setIsLoaded(false);
   }, [candidatesKey]);
 
-  const activeSrc = candidates[candidateIndex] ?? null;
+  const activeSrc =
+    candidates.find((url) => {
+      if (failedUrls.includes(url)) {
+        return false;
+      }
+      const origin = readUrlOrigin(url);
+      return !(origin && failedOrigins.includes(origin));
+    }) ?? null;
+
   useEffect(() => {
     setIsLoaded(false);
   }, [activeSrc]);
 
   const borderClass = bordered ? 'border border-[#292929]' : '';
+  const initialLabel = alt.replace(/^Sampul\s+/i, '').trim();
+  const initial = initialLabel.length > 0 ? initialLabel.charAt(0).toUpperCase() : '';
 
   return (
     <div
       className={`relative shrink-0 overflow-hidden bg-[#181818] flex items-center justify-center ${borderClass} ${sizeClass} ${roundedClass} ${className}`.trim()}
     >
       {!activeSrc || !isLoaded ? (
-        <Disc3
-          className="h-1/2 w-1/2 text-[#B3B3B3] pointer-events-none"
-          aria-hidden="true"
-        />
+        initial && !activeSrc ? (
+          <span
+            aria-hidden="true"
+            className="text-xs font-bold text-[#B3B3B3] select-none pointer-events-none"
+          >
+            {initial}
+          </span>
+        ) : (
+          <Disc3
+            className="h-1/2 w-1/2 text-[#B3B3B3] pointer-events-none"
+            aria-hidden="true"
+          />
+        )
       ) : null}
       {activeSrc ? (
         <img
@@ -145,7 +169,15 @@ export function ArtworkFrame({
           }}
           onError={() => {
             setIsLoaded(false);
-            setCandidateIndex((prev) => prev + 1);
+            const origin = readUrlOrigin(activeSrc);
+            setFailedUrls((prev) =>
+              prev.includes(activeSrc) ? prev : [...prev, activeSrc],
+            );
+            if (origin) {
+              setFailedOrigins((prev) =>
+                prev.includes(origin) ? prev : [...prev, origin],
+              );
+            }
           }}
         />
       ) : null}
@@ -187,6 +219,7 @@ interface StatusBannerProps {
   readonly tone?: 'error' | 'warning' | 'info';
   readonly actionLabel?: string;
   readonly onAction?: () => void;
+  readonly headingLevel?: 'p' | 'h1';
 }
 
 const BANNER_TONE_STYLES: Record<'error' | 'warning' | 'info', CSSProperties> = {
@@ -219,6 +252,7 @@ export function StatusBanner({
   tone = 'error',
   actionLabel,
   onAction,
+  headingLevel = 'p',
 }: StatusBannerProps) {
   return (
     <div
@@ -227,12 +261,21 @@ export function StatusBanner({
       style={BANNER_TONE_STYLES[tone]}
     >
       <div>
-        <p
-          className="text-xs font-semibold tracking-normal"
-          style={{ color: BANNER_TITLE_COLORS[tone] }}
-        >
-          {title}
-        </p>
+        {headingLevel === 'h1' ? (
+          <h1
+            className="text-sm font-bold tracking-normal"
+            style={{ color: BANNER_TITLE_COLORS[tone] }}
+          >
+            {title}
+          </h1>
+        ) : (
+          <p
+            className="text-xs font-semibold tracking-normal"
+            style={{ color: BANNER_TITLE_COLORS[tone] }}
+          >
+            {title}
+          </p>
+        )}
         <p className="mt-1 text-sm text-[#FFFFFF]">{message}</p>
       </div>
       {actionLabel && onAction ? (

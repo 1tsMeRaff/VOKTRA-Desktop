@@ -29,6 +29,12 @@ interface BottomPlayerDockProps {
   readonly likedRepository?: ILikedTracksRepository;
 }
 
+const REPEAT_MODE_LABELS: Record<'off' | 'all' | 'one', string> = {
+  off: 'Nonaktif',
+  all: 'Semua',
+  one: 'Satu',
+};
+
 export function BottomPlayerDock({
   shellStore,
   playerStore = usePlayerStore,
@@ -75,7 +81,7 @@ export function BottomPlayerDock({
           aria-live="assertive"
           className="absolute bottom-full left-3 right-3 min-[600px]:left-4 min-[600px]:right-4 mb-2 rounded-[8px] border border-[#FB7185] bg-[#121212] px-4 py-2.5 text-xs text-[#FFFFFF] voktra-elevated flex items-center justify-between gap-3"
         >
-          <span className="truncate">{error}</span>
+          <span className="break-words">{error}</span>
           <button
             type="button"
             onClick={clearError}
@@ -91,7 +97,7 @@ export function BottomPlayerDock({
         <ArtworkFrame
           src={activeTrack?.album.coverUrl}
           fallbackSrcs={activeTrack?.album.coverFallbackUrls}
-          alt={activeTrack ? activeTrack.album.title : 'VOKTRA Dock'}
+          alt={activeTrack ? `Sampul ${activeTrack.title}` : 'VOKTRA Dock'}
           sizeClass="w-10 h-10 min-[600px]:w-11 min-[600px]:h-11"
           roundedClass="rounded-[4px]"
           width={44}
@@ -196,7 +202,7 @@ export function BottomPlayerDock({
         <button
           type="button"
           onClick={cycleRepeatMode}
-          aria-label={`Mode ulangi: ${repeatMode}`}
+          aria-label={`Mode ulangi: ${REPEAT_MODE_LABELS[repeatMode]}`}
           className="hidden min-[600px]:inline-flex min-h-11 min-w-11 items-center justify-center rounded-full transition-colors voktra-motion-fast hover:bg-[#181818] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
           style={{
             color: repeatMode !== 'off' ? 'var(--voktra-accent-on-dark)' : '#B3B3B3',
@@ -225,7 +231,7 @@ export function BottomPlayerDock({
           aria-valuenow={currentTimeMs}
           disabled={!activeTrack}
           onChange={(e) => seek(Number(e.target.value))}
-          className="flex-1 min-w-0 h-2 accent-[var(--voktra-accent-on-dark)] cursor-pointer disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
+          className="voktra-range flex-1 min-w-0 cursor-pointer disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
         />
         <span className="w-9 min-[600px]:w-10 text-[#B3B3B3] shrink-0">
           {formatDurationMs(effectiveDurationMs)}
@@ -257,7 +263,7 @@ export function BottomPlayerDock({
           aria-valuemax={100}
           aria-valuenow={isMuted ? 0 : Math.round(volume * 100)}
           onChange={(e) => setVolume(Number(e.target.value) / 100)}
-          className="w-20 hidden lg:block h-2 accent-[var(--voktra-accent-on-dark)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
+          className="voktra-range w-20 hidden lg:block cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
         />
 
         <button

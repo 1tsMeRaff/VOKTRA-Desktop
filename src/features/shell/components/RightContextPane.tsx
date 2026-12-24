@@ -1,5 +1,7 @@
 import { Disc3, PanelRightClose, Trash2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import type { StoreApi, UseBoundStore } from 'zustand';
+import { useFocusTrap } from '../../../core/a11y/useFocusTrap';
 import {
   ArtworkFrame,
   formatDurationMs,
@@ -28,6 +30,31 @@ export function RightContextPane({
   const currentIndex = playerStore((state) => state.currentIndex);
   const jumpToQueueIndex = playerStore((state) => state.jumpToQueueIndex);
   const removeFromQueue = playerStore((state) => state.removeFromQueue);
+  const paneRef = useRef<HTMLElement | null>(null);
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const [isDesktopLg, setIsDesktopLg] = useState<boolean>(() =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(min-width: 1024px)').matches
+      : true,
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return undefined;
+    }
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const handleChange = (): void => setIsDesktopLg(mq.matches);
+    handleChange();
+    mq.addEventListener('change', handleChange);
+    return () => mq.removeEventListener('change', handleChange);
+  }, []);
+
+  useFocusTrap({
+    isOpen: isRightPaneOpen && !isDesktopLg,
+    containerRef: paneRef,
+    onClose: toggleRightPane,
+    initialFocusRef: closeBtnRef,
+  });
 
   if (!isRightPaneOpen) {
     return null;
@@ -42,6 +69,7 @@ export function RightContextPane({
           Sedang Diputar &amp; Queue
         </h2>
         <button
+          ref={closeBtnRef}
           type="button"
           onClick={toggleRightPane}
           aria-label="Tutup panel konteks"
@@ -56,7 +84,7 @@ export function RightContextPane({
           <ArtworkFrame
             src={activeTrack.album.coverUrl}
             fallbackSrcs={activeTrack.album.coverFallbackUrls}
-            alt={activeTrack.album.title}
+            alt={`Sampul ${activeTrack.title}`}
             sizeClass="w-full aspect-square"
             roundedClass="rounded-[8px]"
             width={320}
@@ -84,12 +112,14 @@ export function RightContextPane({
                 {activeTrack.album.title}
               </dd>
             </div>
-            <div className="flex justify-between gap-2">
-              <dt className="text-[#B3B3B3]">Genre</dt>
-              <dd className="font-semibold text-[#FFFFFF] text-right">
-                {activeTrack.genre ?? 'Elektronik'}
-              </dd>
-            </div>
+            {activeTrack.genre ? (
+              <div className="flex justify-between gap-2">
+                <dt className="text-[#B3B3B3]">Genre</dt>
+                <dd className="font-semibold text-[#FFFFFF] text-right">
+                  {activeTrack.genre}
+                </dd>
+              </div>
+            ) : null}
             {activeTrack.attribution ? (
               <div className="flex items-center justify-between gap-2 pt-0.5">
                 <dt className="text-[#B3B3B3]">Sumber</dt>
@@ -187,6 +217,9 @@ export function RightContextPane({
         className="fixed inset-0 z-30 bg-[#000000]/80 lg:hidden"
       />
       <aside
+        ref={paneRef}
+        role={!isDesktopLg ? 'dialog' : undefined}
+        aria-modal={!isDesktopLg ? 'true' : undefined}
         aria-label="Panel konteks trek"
         data-testid="right-context-pane"
         className="fixed inset-y-0 right-0 z-40 w-[304px] max-w-[88vw] lg:static lg:z-auto lg:max-w-none xl:w-[320px] shrink-0 border-l border-[#292929] bg-[#000000] flex flex-col justify-between transition-transform voktra-motion-slow"

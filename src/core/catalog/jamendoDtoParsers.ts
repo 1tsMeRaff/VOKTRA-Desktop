@@ -14,6 +14,7 @@ import {
 } from '../domain/errors';
 import { safeParseList } from './audiusDtoParsers';
 import { JAMENDO_ID_PREFIX } from './catalogProviders';
+import { decodeHtmlEntities } from './decodeHtmlEntities';
 
 export interface JamendoTrackContext {
   readonly artistId?: string;
@@ -62,6 +63,32 @@ function parseReleaseYear(rawDate: unknown): number | null {
   return Number.isFinite(year) && year > 1900 ? year : null;
 }
 
+const EMAIL_PATTERN = /[^\s@]+@[^\s@]+\.[^\s@]+/;
+const URL_PATTERN = /https?:\/\/|www\./i;
+const SPAM_PLAYLIST_PATTERN = /\b(snaptik|vidmate|vaytienonline|slot|casino|poker|judi|betting|apk\s*download)\b/i;
+
+function isSafeCuratorName(value: string): boolean {
+  return !EMAIL_PATTERN.test(value) && !URL_PATTERN.test(value);
+}
+
+export function isDisplayableJamendoPlaylist(raw: unknown): boolean {
+  if (!isRecord(raw)) {
+    return false;
+  }
+  const name = typeof raw.name === 'string' ? decodeHtmlEntities(raw.name.trim()) : '';
+  if (name.length === 0 || EMAIL_PATTERN.test(name) || URL_PATTERN.test(name) || SPAM_PLAYLIST_PATTERN.test(name)) {
+    return false;
+  }
+  const userName = typeof raw.user_name === 'string' ? decodeHtmlEntities(raw.user_name.trim()) : '';
+  if (userName.length > 0 && !isSafeCuratorName(userName)) {
+    return false;
+  }
+  if (Array.isArray(raw.tracks) && raw.tracks.length === 0) {
+    return false;
+  }
+  return true;
+}
+
 function extractGenre(raw: Record<string, unknown>): string | null {
   const musicInfo = isRecord(raw.musicinfo) ? raw.musicinfo : null;
   const tags = musicInfo && isRecord(musicInfo.tags) ? musicInfo.tags : null;
@@ -73,7 +100,7 @@ function extractGenre(raw: Record<string, unknown>): string | null {
   if (!firstGenre) {
     return null;
   }
-  const trimmed = firstGenre.trim();
+  const trimmed = decodeHtmlEntities(firstGenre.trim());
   return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
 }
 
@@ -151,7 +178,7 @@ export function parseJamendoTrack(
   }
 
   const rawId = requireNonEmptyString(raw.id, 'track.id');
-  const title = requireNonEmptyString(raw.name, 'track.name');
+  const title = decodeHtmlEntities(requireNonEmptyString(raw.name, 'track.name'));
   const rawAudioUrl = readOptionalUrl(raw.audio);
   if (!rawAudioUrl) {
     throw new NetworkError(
@@ -185,9 +212,9 @@ export function parseJamendoTrack(
         : 'jamendo:unknown';
   const artistName =
     typeof raw.artist_name === 'string' && raw.artist_name.trim().length > 0
-      ? raw.artist_name.trim()
+      ? decodeHtmlEntities(raw.artist_name.trim())
       : context.artistName && context.artistName.trim().length > 0
-        ? context.artistName.trim()
+        ? decodeHtmlEntities(context.artistName.trim())
         : 'Jamendo Artist';
 
   const albumId =
@@ -198,9 +225,9 @@ export function parseJamendoTrack(
         : toJamendoId(rawId);
   const albumTitle =
     typeof raw.album_name === 'string' && raw.album_name.trim().length > 0
-      ? raw.album_name.trim()
+      ? decodeHtmlEntities(raw.album_name.trim())
       : context.albumTitle && context.albumTitle.trim().length > 0
-        ? context.albumTitle.trim()
+        ? decodeHtmlEntities(context.albumTitle.trim())
         : title;
 
   const shareUrl =
@@ -240,7 +267,7 @@ export function parseJamendoArtistBrief(raw: unknown): ArtistBrief {
     throw new NetworkError('MALFORMED_RESPONSE', 'Data artis Jamendo tidak valid.');
   }
   const rawId = requireNonEmptyString(raw.id, 'artist.id');
-  const name = requireNonEmptyString(raw.name, 'artist.name');
+  const name = decodeHtmlEntities(requireNonEmptyString(raw.name, 'artist.name'));
   return {
     id: toJamendoId(rawId),
     name,
@@ -253,7 +280,7 @@ export function parseJamendoAlbumBrief(raw: unknown): AlbumBrief {
     throw new NetworkError('MALFORMED_RESPONSE', 'Data album Jamendo tidak valid.');
   }
   const rawId = requireNonEmptyString(raw.id, 'album.id');
-  const title = requireNonEmptyString(raw.name, 'album.name');
+  const title = decodeHtmlEntities(requireNonEmptyString(raw.name, 'album.name'));
   return {
     id: toJamendoId(rawId),
     title,
@@ -267,26 +294,28 @@ export function parseJamendoPlaylistSummary(raw: unknown): PlaylistSummary {
     throw new NetworkError('MALFORMED_RESPONSE', 'Data playlist Jamendo tidak valid.');
   }
   const rawId = requireNonEmptyString(raw.id, 'playlist.id');
-  const title = requireNonEmptyString(raw.name, 'playlist.name');
+  const title = decodeHtmlEntities(requireNonEmptyString(raw.name, 'playlist.name'));
   const createdAt =
     typeof raw.creationdate === 'string' && raw.creationdate.trim().length > 0
       ? raw.creationdate.trim()
       : new Date().toISOString();
-  const tracksCount = Array.isArray(raw.tracks)
-    ? raw.tracks.length
-    : typeof raw.zip_size === 'number'
-      ? 0
-      : 0;
+  const trackCountKnown = Array.isArray(raw.tracks);
+  const tracksCount = Array.isArray(raw.tracks) ? raw.tracks.length : 0;
+  const rawUserName =
+    typeof raw.user_name === 'string' && raw.user_name.trim().length > 0
+      ? decodeHtmlEntities(raw.user_name.trim())
+      : '';
 
   return {
     id: toJamendoId(rawId),
     title,
     description:
-      typeof raw.user_name === 'string' && raw.user_name.trim().length > 0
-        ? `Kurasi oleh ${raw.user_name.trim()} di Jamendo`
+      rawUserName.length > 0 && isSafeCuratorName(rawUserName)
+        ? `Kurasi oleh ${rawUserName} di Jamendo`
         : null,
     coverUrl: readOptionalUrl(raw.image),
     trackCount: tracksCount,
+    trackCountKnown,
     createdAt,
   };
 }
@@ -313,7 +342,10 @@ export function parseJamendoAlbumsResponse(raw: unknown): readonly AlbumBrief[] 
 export function parseJamendoPlaylistsResponse(
   raw: unknown,
 ): readonly PlaylistSummary[] {
-  return safeParseList(unwrapJamendoResults(raw), parseJamendoPlaylistSummary);
+  return safeParseList(
+    unwrapJamendoResults(raw).filter(isDisplayableJamendoPlaylist),
+    parseJamendoPlaylistSummary,
+  );
 }
 
 export function parseJamendoAlbumDetailResponse(
@@ -328,7 +360,7 @@ export function parseJamendoAlbumDetailResponse(
   const brief = parseJamendoAlbumBrief(albumRecord);
   const artistName =
     typeof albumRecord.artist_name === 'string' && albumRecord.artist_name.trim().length > 0
-      ? albumRecord.artist_name.trim()
+      ? decodeHtmlEntities(albumRecord.artist_name.trim())
       : 'Jamendo Artist';
   const artistId =
     albumRecord.artist_id !== undefined && String(albumRecord.artist_id).trim().length > 0
@@ -416,6 +448,7 @@ export function parseJamendoPlaylistDetailResponse(
     ...summary,
     coverUrl: summary.coverUrl ?? tracks[0]?.coverUrl ?? null,
     trackCount: tracks.length,
+    trackCountKnown: true,
     tracks,
   };
 }

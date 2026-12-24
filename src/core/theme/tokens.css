@@ -49,6 +49,9 @@
   [role="option"]:not([aria-disabled="true"]),
   summary,
   select,
+  label[for],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
   a[href] {
     cursor: pointer;
   }
@@ -116,6 +119,52 @@ input:autofill {
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.voktra-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  height: 44px;
+}
+
+.voktra-range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: #292929;
+}
+
+.voktra-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -4px;
+  border-radius: 9999px;
+  background: var(--voktra-accent-on-dark);
+  border: 2px solid #000000;
+}
+
+.voktra-range::-moz-range-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: #292929;
+}
+
+.voktra-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: var(--voktra-accent-on-dark);
+  border: 2px solid #000000;
+}
+
+.voktra-range:disabled::-webkit-slider-thumb {
+  background: #7C7C7C;
+}
+
+.voktra-range:disabled::-moz-range-thumb {
+  background: #7C7C7C;
 }
 
 ::-webkit-scrollbar {

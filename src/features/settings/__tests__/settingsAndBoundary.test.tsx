@@ -87,7 +87,7 @@ describe('SettingsPage & AppErrorBoundary', () => {
     );
 
     const alert = screen.getByRole('alert');
-    expect(alert.textContent).toContain('Error Aplikasi');
+    expect(alert.textContent).toContain('Terjadi Kesalahan Aplikasi');
     expect(alert.textContent).toContain('Simulated render crash');
 
     rerender(

@@ -302,4 +302,42 @@ describe('JamendoCatalogRepository & DTO Parsers', () => {
     expect(search.tracksNextOffset).toBe(24);
     expect(String(fetchMock.mock.calls[3]?.[0])).toContain('include=musicinfo+stats');
   });
+
+  it('decodes HTML entities safely, filters email/spam Jamendo playlists, and marks unknown track counts', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        createJamendoResponse([
+          createJamendoTrackDto({
+            name: 'Sun &amp; Rain &#39;Live&#39;',
+            artist_name: 'Bessonn&amp;sa',
+            album_name: '&quot;Echoes&quot;',
+          }),
+        ]),
+      )
+      .mockResolvedValueOnce(createJamendoResponse([]))
+      .mockResolvedValueOnce(
+        createJamendoResponse([
+          { id: 's1', name: 'VayTienOnline', user_name: 'spam@example.com' },
+          { id: 's2', name: 'Clean Mix', user_name: 'curator@hotmail.com' },
+          { id: 's3', name: 'Empty List', user_name: 'SafeCurator', tracks: [] },
+          { id: 'ok1', name: 'Night &amp; Jazz', user_name: 'Safe&amp;Sound' },
+        ]),
+      );
+
+    const repo = new JamendoCatalogRepository({
+      clientId: 'pub-client-id',
+      fetchImpl: fetchMock as unknown as typeof fetch,
+    });
+
+    const feed = await repo.getHomeFeed();
+    expect(feed.trendingTracks[0]?.title).toBe("Sun & Rain 'Live'");
+    expect(feed.trendingTracks[0]?.artist.name).toBe('Bessonn&sa');
+    expect(feed.trendingTracks[0]?.album.title).toBe('"Echoes"');
+    expect(feed.playlists).toHaveLength(1);
+    expect(feed.playlists[0]?.id).toBe('jamendo:ok1');
+    expect(feed.playlists[0]?.title).toBe('Night & Jazz');
+    expect(feed.playlists[0]?.description).toBe('Kurasi oleh Safe&Sound di Jamendo');
+    expect(feed.playlists[0]?.trackCountKnown).toBe(false);
+  });
 });

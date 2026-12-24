@@ -219,15 +219,15 @@ export function createAuthRoutes(
   });
 
   router.post('/auth/refresh', (c) => {
-    const ip = getClientIp(c);
-    if (!limiters.refreshIp.consume(ip)) {
-      return jsonError(c, 'RATE_LIMITED', 'Terlalu banyak permintaan pembaruan sesi.', 429);
-    }
-
     const rawToken = readRefreshCookie(c, config.refreshCookieName);
     if (!rawToken) {
       clearRefreshCookie(c, config);
       return jsonError(c, 'INVALID_REFRESH_TOKEN', 'Cookie sesi tidak ditemukan.', 401);
+    }
+
+    const ip = getClientIp(c);
+    if (!limiters.refreshIp.consume(ip)) {
+      return jsonError(c, 'RATE_LIMITED', 'Terlalu banyak permintaan pembaruan sesi.', 429);
     }
 
     const rotated = rotateRefreshSession(db, rawToken, config.refreshTokenTtlSeconds);
