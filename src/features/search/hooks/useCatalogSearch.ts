@@ -86,6 +86,11 @@ export function useInfiniteCatalogSearch(
         offset: pageParam,
       }),
     getNextPageParam: (lastPage, allPages) => {
+      if (lastPage.tracksHasMore !== undefined) {
+        return lastPage.tracksHasMore && lastPage.tracksNextOffset != null
+          ? lastPage.tracksNextOffset
+          : undefined;
+      }
       if (lastPage.tracks.length < limit) {
         return undefined;
       }

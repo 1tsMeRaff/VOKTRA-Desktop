@@ -98,12 +98,19 @@ export class CompositeCatalogRepository implements IFullCatalogRepository {
           feed.trendingHasMore ??
           feed.trendingTracks.length >= DEFAULT_PAGE_LIMIT,
       ) && trendingTracks.length > 0;
+    const maxProviderNextOffset = fulfilled.reduce(
+      (max, feed) =>
+        Math.max(max, feed.trendingNextOffset ?? feed.trendingTracks.length),
+      0,
+    );
 
     return {
       featured: trendingTracks[0] ?? fulfilled[0]!.featured ?? null,
       trendingTracks,
       trendingHasMore,
-      trendingNextOffset: trendingHasMore ? DEFAULT_PAGE_LIMIT : null,
+      trendingNextOffset: trendingHasMore
+        ? maxProviderNextOffset * this.providers.length
+        : null,
       newReleases,
       recentSignals: trendingTracks.slice(0, 6),
       playlists,
@@ -225,9 +232,18 @@ export class CompositeCatalogRepository implements IFullCatalogRepository {
       throw firstError ?? new Error('Seluruh provider pencarian gagal merespons.');
     }
 
+    const tracks = interleaveUnique(fulfilled.map((res) => res.tracks));
+    const perProviderLimit = perProviderOptions.limit ?? DEFAULT_PAGE_LIMIT;
+    const tracksHasMore =
+      fulfilled.some(
+        (res) => res.tracksHasMore ?? res.tracks.length >= perProviderLimit,
+      ) && tracks.length > 0;
+
     return {
       query: trimmed,
-      tracks: interleaveUnique(fulfilled.map((res) => res.tracks)),
+      tracks,
+      tracksHasMore,
+      tracksNextOffset: tracksHasMore ? totalOffset + totalLimit : null,
       albums: interleaveUnique(fulfilled.map((res) => res.albums)),
       artists: interleaveUnique(fulfilled.map((res) => res.artists)),
       playlists: interleaveUnique(fulfilled.map((res) => res.playlists)),

@@ -107,6 +107,7 @@ describe('JamendoCatalogRepository & DTO Parsers', () => {
     expect(url).toContain('client_id=pub-client-id');
     expect(url).toContain('audioformat=mp32');
     expect(url).toContain('imagesize=500');
+    expect(url).toContain('include=musicinfo+stats');
     expect(init.credentials).toBeUndefined();
     expect((init.headers as Record<string, string>)?.Authorization).toBeUndefined();
   });
@@ -251,5 +252,41 @@ describe('JamendoCatalogRepository & DTO Parsers', () => {
     expect(liked[0]?.id).toBe('jamendo:555');
     expect(liked[0]?.provider).toBe('jamendo');
     expect(liked[0]?.attribution?.source).toBe('Jamendo');
+  });
+
+  it('includes singles via track_type=all on getArtistById and returns tracksHasMore on searchCatalog', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        createJamendoResponse([{ id: '789', name: 'Nadia Synth', image: 'https://usercontent.jamendo.test/a.jpg' }]),
+      )
+      .mockResolvedValueOnce(
+        createJamendoResponse([{ id: '789', tracks: [createJamendoTrackDto()] }]),
+      )
+      .mockResolvedValueOnce(createJamendoResponse([]))
+      .mockResolvedValueOnce(
+        createJamendoResponse(
+          Array.from({ length: 24 }, (_, idx) =>
+            idx === 0 ? { id: 'bad', name: 'No audio' } : createJamendoTrackDto({ id: String(2000 + idx) }),
+          ),
+        ),
+      )
+      .mockResolvedValueOnce(createJamendoResponse([]))
+      .mockResolvedValueOnce(createJamendoResponse([]))
+      .mockResolvedValueOnce(createJamendoResponse([]));
+
+    const repo = new JamendoCatalogRepository({
+      clientId: 'pub-client-id',
+      fetchImpl: fetchMock as unknown as typeof fetch,
+    });
+
+    await repo.getArtistById('jamendo:789');
+    expect(String(fetchMock.mock.calls[1]?.[0])).toContain('track_type=all');
+
+    const search = await repo.searchCatalog('cobalt', undefined, { limit: 24, offset: 0 });
+    expect(search.tracks).toHaveLength(23);
+    expect(search.tracksHasMore).toBe(true);
+    expect(search.tracksNextOffset).toBe(24);
+    expect(String(fetchMock.mock.calls[3]?.[0])).toContain('include=musicinfo+stats');
   });
 });

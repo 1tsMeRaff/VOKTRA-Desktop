@@ -1,6 +1,6 @@
 import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { Search } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { StoreApi, UseBoundStore } from 'zustand';
 import {
   CATALOG_GENRES,
@@ -92,6 +92,8 @@ export function ExplorePage({
   const [query, setQuery] = useState(initialQuery);
   const [selectedGenre, setSelectedGenre] = useState<CatalogGenre>(initialGenre);
   const [activeFilter, setActiveFilter] = useState<ExploreFilter>('all');
+  const pendingUrlQueryRef = useRef<string | null>(null);
+  const pendingUrlGenreRef = useRef<CatalogGenre | null>(null);
 
   const selectedTrack = shellStore((state) => state.selectedTrack);
   const selectTrack = shellStore((state) => state.selectTrack);
@@ -100,19 +102,29 @@ export function ExplorePage({
 
   useEffect(() => {
     const paramQuery = typeof searchParams?.q === 'string' ? searchParams.q : '';
-    if (paramQuery !== query) {
-      setQuery(paramQuery);
+    if (pendingUrlQueryRef.current !== null) {
+      if (paramQuery === pendingUrlQueryRef.current) {
+        pendingUrlQueryRef.current = null;
+      }
+      return;
     }
+    setQuery(paramQuery);
   }, [searchParams?.q]);
 
   useEffect(() => {
     const paramGenre = normalizeCatalogGenre(searchParams?.genre);
-    if (paramGenre !== selectedGenre) {
-      setSelectedGenre(paramGenre);
+    if (pendingUrlGenreRef.current !== null) {
+      if (paramGenre === pendingUrlGenreRef.current) {
+        pendingUrlGenreRef.current = null;
+      }
+      return;
     }
+    setSelectedGenre(paramGenre);
   }, [searchParams?.genre]);
 
   const updateUrlSearch = (nextQuery: string, nextGenre: CatalogGenre): void => {
+    pendingUrlQueryRef.current = nextQuery;
+    pendingUrlGenreRef.current = nextGenre;
     const search: { q?: string; genre?: CatalogGenre } = {};
     if (nextQuery.trim().length > 0) {
       search.q = nextQuery;

@@ -190,7 +190,7 @@ export class JamendoCatalogRepository implements IFullCatalogRepository {
       this.fetchPublicJson('/tracks/', {
         order: 'popularity_week',
         limit: DEFAULT_PAGE_LIMIT,
-        include: 'musicinfo',
+        include: 'musicinfo stats',
       }),
       this.fetchPublicJson('/albums/', {
         order: 'popularity_week',
@@ -244,7 +244,7 @@ export class JamendoCatalogRepository implements IFullCatalogRepository {
       order: mapTimeRangeToJamendoOrder(options.time),
       limit,
       offset,
-      include: 'musicinfo',
+      include: 'musicinfo stats',
     };
     const fuzzyTag = mapGenreToJamendoFuzzyTag(options.genre);
     if (fuzzyTag) {
@@ -288,7 +288,7 @@ export class JamendoCatalogRepository implements IFullCatalogRepository {
           search: trimmed,
           limit,
           offset,
-          include: 'musicinfo',
+          include: 'musicinfo stats',
         },
         signal,
       ),
@@ -321,9 +321,15 @@ export class JamendoCatalogRepository implements IFullCatalogRepository {
       ),
     ]);
 
+    const { items: tracks, rawCount: rawTracksCount } =
+      parseJamendoTracksResponse(tracksRaw);
+    const tracksHasMore = rawTracksCount >= limit && tracks.length > 0;
+
     return {
       query: trimmed,
-      tracks: parseJamendoTracksResponse(tracksRaw).items,
+      tracks,
+      tracksHasMore,
+      tracksNextOffset: tracksHasMore ? offset + rawTracksCount : null,
       albums: parseJamendoAlbumsResponse(albumsRaw),
       artists: parseJamendoArtistsResponse(artistsRaw),
       playlists: parseJamendoPlaylistsResponse(playlistsRaw),
@@ -352,7 +358,7 @@ export class JamendoCatalogRepository implements IFullCatalogRepository {
       this.fetchPublicJson('/artists/', { id: rawId }, signal),
       this.fetchPublicJson(
         '/artists/tracks/',
-        { id: rawId, limit: 30, include: 'musicinfo' },
+        { id: rawId, limit: 30, track_type: 'all', include: 'musicinfo' },
         signal,
       ),
       this.fetchPublicJson(

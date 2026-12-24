@@ -8,8 +8,10 @@ User=voktra
 Group=voktra
 WorkingDirectory=/opt/apps/VOKTRA-Desktop/server
 Environment=NODE_ENV=production
+Environment=MALLOC_ARENA_MAX=2
+Environment=UV_THREADPOOL_SIZE=2
 EnvironmentFile=/etc/voktra/api.env
-ExecStart=/usr/bin/node /opt/apps/VOKTRA-Desktop/server/dist/index.js
+ExecStart=/usr/bin/node --max-old-space-size=48 /opt/apps/VOKTRA-Desktop/server/dist/index.js
 Restart=on-failure
 RestartSec=3
 MemoryMax=128M

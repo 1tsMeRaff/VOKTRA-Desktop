@@ -94,6 +94,8 @@ export interface HomeFeedData {
 export interface SearchResults {
   readonly query: string;
   readonly tracks: readonly Track[];
+  readonly tracksHasMore?: boolean;
+  readonly tracksNextOffset?: number | null;
   readonly albums: readonly AlbumBrief[];
   readonly artists: readonly ArtistBrief[];
   readonly playlists: readonly PlaylistSummary[];

@@ -321,10 +321,14 @@ export class MockCatalogRepository implements IFullCatalogRepository {
     );
     const offset = Math.max(0, options.offset ?? 0);
     const limit = Math.max(1, options.limit ?? 24);
+    const pagedTracks = matchedTracks.slice(offset, offset + limit);
+    const tracksHasMore = offset + pagedTracks.length < matchedTracks.length;
 
     return {
       query,
-      tracks: matchedTracks.slice(offset, offset + limit),
+      tracks: pagedTracks,
+      tracksHasMore,
+      tracksNextOffset: tracksHasMore ? offset + pagedTracks.length : null,
       albums: DEMO_ALBUMS.filter((a) => a.title.toLowerCase().includes(normalized)).map(
         ({ id, title, coverUrl, releaseYear }) => ({
           id,

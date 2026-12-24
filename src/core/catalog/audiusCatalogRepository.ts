@@ -287,7 +287,10 @@ export class AudiusCatalogRepository implements IFullCatalogRepository {
       ),
     ]);
 
+    const rawTracks = unwrapAudiusData(tracksRaw);
+    const rawTracksCount = Array.isArray(rawTracks) ? rawTracks.length : 0;
     const tracks = parseAudiusTracksResponse(tracksRaw, this.baseUrl);
+    const tracksHasMore = rawTracksCount >= limit && tracks.length > 0;
     const artists = parseAudiusUsersResponse(usersRaw);
     const playlists = parseAudiusPlaylistsResponse(playlistsRaw);
     const realAlbums = this.extractAlbumsFromPlaylists(playlistsRaw);
@@ -299,6 +302,8 @@ export class AudiusCatalogRepository implements IFullCatalogRepository {
     return {
       query: trimmed,
       tracks,
+      tracksHasMore,
+      tracksNextOffset: tracksHasMore ? offset + rawTracksCount : null,
       albums,
       artists,
       playlists,

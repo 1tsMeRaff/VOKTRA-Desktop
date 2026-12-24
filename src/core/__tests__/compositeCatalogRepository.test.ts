@@ -191,4 +191,58 @@ describe('CompositeCatalogRepository', () => {
       ).label,
     ).toBe('Audius Live');
   });
+
+  it('scales getHomeFeed trendingNextOffset by provider count and propagates search tracksHasMore', async () => {
+    const audius = makeStubRepo('audius', [makeTrack('audius:1', 'audius')]);
+    const jamendo = makeStubRepo('jamendo', [makeTrack('jamendo:1', 'jamendo')]);
+    vi.mocked(audius.getHomeFeed).mockResolvedValueOnce({
+      featured: makeTrack('audius:1', 'audius'),
+      trendingTracks: [makeTrack('audius:1', 'audius')],
+      trendingHasMore: true,
+      trendingNextOffset: 24,
+      newReleases: [],
+      recentSignals: [],
+      playlists: [],
+    });
+    vi.mocked(jamendo.getHomeFeed).mockResolvedValueOnce({
+      featured: makeTrack('jamendo:1', 'jamendo'),
+      trendingTracks: [makeTrack('jamendo:1', 'jamendo')],
+      trendingHasMore: true,
+      trendingNextOffset: 24,
+      newReleases: [],
+      recentSignals: [],
+      playlists: [],
+    });
+    vi.mocked(audius.searchCatalog).mockResolvedValueOnce({
+      query: 'synth',
+      tracks: [makeTrack('audius:1', 'audius')],
+      tracksHasMore: true,
+      tracksNextOffset: 12,
+      albums: [],
+      artists: [],
+      playlists: [],
+    });
+    vi.mocked(jamendo.searchCatalog).mockResolvedValueOnce({
+      query: 'synth',
+      tracks: [],
+      tracksHasMore: false,
+      tracksNextOffset: null,
+      albums: [],
+      artists: [],
+      playlists: [],
+    });
+
+    const composite = new CompositeCatalogRepository([
+      { idPrefix: 'audius:', repository: audius },
+      { idPrefix: 'jamendo:', repository: jamendo },
+    ]);
+
+    const feed = await composite.getHomeFeed();
+    expect(feed.trendingHasMore).toBe(true);
+    expect(feed.trendingNextOffset).toBe(48);
+
+    const search = await composite.searchCatalog('synth', undefined, { limit: 24, offset: 0 });
+    expect(search.tracksHasMore).toBe(true);
+    expect(search.tracksNextOffset).toBe(24);
+  });
 });

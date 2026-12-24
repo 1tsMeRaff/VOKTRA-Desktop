@@ -436,4 +436,28 @@ describe('Remediation Regressions — Album Fallback, Tolerant List Parsing, Mir
     await repo.getArtistById('audius:usr99');
     expect(String(fetchMock.mock.calls[6]?.[0])).toContain('/users/usr99/tracks?limit=30');
   });
+
+  it('preserves searchCatalog tracksHasMore and tracksNextOffset when stream-gated tracks are filtered', async () => {
+    const rawBatch = [
+      createAudiusTrackDto({ id: 'gated-0', is_stream_gated: true, access: { stream: false } }),
+      ...Array.from({ length: 23 }, (_, idx) =>
+        createAudiusTrackDto({ id: `ok-${idx}` }),
+      ),
+    ];
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ data: rawBatch }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ data: [] }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ data: [] }), { status: 200 }));
+
+    const repo = new AudiusCatalogRepository({
+      baseUrl: 'https://api.audius.co/v1',
+      fetchImpl: fetchMock as unknown as typeof fetch,
+    });
+
+    const res = await repo.searchCatalog('pulse', undefined, { limit: 24, offset: 0 });
+    expect(res.tracks).toHaveLength(23);
+    expect(res.tracksHasMore).toBe(true);
+    expect(res.tracksNextOffset).toBe(24);
+  });
 });

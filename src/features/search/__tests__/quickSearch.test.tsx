@@ -155,4 +155,97 @@ describe('Quick Search (Ctrl+K) & ExplorePage', () => {
     expect(await within(chartSection).findByText('Trek Populer · Rock')).toBeTruthy();
     expect(await within(chartSection).findByText('Last Train to Shibuya')).toBeTruthy();
   });
+
+  it('keeps Muat Lebih Banyak on /explore search when tracksHasMore is true despite fewer than 24 playable tracks', async () => {
+    const tokenStore = new InMemoryTokenStore();
+    const authRepo = new MockAuthRepository(tokenStore);
+    const authStore = createAuthStore(authRepo, tokenStore);
+    await authStore.getState().login({
+      identifier: 'rafi_voktra',
+      password: 'Voktra2026',
+      deviceInfo: 'vitest',
+    });
+
+    const baseCatalog = new MockCatalogRepository();
+    const seenOffsets: number[] = [];
+    const customSearchRepo = {
+      async searchCatalog(query: string, _signal?: AbortSignal, options?: { limit?: number; offset?: number }) {
+        const offset = options?.offset ?? 0;
+        seenOffsets.push(offset);
+        if (offset === 0) {
+          return {
+            query,
+            tracks: Array.from({ length: 23 }, (_, idx) => ({
+              id: `audius:s-${idx}`,
+              title: `Search Track ${idx + 1}`,
+              genre: 'Electronic',
+              durationMs: 180_000,
+              audioUrl: `https://api.audius.co/v1/tracks/s-${idx}/stream`,
+              audioUrlExpiresAt: '2026-12-31T00:00:00.000Z',
+              coverUrl: null,
+              playCount: 10,
+              isLiked: false,
+              artist: { id: 'audius:a1', name: 'Artist', imageUrl: null },
+              album: { id: 'audius:al1', title: 'Album', coverUrl: null, releaseYear: 2026 },
+            })),
+            tracksHasMore: true,
+            tracksNextOffset: 24,
+            albums: [],
+            artists: [],
+            playlists: [],
+          };
+        }
+        return {
+          query,
+          tracks: [
+            {
+              id: 'audius:s-page2',
+              title: 'Search Page 2 Track',
+              genre: 'Electronic',
+              durationMs: 180_000,
+              audioUrl: 'https://api.audius.co/v1/tracks/s-page2/stream',
+              audioUrlExpiresAt: '2026-12-31T00:00:00.000Z',
+              coverUrl: null,
+              playCount: 10,
+              isLiked: false,
+              artist: { id: 'audius:a1', name: 'Artist', imageUrl: null },
+              album: { id: 'audius:al1', title: 'Album', coverUrl: null, releaseYear: 2026 },
+            },
+          ],
+          tracksHasMore: false,
+          tracksNextOffset: null,
+          albums: [],
+          artists: [],
+          playlists: [],
+        };
+      },
+    };
+
+    const router = createAppRouter({
+      history: createMemoryHistory({ initialEntries: ['/explore'] }),
+      authStore,
+      shellStore: createShellStore(),
+      catalogRepository: baseCatalog,
+      searchRepository: customSearchRepo,
+      catalogDetailRepository: baseCatalog,
+      searchDebounceMs: 0,
+    });
+
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>,
+    );
+
+    const user = userEvent.setup();
+    const input = await screen.findByLabelText(/cari di katalog voktra/i);
+    await user.type(input, 'synth');
+
+    expect(await screen.findByText('Search Track 1')).toBeTruthy();
+    const loadMoreBtn = await screen.findByRole('button', { name: /muat lebih banyak/i });
+    await user.click(loadMoreBtn);
+
+    expect(await screen.findByText('Search Page 2 Track')).toBeTruthy();
+    expect(seenOffsets).toContain(24);
+  });
 });
