@@ -7,6 +7,7 @@ import {
 import { appContainer } from '../../../core/di/container';
 import { resolveReadableOnDark } from '../../../core/theme/themeStrategies';
 import { StatusPill } from '../../../core/theme/uiPrimitives';
+import { VoktraLogo } from '../../../core/theme/VoktraLogo';
 
 interface AuthLayoutProps {
   readonly title: string;
@@ -53,10 +54,10 @@ export function AuthLayout({
             <StatusPill variant={modeBadge.variant}>
               {modeBadge.label}
             </StatusPill>
-            <p className="mt-5 text-[clamp(1.75rem,3vw,2.25rem)] font-bold tracking-[-0.03em] text-[#FFFFFF]">
-              {appContainer.env.appName}
-            </p>
-            <p className="mt-1.5 text-sm text-[#B3B3B3]">
+            <div className="mt-5">
+              <VoktraLogo variant="lockup" size="lg" />
+            </div>
+            <p className="mt-2.5 text-sm text-[#B3B3B3]">
               Stream Beyond the Signal.
             </p>
           </div>
